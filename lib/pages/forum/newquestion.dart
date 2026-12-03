@@ -9,7 +9,7 @@ import '../../main.dart';
 import 'package:http/http.dart' as http;
 
 class NewQuestion extends StatefulWidget {
-  const NewQuestion({Key key}) : super(key: key);
+  const NewQuestion({Key? key}) : super(key: key);
 
   @override
   State<NewQuestion> createState() => _NewQuestionState();
@@ -17,9 +17,9 @@ class NewQuestion extends StatefulWidget {
 
 class _NewQuestionState extends State<NewQuestion> {
   String title = '';
-  List dbNotifications;
+  List? dbNotifications;
   var questions = TextEditingController();
-  File img;
+  File? img;
   final picker = ImagePicker();
   bool isError = false;
 
@@ -37,7 +37,7 @@ class _NewQuestionState extends State<NewQuestion> {
       imageQuality: 100,
     );
     setState(() {
-      img = File(picked.path);
+      img = File(picked!.path);
     });
   }
 
@@ -49,7 +49,7 @@ class _NewQuestionState extends State<NewQuestion> {
     req.fields['description'] = questions.text;
     req.fields['date'] = DateFormat('d MMM yyyy HH:mm', 'id_ID').format(DateTime.now());
     if (img != null) {
-      var pic = await http.MultipartFile.fromPath('image', img.path);
+      var pic = await http.MultipartFile.fromPath('image', img!.path);
       req.files.add(pic);
     }
     var response = await req.send();
@@ -60,12 +60,13 @@ class _NewQuestionState extends State<NewQuestion> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: WillPopScope(
-        onWillPop: () async {
+      body: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
           if (prefs.getBackRoute == '/home') {
             Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => true);
           }
-          return false;
         },
         child: FutureBuilder(
           future: getNotifications(),
@@ -83,7 +84,7 @@ class _NewQuestionState extends State<NewQuestion> {
                 );
             }
             if (snapshot.connectionState == ConnectionState.done) {
-              dbNotifications = snapshot.data as List;
+              dbNotifications = snapshot.data as List?;
             }
             return Stack(
               children: [
@@ -220,7 +221,7 @@ class _NewQuestionState extends State<NewQuestion> {
                                   ),
                                 ),
                                 child: Image.file(
-                                  img,
+                                  img!,
                                   height: 46.7.w,
                                   width: 86.7.w,
                                   fit: BoxFit.cover,
@@ -253,7 +254,7 @@ class _NewQuestionState extends State<NewQuestion> {
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                     colors: [
-                                      Colors.white, Colors.white.withOpacity(0.0),
+                                      Colors.white, Colors.white.withValues(alpha: 0.0),
                                     ],
                                   )
                               ),
@@ -306,7 +307,7 @@ class _NewQuestionState extends State<NewQuestion> {
                                 begin: Alignment.bottomCenter,
                                 end: Alignment.topCenter,
                                 colors: [
-                                  Colors.white, Colors.white.withOpacity(0.0),
+                                  Colors.white, Colors.white.withValues(alpha: 0.0),
                                 ],
                               )
                           ),
@@ -423,7 +424,7 @@ class _NewQuestionState extends State<NewQuestion> {
                                   ),
                                 ),
                                 Visibility(
-                                  visible: dbNotifications.isNotEmpty ? true : false,
+                                  visible: dbNotifications!.isNotEmpty ? true : false,
                                   child: Positioned(
                                     left: 7.8.w,
                                     top: 2.2.w,

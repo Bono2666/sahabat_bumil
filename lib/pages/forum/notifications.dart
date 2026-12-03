@@ -6,14 +6,14 @@ import 'package:http/http.dart' as http;
 import '../../main.dart';
 
 class Notifications extends StatefulWidget {
-  const Notifications({Key key}) : super(key: key);
+  const Notifications({Key? key}) : super(key: key);
 
   @override
   State<Notifications> createState() => _NotificationsState();
 }
 
 class _NotificationsState extends State<Notifications> {
-  List dbNotifications;
+  List? dbNotifications;
 
   Future getNotifications() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_notifications.php?phone=${prefs.getPhone}');
@@ -38,7 +38,7 @@ class _NotificationsState extends State<Notifications> {
             );
           }
           if (snapshot.connectionState == ConnectionState.done) {
-            dbNotifications = snapshot.data as List;
+            dbNotifications = snapshot.data as List?;
           }
           return Stack(
             children: [
@@ -66,10 +66,10 @@ class _NotificationsState extends State<Notifications> {
                         ],
                       ),
                     ),
-                    dbNotifications.isNotEmpty ? SizedBox(
+                    dbNotifications!.isNotEmpty ? SizedBox(
                       child: ListView.builder(
                         shrinkWrap: true,
-                        itemCount: dbNotifications.length,
+                        itemCount: dbNotifications!.length,
                         physics: const NeverScrollableScrollPhysics(),
                         padding: EdgeInsets.only(top: 0, left: 6.6.w, right: 6.6.w),
                         itemBuilder: (context, index) {
@@ -79,7 +79,7 @@ class _NotificationsState extends State<Notifications> {
                               children: [
                                 InkWell(
                                   onTap: () {
-                                    prefs.setQuestionId(dbNotifications[index]['question']);
+                                    prefs.setQuestionId(dbNotifications![index]['question']);
                                     prefs.setBackRoute('/notifications');
                                     Navigator.pushReplacementNamed(context, '/questionView');
                                   },
@@ -138,7 +138,7 @@ class _NotificationsState extends State<Notifications> {
                                                     children: [
                                                       SizedBox(height: 0.8.w,),
                                                       Text(
-                                                        dbNotifications[index]['name'] == '' ? 'Anonymous' : dbNotifications[index]['name'],
+                                                        dbNotifications![index]['name'] == '' ? 'Anonymous' : dbNotifications![index]['name'],
                                                         style: TextStyle(
                                                           color: Colors.black,
                                                           fontSize: 10.0.sp,
@@ -149,7 +149,7 @@ class _NotificationsState extends State<Notifications> {
                                                   ),
                                                   const Expanded(child: SizedBox()),
                                                   Text(
-                                                    dbNotifications[index]['date'],
+                                                    dbNotifications![index]['date'],
                                                     style: TextStyle(
                                                       color: Theme.of(context).unselectedWidgetColor,
                                                       fontSize: 7.0.sp,
@@ -159,7 +159,7 @@ class _NotificationsState extends State<Notifications> {
                                               ),
                                               SizedBox(height: 3.3.w,),
                                               Text(
-                                                'Menanggapi pertanyaan Anda: "${dbNotifications[index]['title']}"',
+                                                'Menanggapi pertanyaan Anda: "${dbNotifications![index]['title']}"',
                                                 style: TextStyle(
                                                   color: Colors.black,
                                                   fontSize: 13.0.sp,
@@ -234,7 +234,7 @@ class _NotificationsState extends State<Notifications> {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Colors.white, Colors.white.withOpacity(0.0),
+                                    Colors.white, Colors.white.withValues(alpha: 0.0),
                                   ],
                                 )
                             ),

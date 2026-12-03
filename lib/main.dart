@@ -67,7 +67,7 @@ Future<void> main() async {
 }
 
 class MyTheme extends StatefulWidget {
-  const MyTheme({Key key}) : super(key: key);
+  const MyTheme({Key? key}) : super(key: key);
 
   @override
   State<MyTheme> createState() => _MyThemeState();
@@ -89,7 +89,7 @@ class _MyThemeState extends State<MyTheme> {
 
     if (status.isGranted) {
       var position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.best);
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.best));
       lat = position.latitude;
       long = position.longitude;
       prefs.setCurrLat(lat);
@@ -125,9 +125,9 @@ class _MyThemeState extends State<MyTheme> {
   @override
   Widget build(BuildContext context) {
     final appName = 'Sahabat Bumil';
-    List<QueryDocumentSnapshot> nameupdate;
+    List<QueryDocumentSnapshot>? nameupdate;
     AsyncSnapshot<dynamic> dbListAll;
-    List dbBranch;
+    List? dbBranch;
     bool dbListEmpty = true;
     var favDb = FavDb();
     var branchDb = BranchDb();
@@ -174,30 +174,30 @@ class _MyThemeState extends State<MyTheme> {
               );
             }
             if (snapshot.connectionState == ConnectionState.done) {
-              nameupdate = snapshot.data.docs;
-              for (int i=0; i < nameupdate.length; i++) {
+              nameupdate = snapshot.data!.docs;
+              for (int i=0; i < nameupdate!.length; i++) {
                 var name = new Fav(
-                  favId: nameupdate[i].id,
-                  favName: nameupdate[i].get('name'),
-                  favSex: nameupdate[i].get('sex'),
-                  favDesc: nameupdate[i].get('desc'),
-                  favNoCat: nameupdate[i].get('no_cat'),
-                  favCat: nameupdate[i].get('category'),
-                  favFilter: nameupdate[i].get('filter'),
-                  favPrefix: nameupdate[i].get('prefix') == true ? 1 : 0,
-                  favMiddle: nameupdate[i].get('middle') == true ? 1 : 0,
-                  favSuffix: nameupdate[i].get('sufix') == true ? 1 : 0,
-                  favStatus: nameupdate[i].get('status'),
+                  favId: nameupdate![i].id,
+                  favName: nameupdate![i].get('name'),
+                  favSex: nameupdate![i].get('sex'),
+                  favDesc: nameupdate![i].get('desc'),
+                  favNoCat: nameupdate![i].get('no_cat'),
+                  favCat: nameupdate![i].get('category'),
+                  favFilter: nameupdate![i].get('filter'),
+                  favPrefix: nameupdate![i].get('prefix') == true ? 1 : 0,
+                  favMiddle: nameupdate![i].get('middle') == true ? 1 : 0,
+                  favSuffix: nameupdate![i].get('sufix') == true ? 1 : 0,
+                  favStatus: nameupdate![i].get('status'),
                 );
-                favDb.insert(nameupdate[i].id, nameupdate[i].get('name'),
-                    nameupdate[i].get('desc'), nameupdate[i].get('sex'),
-                    nameupdate[i].get('no_cat'),
-                    nameupdate[i].get('category'),
-                    nameupdate[i].get('filter'),
-                    nameupdate[i].get('prefix') == true ? 1 : 0,
-                    nameupdate[i].get('middle') == true ? 1 : 0,
-                    nameupdate[i].get('sufix') == true ? 1 : 0,
-                    nameupdate[i].get('status'));
+                favDb.insert(nameupdate![i].id, nameupdate![i].get('name'),
+                    nameupdate![i].get('desc'), nameupdate![i].get('sex'),
+                    nameupdate![i].get('no_cat'),
+                    nameupdate![i].get('category'),
+                    nameupdate![i].get('filter'),
+                    nameupdate![i].get('prefix') == true ? 1 : 0,
+                    nameupdate![i].get('middle') == true ? 1 : 0,
+                    nameupdate![i].get('sufix') == true ? 1 : 0,
+                    nameupdate![i].get('status'));
                 if (!dbListEmpty) favDb.update(name);
               }
               prefs.setLastNameUpd(DateTime.now().toIso8601String());
@@ -221,21 +221,21 @@ class _MyThemeState extends State<MyTheme> {
                 if (snapshot.connectionState == ConnectionState.done) {
                   dbBranch = snapshot.data;
                   branchDb.delete();
-                  for (int i=0; i < dbBranch.length; i++) {
+                  for (int i=0; i < dbBranch!.length; i++) {
                     branchDb.insert(
-                        int.parse(dbBranch[i]['id']),
-                        dbBranch[i]['name'],
-                        dbBranch[i]['description'],
-                        dbBranch[i]['address_1'],
-                        dbBranch[i]['address_2'],
-                        dbBranch[i]['phone_1'],
-                        dbBranch[i]['phone_2'],
-                        dbBranch[i]['email_1'],
-                        dbBranch[i]['email_2'],
-                        dbBranch[i]['image'],
-                        dbBranch[i]['latitude'],
-                        dbBranch[i]['longitude'],
-                        dbBranch[i]['direction']);
+                        int.parse(dbBranch![i]['id']),
+                        dbBranch![i]['name'],
+                        dbBranch![i]['description'],
+                        dbBranch![i]['address_1'],
+                        dbBranch![i]['address_2'],
+                        dbBranch![i]['phone_1'],
+                        dbBranch![i]['phone_2'],
+                        dbBranch![i]['email_1'],
+                        dbBranch![i]['email_2'],
+                        dbBranch![i]['image'],
+                        dbBranch![i]['latitude'],
+                        dbBranch![i]['longitude'],
+                        dbBranch![i]['direction']);
                   }
                   checkPermission();
                 }
@@ -244,6 +244,8 @@ class _MyThemeState extends State<MyTheme> {
                     return MaterialApp(
                       title: appName,
                       theme: ThemeData(
+                        // Keep the original Material 2 look; Flutter 3.16+ defaults to Material 3.
+                        useMaterial3: false,
                         fontFamily: 'Ubuntu',
 
                         highlightColor: Color(0xffFDDCC7),
@@ -290,7 +292,6 @@ class _MyThemeState extends State<MyTheme> {
                       ),
 
                       initialRoute: prefs.getFirstlaunch == false ? '/home' : '/',
-                      // ignore: missing_return
                       onGenerateRoute: (RouteSettings settings) {
                         switch (settings.name) {
                           case '/':
@@ -368,6 +369,7 @@ class _MyThemeState extends State<MyTheme> {
                           case '/notifications':
                             return SlideDownRoute(page: const Notifications());
                         }
+                        return null;
                       },
                     );
                   },
@@ -384,7 +386,7 @@ class _MyThemeState extends State<MyTheme> {
 final prefs = SharedPrefs();
 
 class SharedPrefs {
-  static SharedPreferences _prefs;
+  static SharedPreferences? _prefs;
 
   init() async {
     if (_prefs == null) {
@@ -392,113 +394,113 @@ class SharedPrefs {
     }
   }
 
-  bool get getFirstlaunch => _prefs.getBool('firstlaunch') ?? true;
-  String get getName => _prefs.getString('name') ?? '';
-  String get getTitle => _prefs.getString('title') ?? '';
-  String get getHPL => _prefs.getString('hpl') ?? '';
-  String get getHPHT => _prefs.getString('hpht') ?? '';
-  String get getBasecount => _prefs.getString('basecount') ?? '';
-  String get getBabyName => _prefs.getString('babyname') ?? '';
-  String get getSextype => _prefs.getString('sextype') ?? '';
-  String get getArticleId => _prefs.getString('articleid') ?? '';
-  String get getRoute => _prefs.getString('route') ?? '';
-  String get getPrefix => _prefs.getString('prefix') ?? '';
-  String get getMiddle => _prefs.getString('middle') ?? '';
-  String get getSufix => _prefs.getString('sufix') ?? '';
-  String get getSexTypeName => _prefs.getString('sextypename') ?? '';
-  String get getLastNameUpd => _prefs.getString('lastnameupd') ?? '';
-  String get getSexName => _prefs.getString('sexname') ?? '';
-  String get getCatName => _prefs.getString('catname') ?? '';
-  String get getCapName => _prefs.getString('capname') ?? '';
-  bool get getOpenFavName => _prefs.getBool('openfavname') ?? false;
-  bool get getIsPerempuanName => _prefs.getBool('isperempuanname') ?? false;
-  int get getSelectedIndexName => _prefs.getInt('selectedindexname') ?? 0;
-  int get getSelectedCapName => _prefs.getInt('selectedcapname') ?? 0;
-  String get getIdName => _prefs.getString('idname') ?? '';
-  String get getGoRoute => _prefs.getString('goroute') ?? '';
-  String get getIdProduct => _prefs.getString('idproduct') ?? '';
-  String get getIdPackage => _prefs.getString('idpackage') ?? '';
-  String get getBranchId => _prefs.getString('branchid') ?? '';
-  double get getCurrLat => _prefs.getDouble('currlat') ?? 0;
-  double get getCurrLong => _prefs.getDouble('currlong') ?? 0;
-  double get getBranchLat => _prefs.getDouble('branchlat') ?? 0;
-  double get getBranchLong => _prefs.getDouble('branchlong') ?? 0;
-  String get getIsoCode => _prefs.getString('isoCode') ?? '';
-  String get getDialCode => _prefs.getString('dialCode') ?? '';
-  String get getPhone => _prefs.getString('phone') ?? '';
-  bool get getIsSignIn => _prefs.getBool('isSignIn') ?? false;
-  String get getFmtPhone => _prefs.getString('fmtPhone') ?? '';
-  bool get getIsUpdSched => _prefs.getBool('isUpdSched') ?? true;
-  String get getSchedTitle => _prefs.getString('schedTitle') ?? '';
-  String get getSchedDate => _prefs.getString('schedDate') ?? '';
-  String get getSchedTime => _prefs.getString('schedTime') ?? '';
-  String get getSchedNotes => _prefs.getString('schedNotes') ?? '';
-  bool get getIsUpdTodo => _prefs.getBool('isUpdTodo') ?? true;
-  String get getTodoId => _prefs.getString('todoId') ?? '';
-  String get getTodoTitle => _prefs.getString('todoTitle') ?? '';
-  String get getEmail => _prefs.getString('email') ?? '';
-  String get getPathAndName => _prefs.getString('pathAndName') ?? '';
-  String get getMsg => _prefs.getString('msg') ?? '';
-  int get getTotOrder => _prefs.getInt('totOrder') ?? 0;
-  int get getQty => _prefs.getInt('qty') ?? 0;
-  String get getBackRoute => _prefs.getString('backRoute') ?? '';
-  String get getQuestionId => _prefs.getString('questionid') ?? '';
+  bool get getFirstlaunch => _prefs!.getBool('firstlaunch') ?? true;
+  String get getName => _prefs!.getString('name') ?? '';
+  String get getTitle => _prefs!.getString('title') ?? '';
+  String get getHPL => _prefs!.getString('hpl') ?? '';
+  String get getHPHT => _prefs!.getString('hpht') ?? '';
+  String get getBasecount => _prefs!.getString('basecount') ?? '';
+  String get getBabyName => _prefs!.getString('babyname') ?? '';
+  String get getSextype => _prefs!.getString('sextype') ?? '';
+  String get getArticleId => _prefs!.getString('articleid') ?? '';
+  String get getRoute => _prefs!.getString('route') ?? '';
+  String get getPrefix => _prefs!.getString('prefix') ?? '';
+  String get getMiddle => _prefs!.getString('middle') ?? '';
+  String get getSufix => _prefs!.getString('sufix') ?? '';
+  String get getSexTypeName => _prefs!.getString('sextypename') ?? '';
+  String get getLastNameUpd => _prefs!.getString('lastnameupd') ?? '';
+  String get getSexName => _prefs!.getString('sexname') ?? '';
+  String get getCatName => _prefs!.getString('catname') ?? '';
+  String get getCapName => _prefs!.getString('capname') ?? '';
+  bool get getOpenFavName => _prefs!.getBool('openfavname') ?? false;
+  bool get getIsPerempuanName => _prefs!.getBool('isperempuanname') ?? false;
+  int get getSelectedIndexName => _prefs!.getInt('selectedindexname') ?? 0;
+  int get getSelectedCapName => _prefs!.getInt('selectedcapname') ?? 0;
+  String get getIdName => _prefs!.getString('idname') ?? '';
+  String get getGoRoute => _prefs!.getString('goroute') ?? '';
+  String get getIdProduct => _prefs!.getString('idproduct') ?? '';
+  String get getIdPackage => _prefs!.getString('idpackage') ?? '';
+  String get getBranchId => _prefs!.getString('branchid') ?? '';
+  double get getCurrLat => _prefs!.getDouble('currlat') ?? 0;
+  double get getCurrLong => _prefs!.getDouble('currlong') ?? 0;
+  double get getBranchLat => _prefs!.getDouble('branchlat') ?? 0;
+  double get getBranchLong => _prefs!.getDouble('branchlong') ?? 0;
+  String get getIsoCode => _prefs!.getString('isoCode') ?? '';
+  String get getDialCode => _prefs!.getString('dialCode') ?? '';
+  String get getPhone => _prefs!.getString('phone') ?? '';
+  bool get getIsSignIn => _prefs!.getBool('isSignIn') ?? false;
+  String get getFmtPhone => _prefs!.getString('fmtPhone') ?? '';
+  bool get getIsUpdSched => _prefs!.getBool('isUpdSched') ?? true;
+  String get getSchedTitle => _prefs!.getString('schedTitle') ?? '';
+  String get getSchedDate => _prefs!.getString('schedDate') ?? '';
+  String get getSchedTime => _prefs!.getString('schedTime') ?? '';
+  String get getSchedNotes => _prefs!.getString('schedNotes') ?? '';
+  bool get getIsUpdTodo => _prefs!.getBool('isUpdTodo') ?? true;
+  String get getTodoId => _prefs!.getString('todoId') ?? '';
+  String get getTodoTitle => _prefs!.getString('todoTitle') ?? '';
+  String get getEmail => _prefs!.getString('email') ?? '';
+  String get getPathAndName => _prefs!.getString('pathAndName') ?? '';
+  String get getMsg => _prefs!.getString('msg') ?? '';
+  int get getTotOrder => _prefs!.getInt('totOrder') ?? 0;
+  int get getQty => _prefs!.getInt('qty') ?? 0;
+  String get getBackRoute => _prefs!.getString('backRoute') ?? '';
+  String get getQuestionId => _prefs!.getString('questionid') ?? '';
 
-  setFirstlaunch(bool value) => _prefs.setBool('firstlaunch', value);
-  setName(String value) => _prefs.setString('name', value);
-  setTitle(String value) => _prefs.setString('title', value);
-  setHPL(String value) => _prefs.setString('hpl', value);
-  setHPHT(String value) => _prefs.setString('hpht', value);
-  setBasecount(String value) => _prefs.setString('basecount', value);
-  setBabyName(String value) => _prefs.setString('babyname', value);
-  setSextype(String value) => _prefs.setString('sextype', value);
-  setArticleId(String value) => _prefs.setString('articleid', value);
-  setRoute(String value) => _prefs.setString('route', value);
-  setPrefix(String value) => _prefs.setString('prefix', value);
-  setMiddle(String value) => _prefs.setString('middle', value);
-  setSufix(String value) => _prefs.setString('sufix', value);
-  setSexTypeName(String value) => _prefs.setString('sextypename', value);
-  setLastNameUpd(String value) => _prefs.setString('lastnameupd', value);
-  setSexName(String value) => _prefs.setString('sexname', value);
-  setCatName(String value) => _prefs.setString('catname', value);
-  setCapName(String value) => _prefs.setString('capname', value);
-  setOpenFavName(bool value) => _prefs.setBool('openfavname', value);
-  setIsPerempuanName(bool value) => _prefs.setBool('isperempuanname', value);
-  setSelectedIndexName(int value) => _prefs.setInt('selectedindexname', value);
-  setSelectedCapName(int value) => _prefs.setInt('selectedcapname', value);
-  setIdName(String value) => _prefs.setString('idname', value);
-  setGoRoute(String value) => _prefs.setString('goroute', value);
-  setIdProduct(String value) => _prefs.setString('idproduct', value);
-  setIdPackage(String value) => _prefs.setString('idpackage', value);
-  setBranchId(String value) => _prefs.setString('branchid', value);
-  setCurrLat(double value) => _prefs.setDouble('currlat', value);
-  setCurrLong(double value) => _prefs.setDouble('currlong', value);
-  setBranchLat(double value) => _prefs.setDouble('branchlat', value);
-  setBranchLong(double value) => _prefs.setDouble('branchlong', value);
-  setIsoCode(String value) => _prefs.setString('isoCode', value);
-  setDialCode(String value) => _prefs.setString('dialCode', value);
-  setPhone(String value) => _prefs.setString('phone', value);
-  setIsSignIn(bool value) => _prefs.setBool('isSignIn', value);
-  setFmtPhone(String value) => _prefs.setString('fmtPhone', value);
-  setIsUpdSched(bool value) => _prefs.setBool('isUpdSched', value);
-  setSchedTitle(String value) => _prefs.setString('schedTitle', value);
-  setSchedDate(String value) => _prefs.setString('schedDate', value);
-  setSchedTime(String value) => _prefs.setString('schedTime', value);
-  setSchedNotes(String value) => _prefs.setString('schedNotes', value);
-  setIsUpdTodo(bool value) => _prefs.setBool('isUpdTodo', value);
-  setTodoId(String value) => _prefs.setString('todoId', value);
-  setTodoTitle(String value) => _prefs.setString('todoTitle', value);
-  setEmail(String value) => _prefs.setString('email', value);
-  setPathAndName(String value) => _prefs.setString('pathAndName', value);
-  setMsg(String value) => _prefs.setString('msg', value);
-  setTotOrder(int value) => _prefs.setInt('totOrder', value);
-  setQty(int value) => _prefs.setInt('qty', value);
-  setBackRoute(String value) => _prefs.setString('backRoute', value);
-  setQuestionId(String value) => _prefs.setString('questionid', value);
+  setFirstlaunch(bool value) => _prefs!.setBool('firstlaunch', value);
+  setName(String value) => _prefs!.setString('name', value);
+  setTitle(String value) => _prefs!.setString('title', value);
+  setHPL(String value) => _prefs!.setString('hpl', value);
+  setHPHT(String value) => _prefs!.setString('hpht', value);
+  setBasecount(String value) => _prefs!.setString('basecount', value);
+  setBabyName(String value) => _prefs!.setString('babyname', value);
+  setSextype(String value) => _prefs!.setString('sextype', value);
+  setArticleId(String value) => _prefs!.setString('articleid', value);
+  setRoute(String value) => _prefs!.setString('route', value);
+  setPrefix(String value) => _prefs!.setString('prefix', value);
+  setMiddle(String value) => _prefs!.setString('middle', value);
+  setSufix(String value) => _prefs!.setString('sufix', value);
+  setSexTypeName(String value) => _prefs!.setString('sextypename', value);
+  setLastNameUpd(String value) => _prefs!.setString('lastnameupd', value);
+  setSexName(String value) => _prefs!.setString('sexname', value);
+  setCatName(String value) => _prefs!.setString('catname', value);
+  setCapName(String value) => _prefs!.setString('capname', value);
+  setOpenFavName(bool value) => _prefs!.setBool('openfavname', value);
+  setIsPerempuanName(bool value) => _prefs!.setBool('isperempuanname', value);
+  setSelectedIndexName(int value) => _prefs!.setInt('selectedindexname', value);
+  setSelectedCapName(int value) => _prefs!.setInt('selectedcapname', value);
+  setIdName(String value) => _prefs!.setString('idname', value);
+  setGoRoute(String value) => _prefs!.setString('goroute', value);
+  setIdProduct(String value) => _prefs!.setString('idproduct', value);
+  setIdPackage(String value) => _prefs!.setString('idpackage', value);
+  setBranchId(String value) => _prefs!.setString('branchid', value);
+  setCurrLat(double value) => _prefs!.setDouble('currlat', value);
+  setCurrLong(double value) => _prefs!.setDouble('currlong', value);
+  setBranchLat(double value) => _prefs!.setDouble('branchlat', value);
+  setBranchLong(double value) => _prefs!.setDouble('branchlong', value);
+  setIsoCode(String value) => _prefs!.setString('isoCode', value);
+  setDialCode(String value) => _prefs!.setString('dialCode', value);
+  setPhone(String value) => _prefs!.setString('phone', value);
+  setIsSignIn(bool value) => _prefs!.setBool('isSignIn', value);
+  setFmtPhone(String value) => _prefs!.setString('fmtPhone', value);
+  setIsUpdSched(bool value) => _prefs!.setBool('isUpdSched', value);
+  setSchedTitle(String value) => _prefs!.setString('schedTitle', value);
+  setSchedDate(String value) => _prefs!.setString('schedDate', value);
+  setSchedTime(String value) => _prefs!.setString('schedTime', value);
+  setSchedNotes(String value) => _prefs!.setString('schedNotes', value);
+  setIsUpdTodo(bool value) => _prefs!.setBool('isUpdTodo', value);
+  setTodoId(String value) => _prefs!.setString('todoId', value);
+  setTodoTitle(String value) => _prefs!.setString('todoTitle', value);
+  setEmail(String value) => _prefs!.setString('email', value);
+  setPathAndName(String value) => _prefs!.setString('pathAndName', value);
+  setMsg(String value) => _prefs!.setString('msg', value);
+  setTotOrder(int value) => _prefs!.setInt('totOrder', value);
+  setQty(int value) => _prefs!.setInt('qty', value);
+  setBackRoute(String value) => _prefs!.setString('backRoute', value);
+  setQuestionId(String value) => _prefs!.setString('questionid', value);
 }
 
 class SlideUpRoute extends PageRouteBuilder {
-  final Widget page;
+  final Widget? page;
 
   SlideUpRoute({this.page}) :super(
         transitionDuration: Duration(seconds: 1),
@@ -513,13 +515,13 @@ class SlideUpRoute extends PageRouteBuilder {
           );
         },
         pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secAnimation) {
-          return page;
+          return page!;
         }
   );
 }
 
 class SlideLeftRoute extends PageRouteBuilder {
-  final Widget page;
+  final Widget? page;
 
   SlideLeftRoute({this.page}) :super(
       transitionDuration: Duration(seconds: 1),
@@ -534,13 +536,13 @@ class SlideLeftRoute extends PageRouteBuilder {
         );
       },
       pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secAnimation) {
-        return page;
+        return page!;
       }
   );
 }
 
 class SlideDownRoute extends PageRouteBuilder {
-  final Widget page;
+  final Widget? page;
 
   SlideDownRoute({this.page}) :super(
       transitionDuration: Duration(seconds: 1),
@@ -555,13 +557,13 @@ class SlideDownRoute extends PageRouteBuilder {
         );
       },
       pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secAnimation) {
-        return page;
+        return page!;
       }
   );
 }
 
 class NoSlideRoute extends PageRouteBuilder {
-  final Widget page;
+  final Widget? page;
 
   NoSlideRoute({this.page}) :super(
       transitionDuration: Duration(seconds: 0),
@@ -576,7 +578,7 @@ class NoSlideRoute extends PageRouteBuilder {
         );
       },
       pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secAnimation) {
-        return page;
+        return page!;
       }
   );
 }

@@ -1,6 +1,6 @@
 class Checklist {
-  int clWeek, clIndex, clChecked;
-  String clTitle, clImage, clId;
+  int? clWeek, clIndex, clChecked;
+  String? clTitle, clImage, clId;
 
   Checklist({this.clId, this.clWeek, this.clTitle, this.clImage, this.clChecked});
 

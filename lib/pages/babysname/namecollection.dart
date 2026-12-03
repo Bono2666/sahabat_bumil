@@ -15,12 +15,12 @@ class NameCollection extends StatefulWidget {
 class _NameCollectionState extends State<NameCollection> {
   bool isPerempuan = false;
   String title = 'Nama Laki-laki';
-  AsyncSnapshot<dynamic> dbCat, dbCap, dbName, dbFirstCap;
+  late AsyncSnapshot<dynamic> dbCat, dbCap, dbName, dbFirstCap;
   var favDb = FavDb();
   String id = '1';
   int selectedIndex = 0;
   int selectedCap = 0;
-  String category, cap, sex;
+  String? category, cap, sex;
   bool openFavName = false;
 
   @override
@@ -47,7 +47,7 @@ class _NameCollectionState extends State<NameCollection> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: FutureBuilder(
-        future: favDb.listwcat1cap(sex, category),
+        future: favDb.listwcat1cap(sex!, category!),
         builder: (context, snapshot) {
           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
             return Column(
@@ -62,10 +62,10 @@ class _NameCollectionState extends State<NameCollection> {
           if (snapshot.connectionState == ConnectionState.done) {
             dbFirstCap = snapshot;
             if (category != 'Semua' && selectedCap == 0)
-              cap = Fav.get(dbFirstCap.data[0]).favName.substring(0, 1);
+              cap = Fav.get(dbFirstCap.data[0]).favName!.substring(0, 1);
           }
           return FutureBuilder(
-            future: favDb.listCat(sex),
+            future: favDb.listCat(sex!),
             builder: (context, snapshot) {
               if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                 return Column(
@@ -81,7 +81,7 @@ class _NameCollectionState extends State<NameCollection> {
                 dbCat = snapshot;
               }
               return FutureBuilder(
-                future: category == 'Semua' ? favDb.listCapsAll(sex) : favDb.listCapsWCat(sex, category),
+                future: category == 'Semua' ? favDb.listCapsAll(sex!) : favDb.listCapsWCat(sex!, category!),
                 builder: (context, snapshot) {
                   if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                     return Column(
@@ -98,8 +98,8 @@ class _NameCollectionState extends State<NameCollection> {
                   }
                   return FutureBuilder(
                     future: category == 'Semua'
-                        ? favDb.list(sex, cap)
-                        : favDb.listwcat(sex, category, cap),
+                        ? favDb.list(sex!, cap!)
+                        : favDb.listwcat(sex!, category!, cap!),
                     builder: (context, snapshot) {
                       if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                         return Column(
@@ -199,12 +199,12 @@ class _NameCollectionState extends State<NameCollection> {
                                 child: InkWell(
                                   onTap: () {
                                     prefs.setIsPerempuanName(isPerempuan);
-                                    prefs.setSexName(sex);
+                                    prefs.setSexName(sex!);
                                     prefs.setSelectedIndexName(selectedIndex);
                                     prefs.setIdName(id);
-                                    prefs.setCatName(category);
+                                    prefs.setCatName(category!);
                                     prefs.setSelectedCapName(selectedCap);
-                                    prefs.setCapName(cap);
+                                    prefs.setCapName(cap!);
                                     prefs.setOpenFavName(true);
                                     Navigator.pushReplacementNamed(context, '/favname');
                                   },
@@ -258,15 +258,15 @@ class _NameCollectionState extends State<NameCollection> {
                                 itemBuilder: (context, index) {
                                   Fav filterItem = Fav.get(dbCat.data[index]);
                                   var cat;
-                                  switch (filterItem.favFilter.substring(filterItem.favFilter.length - 5)) {
+                                  switch (filterItem.favFilter!.substring(filterItem.favFilter!.length - 5)) {
                                     case 'Allah':
-                                      cat = Runes(filterItem.favFilter + ' \ufdfb');
+                                      cat = Runes(filterItem.favFilter! + ' \ufdfb');
                                       break;
                                     case 'Nabi ':
-                                      cat = Runes(filterItem.favFilter + '\ufdfa');
+                                      cat = Runes(filterItem.favFilter! + '\ufdfa');
                                       break;
                                     default:
-                                      cat = Runes(filterItem.favFilter);
+                                      cat = Runes(filterItem.favFilter!);
                                       break;
                                   }
                                   return Row(
@@ -336,7 +336,7 @@ class _NameCollectionState extends State<NameCollection> {
                                       onTap: () {
                                         setState(() {
                                           selectedCap = index;
-                                          cap = capsCatItem.favName.substring(0,1);
+                                          cap = capsCatItem.favName!.substring(0,1);
                                         });
                                       },
                                       child: Container(
@@ -352,7 +352,7 @@ class _NameCollectionState extends State<NameCollection> {
                                           padding: EdgeInsets.all(3.3.w),
                                           child: Center(
                                             child: Text(
-                                              capsCatItem.favName.substring(0,1),
+                                              capsCatItem.favName!.substring(0,1),
                                               style: TextStyle(
                                                 fontSize: 10.0.sp,
                                                 color: Colors.white,
@@ -418,7 +418,7 @@ class _NameCollectionState extends State<NameCollection> {
                                             padding: EdgeInsets.only(top: 1.8.h,),
                                             child: SizedBox(
                                               child: Text(
-                                                nameItem.favName,
+                                                nameItem.favName!,
                                                 style: TextStyle(
                                                   fontSize: 12.0.sp,
                                                   color: Theme.of(context).colorScheme.background,

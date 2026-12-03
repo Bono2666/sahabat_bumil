@@ -12,7 +12,7 @@ import '../db/history_db.dart';
 import '../db/prods_db.dart';
 
 class Verification extends StatefulWidget {
-  const Verification({Key key}) : super(key: key);
+  const Verification({Key? key}) : super(key: key);
 
   @override
   State<Verification> createState() => _VerificationState();
@@ -25,7 +25,7 @@ class _VerificationState extends State<Verification> {
   bool isInvalid = false;
   var prodsDb = ProdsDb();
   var historyDb = HistoryDb();
-  List dbProduct;
+  List? dbProduct;
 
   @override
   void initState() {
@@ -100,10 +100,11 @@ class _VerificationState extends State<Verification> {
           GestureType.onTap,
           GestureType.onVerticalDragDown,
         ],
-        child: WillPopScope(
-          onWillPop: () async {
+        child: PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) async {
+            if (didPop) return;
             Navigator.pushReplacementNamed(context, '/register');
-            return false;
           },
           child: Scaffold(
             body: FutureBuilder(

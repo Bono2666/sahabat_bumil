@@ -8,14 +8,14 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 class Privacy extends StatefulWidget {
-  const Privacy({Key key}) : super(key: key);
+  const Privacy({Key? key}) : super(key: key);
 
   @override
   State<Privacy> createState() => _PrivacyState();
 }
 
 class _PrivacyState extends State<Privacy> {
-  List dbPrivacy;
+  List? dbPrivacy;
 
   Future getPrivacy() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_privacy.php');
@@ -43,7 +43,7 @@ class _PrivacyState extends State<Privacy> {
                   );
               }
               if (snapshot.connectionState == ConnectionState.done) {
-                dbPrivacy = snapshot.data as List;
+                dbPrivacy = snapshot.data as List?;
               }
               return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -74,19 +74,19 @@ class _PrivacyState extends State<Privacy> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 5.0.w),
                       child: Html(
-                        data: dbPrivacy[0]['content'],
+                        data: dbPrivacy![0]['content'],
                         style: {
                           'body': Style(
-                            fontSize: FontSize.rem(1),
+                            fontSize: FontSize(1, Unit.rem),
                             fontWeight: FontWeight.w400,
                             color: Colors.black,
-                            padding: const EdgeInsets.all(0),
+                            padding: HtmlPaddings.zero,
                             lineHeight: LineHeight.rem(1.1875),
                           ),
                           'h1': Style(
                             color:
                             Theme.of(context).colorScheme.background,
-                            fontSize: FontSize.rem(1.5),
+                            fontSize: FontSize(1.5, Unit.rem),
                             lineHeight: LineHeight.rem(1),
                           ),
                           'h2': Style(
@@ -98,20 +98,17 @@ class _PrivacyState extends State<Privacy> {
                               fontFamily: 'Uthmanic'
                           ),
                           'li': Style(
-                            padding: const EdgeInsets.only(left: 0),
+                            padding: HtmlPaddings.only(left: 0),
                           ),
                           'a': Style(
                             color: Theme.of(context).primaryColor,
                           ),
                         },
-                        onLinkTap: (url, context, attributes,
-                            element) async {
-                          // ignore: deprecated_member_use
-                          if (await canLaunch(url)) {
-                            // ignore: deprecated_member_use
-                            await launch(
-                              url,
-                            );
+                        onLinkTap: (url, attributes, element) async {
+                          if (url == null) return;
+                          final uri = Uri.parse(url);
+                          if (await canLaunchUrl(uri)) {
+                            await launchUrl(uri);
                           } else {
                             throw 'Could not launch &url';
                           }
@@ -137,7 +134,7 @@ class _PrivacyState extends State<Privacy> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.white, Colors.white.withOpacity(0.0),
+                        Colors.white, Colors.white.withValues(alpha: 0.0),
                       ],
                     )
                 ),

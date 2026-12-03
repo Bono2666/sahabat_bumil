@@ -8,7 +8,7 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:http/http.dart' as http;
 
 class Schedule extends StatefulWidget {
-  const Schedule({Key key}) : super(key: key);
+  const Schedule({Key? key}) : super(key: key);
 
   @override
   State<Schedule> createState() => _ScheduleState();
@@ -16,10 +16,10 @@ class Schedule extends StatefulWidget {
 
 class _ScheduleState extends State<Schedule> {
   DateTime _focusedDay = DateTime.now();
-  DateTime _selectedDay;
+  DateTime? _selectedDay;
   CalendarFormat _calendarFormat = CalendarFormat.month;
-  List dbSchedule;
-  String _time, _title = '';
+  List? dbSchedule;
+  String? _time, _title = '';
   int isDone = 0;
 
   Future getSchedule() async {
@@ -37,10 +37,10 @@ class _ScheduleState extends State<Schedule> {
   Future delSchedule(int index) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/del_schedule.php';
     await http.post(Uri.parse(url), body: {
-      'phone' : dbSchedule[index]['phone'],
-      'date' : dbSchedule[index]['date'],
-      'time' : dbSchedule[index]['time'],
-      'title' : dbSchedule[index]['title'],
+      'phone' : dbSchedule![index]['phone'],
+      'date' : dbSchedule![index]['date'],
+      'time' : dbSchedule![index]['time'],
+      'title' : dbSchedule![index]['title'],
     });
   }
 
@@ -170,15 +170,15 @@ class _ScheduleState extends State<Schedule> {
                       return SizedBox(
                         child: ListView.builder(
                           shrinkWrap: true,
-                          itemCount: dbSchedule.length,
+                          itemCount: dbSchedule!.length,
                           physics: const NeverScrollableScrollPhysics(),
                           padding: const EdgeInsets.only(top: 0),
                           itemBuilder: (context, index) {
                             return Dismissible(
-                              key: Key(dbSchedule[index].toString()),
+                              key: Key(dbSchedule![index].toString()),
                               onDismissed: (direction) {
                                 delSchedule(index);
-                                dbSchedule.removeAt(index);
+                                dbSchedule!.removeAt(index);
                               },
                               child: Column(
                                 children: [
@@ -198,7 +198,7 @@ class _ScheduleState extends State<Schedule> {
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                dbSchedule[index]['title'],
+                                                dbSchedule![index]['title'],
                                                 style: TextStyle(
                                                   color: Colors.black,
                                                   fontSize: 12.0.sp,
@@ -206,7 +206,7 @@ class _ScheduleState extends State<Schedule> {
                                               ),
                                               SizedBox(height: 0.6.w,),
                                               Text(
-                                                'Jam ${dbSchedule[index]['time']} ${dbSchedule[index]['notes']}',
+                                                'Jam ${dbSchedule![index]['time']} ${dbSchedule![index]['notes']}',
                                                 style: TextStyle(
                                                   color: Colors.black,
                                                   fontSize: 8.0.sp,
@@ -218,10 +218,10 @@ class _ScheduleState extends State<Schedule> {
                                           InkWell(
                                             onTap: () {
                                               prefs.setIsUpdSched(true);
-                                              prefs.setSchedTitle(dbSchedule[index]['title']);
-                                              prefs.setSchedDate(dbSchedule[index]['date']);
-                                              prefs.setSchedTime(dbSchedule[index]['time']);
-                                              prefs.setSchedNotes(dbSchedule[index]['notes']);
+                                              prefs.setSchedTitle(dbSchedule![index]['title']);
+                                              prefs.setSchedDate(dbSchedule![index]['date']);
+                                              prefs.setSchedTime(dbSchedule![index]['time']);
+                                              prefs.setSchedNotes(dbSchedule![index]['notes']);
                                               Navigator.pushReplacementNamed(context, '/updSchedule');
                                             },
                                             child: SizedBox(
@@ -235,9 +235,9 @@ class _ScheduleState extends State<Schedule> {
                                           SizedBox(width: 4.4.w,),
                                           InkWell(
                                             onTap: () {
-                                              _title = dbSchedule[index]['title'];
-                                              _time = dbSchedule[index]['time'];
-                                              if (dbSchedule[index]['is_done'] == '0') {
+                                              _title = dbSchedule![index]['title'];
+                                              _time = dbSchedule![index]['time'];
+                                              if (dbSchedule![index]['is_done'] == '0') {
                                                 isDone = 1;
                                               } else {
                                                 isDone = 0;
@@ -249,7 +249,7 @@ class _ScheduleState extends State<Schedule> {
                                             child: SizedBox(
                                               width: 6.7.w,
                                               child: FittedBox(
-                                                child: dbSchedule[index]['is_done'] == '0'
+                                                child: dbSchedule![index]['is_done'] == '0'
                                                     ? Image.asset('images/ic_discheck.png')
                                                     : Image.asset('images/ic_checked.png'),
                                               ),
@@ -286,7 +286,7 @@ class _ScheduleState extends State<Schedule> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.white, Colors.white.withOpacity(0.0),
+                        Colors.white, Colors.white.withValues(alpha: 0.0),
                       ],
                     )
                 ),

@@ -9,7 +9,7 @@ import 'package:sahabat_bumil_v2/pages/aqiqah/checkout.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class Verify extends StatefulWidget {
-  const Verify({Key key}) : super(key: key);
+  const Verify({Key? key}) : super(key: key);
 
   @override
   State<Verify> createState() => _VerifyState();

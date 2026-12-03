@@ -11,7 +11,7 @@ class NameResult extends StatefulWidget {
 }
 
 class _NameResultState extends State<NameResult> {
-  List<QueryDocumentSnapshot> prefixResult, middleResult, sufixResult;
+  List<QueryDocumentSnapshot>? prefixResult, middleResult, sufixResult;
 
   @override
   Widget build(BuildContext context) {
@@ -41,32 +41,32 @@ class _NameResultState extends State<NameResult> {
             );
           }
           if (snapshot.connectionState == ConnectionState.done) {
-            prefixResult = snapshot.data.docs;
-            prefixResult.shuffle();
+            prefixResult = snapshot.data!.docs;
+            prefixResult!.shuffle();
 
-            String prefixName = prefixResult[0].get('name').toString();
+            String prefixName = prefixResult![0].get('name').toString();
 
             if (prefs.getPrefix.substring(0, 4) == 'Diaw') {
-              while (prefixResult[0].get('category') == 'Acak'
-                  || prefixResult[0].get('category') == 'Tidak pakai'
-                  || prefixResult[0].get('status') == 'delete'
+              while (prefixResult![0].get('category') == 'Acak'
+                  || prefixResult![0].get('category') == 'Tidak pakai'
+                  || prefixResult![0].get('status') == 'delete'
                   || prefixName.substring(0, 1)
                       != prefs.getPrefix.substring(prefs.getPrefix.length - 1)) {
-                prefixResult.shuffle();
-                prefixName = prefixResult[0].get('name').toString();
+                prefixResult!.shuffle();
+                prefixName = prefixResult![0].get('name').toString();
               }
             } else if (prefs.getPrefix == 'Acak') {
-              while (prefixResult[0].get('category') == 'Acak'
-                  || prefixResult[0].get('category') == 'Tidak pakai'
-                  || prefixResult[0].get('status') == 'delete'
-                  || prefixResult[0].get('category') == prefs.getMiddle
-                  || prefixResult[0].get('category') == prefs.getSufix)
-                prefixResult.shuffle();
+              while (prefixResult![0].get('category') == 'Acak'
+                  || prefixResult![0].get('category') == 'Tidak pakai'
+                  || prefixResult![0].get('status') == 'delete'
+                  || prefixResult![0].get('category') == prefs.getMiddle
+                  || prefixResult![0].get('category') == prefs.getSufix)
+                prefixResult!.shuffle();
             } else if (prefs.getPrefix != 'Tidak pakai') {
-              while (prefixResult[0].get('category') == 'Acak'
-                  || prefixResult[0].get('status') == 'delete'
-                  || prefixResult[0].get('category') == 'Tidak pakai')
-                prefixResult.shuffle();
+              while (prefixResult![0].get('category') == 'Acak'
+                  || prefixResult![0].get('status') == 'delete'
+                  || prefixResult![0].get('category') == 'Tidak pakai')
+                prefixResult!.shuffle();
             }
           }
           return FutureBuilder(
@@ -94,34 +94,34 @@ class _NameResultState extends State<NameResult> {
                 );
               }
               if (snapshot.connectionState == ConnectionState.done) {
-                middleResult = snapshot.data.docs;
-                middleResult.shuffle();
+                middleResult = snapshot.data!.docs;
+                middleResult!.shuffle();
 
-                String middleName = middleResult[0].get('name').toString();
+                String middleName = middleResult![0].get('name').toString();
 
                 if (prefs.getMiddle.substring(0, 4) == 'Diaw') {
-                  while (middleResult[0].get('category') == 'Acak'
-                      || middleResult[0].get('category') == 'Tidak pakai'
-                      || middleResult[0].get('status') == 'delete'
-                      || middleResult[0].get('category') == prefixResult[0].get('category')
+                  while (middleResult![0].get('category') == 'Acak'
+                      || middleResult![0].get('category') == 'Tidak pakai'
+                      || middleResult![0].get('status') == 'delete'
+                      || middleResult![0].get('category') == prefixResult![0].get('category')
                       || middleName.substring(0, 1)
                           != prefs.getMiddle.substring(prefs.getMiddle.length - 1)) {
-                    middleResult.shuffle();
-                    middleName = middleResult[0].get('name').toString();
+                    middleResult!.shuffle();
+                    middleName = middleResult![0].get('name').toString();
                   }
                 } else if (prefs.getMiddle == 'Acak') {
-                  while (middleResult[0].get('category') == 'Acak'
-                      || middleResult[0].get('category') == 'Tidak pakai'
-                      || middleResult[0].get('status') == 'delete'
-                      || middleResult[0].get('category') ==
-                          prefixResult[0].get('category')
-                      || middleResult[0].get('category') == prefs.getSufix)
-                    middleResult.shuffle();
+                  while (middleResult![0].get('category') == 'Acak'
+                      || middleResult![0].get('category') == 'Tidak pakai'
+                      || middleResult![0].get('status') == 'delete'
+                      || middleResult![0].get('category') ==
+                          prefixResult![0].get('category')
+                      || middleResult![0].get('category') == prefs.getSufix)
+                    middleResult!.shuffle();
                 } else if (prefs.getMiddle != 'Tidak pakai') {
-                  while (middleResult[0].get('category') == 'Acak'
-                      || middleResult[0].get('status') == 'delete'
-                      || middleResult[0].get('category') == 'Tidak pakai')
-                    middleResult.shuffle();
+                  while (middleResult![0].get('category') == 'Acak'
+                      || middleResult![0].get('status') == 'delete'
+                      || middleResult![0].get('category') == 'Tidak pakai')
+                    middleResult!.shuffle();
                 }
               }
               return FutureBuilder(
@@ -149,36 +149,36 @@ class _NameResultState extends State<NameResult> {
                     );
                   }
                   if (snapshot.connectionState == ConnectionState.done) {
-                    sufixResult = snapshot.data.docs;
-                    sufixResult.shuffle();
+                    sufixResult = snapshot.data!.docs;
+                    sufixResult!.shuffle();
 
-                    String sufixName = sufixResult[0].get('name').toString();
+                    String sufixName = sufixResult![0].get('name').toString();
 
                     if (prefs.getSufix.substring(0, 4) == 'Diaw') {
-                      while (sufixResult[0].get('category') == 'Acak'
-                          || sufixResult[0].get('category') == 'Tidak pakai'
-                          || sufixResult[0].get('status') == 'delete'
-                          || sufixResult[0].get('category') == prefixResult[0].get('category')
-                          || sufixResult[0].get('category') == middleResult[0].get('category')
+                      while (sufixResult![0].get('category') == 'Acak'
+                          || sufixResult![0].get('category') == 'Tidak pakai'
+                          || sufixResult![0].get('status') == 'delete'
+                          || sufixResult![0].get('category') == prefixResult![0].get('category')
+                          || sufixResult![0].get('category') == middleResult![0].get('category')
                           || sufixName.substring(0, 1)
                               != prefs.getSufix.substring(prefs.getSufix.length - 1)) {
-                        sufixResult.shuffle();
-                        sufixName = sufixResult[0].get('name').toString();
+                        sufixResult!.shuffle();
+                        sufixName = sufixResult![0].get('name').toString();
                       }
                     } else if (prefs.getSufix == 'Acak') {
-                      while (sufixResult[0].get('category') == 'Acak'
-                          || sufixResult[0].get('category') == 'Tidak pakai'
-                          || sufixResult[0].get('status') == 'delete'
-                          || sufixResult[0].get('category') ==
-                              prefixResult[0].get('category')
-                          || sufixResult[0].get('category') ==
-                              middleResult[0].get('category'))
-                        sufixResult.shuffle();
+                      while (sufixResult![0].get('category') == 'Acak'
+                          || sufixResult![0].get('category') == 'Tidak pakai'
+                          || sufixResult![0].get('status') == 'delete'
+                          || sufixResult![0].get('category') ==
+                              prefixResult![0].get('category')
+                          || sufixResult![0].get('category') ==
+                              middleResult![0].get('category'))
+                        sufixResult!.shuffle();
                     } else if (prefs.getSufix != 'Tidak pakai') {
-                      while (sufixResult[0].get('category') == 'Acak'
-                          || sufixResult[0].get('status') == 'delete'
-                          || sufixResult[0].get('category') == 'Tidak pakai')
-                        sufixResult.shuffle();
+                      while (sufixResult![0].get('category') == 'Acak'
+                          || sufixResult![0].get('status') == 'delete'
+                          || sufixResult![0].get('category') == 'Tidak pakai')
+                        sufixResult!.shuffle();
                     }
                   }
                   return Stack(
@@ -232,11 +232,11 @@ class _NameResultState extends State<NameResult> {
                               padding: EdgeInsets.symmetric(horizontal: 6.7.w,),
                               child: Text(
                                 (prefs.getPrefix == 'Tidak pakai'
-                                    ? '' : prefixResult[0].get('name') + ' ') +
+                                    ? '' : prefixResult![0].get('name') + ' ') +
                                     (prefs.getMiddle == 'Tidak pakai'
-                                        ? '' : middleResult[0].get('name') + ' ') +
+                                        ? '' : middleResult![0].get('name') + ' ') +
                                     (prefs.getSufix == 'Tidak pakai'
-                                        ? '' : sufixResult[0].get('name')),
+                                        ? '' : sufixResult![0].get('name')),
                                 style: TextStyle(
                                   color: Theme.of(context).primaryColor,
                                   fontWeight: FontWeight.w700,
@@ -250,8 +250,8 @@ class _NameResultState extends State<NameResult> {
                               child: prefs.getPrefix == 'Tidak pakai'
                                   ? Container()
                                   : Html(
-                                    data: '<span>' + prefixResult[0].get('name')
-                                        + '</span> artinya ' + prefixResult[0].get('desc'),
+                                    data: '<span>' + prefixResult![0].get('name')
+                                        + '</span> artinya ' + prefixResult![0].get('desc'),
                                     style: {
                                       'body': Style(
                                         fontSize: FontSize(13.0.sp),
@@ -269,8 +269,8 @@ class _NameResultState extends State<NameResult> {
                               child: prefs.getMiddle == 'Tidak pakai'
                                   ? Container()
                                   : Html(
-                                    data: '<span>' + middleResult[0].get('name')
-                                        + '</span> artinya ' + middleResult[0].get('desc'),
+                                    data: '<span>' + middleResult![0].get('name')
+                                        + '</span> artinya ' + middleResult![0].get('desc'),
                                     style: {
                                       'body': Style(
                                         fontSize: FontSize(13.0.sp),
@@ -288,8 +288,8 @@ class _NameResultState extends State<NameResult> {
                               child: prefs.getSufix == 'Tidak pakai'
                                   ? Container()
                                   : Html(
-                                    data: '<span>' + sufixResult[0].get('name') +
-                                        '</span> artinya ' + sufixResult[0].get('desc'),
+                                    data: '<span>' + sufixResult![0].get('name') +
+                                        '</span> artinya ' + sufixResult![0].get('desc'),
                                     style: {
                                       'body': Style(
                                         fontSize: FontSize(13.0.sp),
@@ -343,7 +343,7 @@ class _NameResultState extends State<NameResult> {
                                           begin: Alignment.topCenter,
                                           end: Alignment.bottomCenter,
                                           colors: [
-                                            Colors.white, Colors.white.withOpacity(0.0),
+                                            Colors.white, Colors.white.withValues(alpha: 0.0),
                                           ],
                                         )
                                     ),
@@ -398,7 +398,7 @@ class _NameResultState extends State<NameResult> {
                                           begin: Alignment.bottomCenter,
                                           end: Alignment.topCenter,
                                           colors: [
-                                            Colors.white, Colors.white.withOpacity(0.0),
+                                            Colors.white, Colors.white.withValues(alpha: 0.0),
                                           ],
                                         )
                                     ),

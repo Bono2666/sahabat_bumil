@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../main.dart';
 
 class UpdTodo extends StatefulWidget {
-  const UpdTodo({Key key}) : super(key: key);
+  const UpdTodo({Key? key}) : super(key: key);
 
   @override
   State<UpdTodo> createState() => _UpdTodoState();
@@ -40,10 +40,11 @@ class _UpdTodoState extends State<UpdTodo> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
         Navigator.pushReplacementNamed(context, '/todo');
-        return false;
       },
       child: Scaffold(
         body: Stack(
@@ -96,7 +97,7 @@ class _UpdTodoState extends State<UpdTodo> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.white, Colors.white.withOpacity(0.0),
+                          Colors.white, Colors.white.withValues(alpha: 0.0),
                         ],
                       )
                   ),

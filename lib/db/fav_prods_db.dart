@@ -11,20 +11,20 @@ class FavProdsDb {
   final String tableName = 'fav_prods';
   final String columnId = 'prods_id';
 
-  static Database _db;
+  static Database? _db;
 
   FavProdsDb.internal();
 
   Future<Database> get db async {
     if (_db != null) {
-      return _db;
+      return _db!;
     }
 
     _db = await initDb();
-    return _db;
+    return _db!;
   }
 
-  initDb() async {
+  Future<Database> initDb() async {
     String dbPath = await getDatabasesPath();
     String path = join(dbPath, dbName);
     var db = await openDatabase(path, version: 1);

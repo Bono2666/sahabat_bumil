@@ -7,14 +7,14 @@ import 'package:sizer/sizer.dart';
 import '../../main.dart';
 
 class QuestionsList extends StatefulWidget {
-  const QuestionsList({Key key}) : super(key: key);
+  const QuestionsList({Key? key}) : super(key: key);
 
   @override
   State<QuestionsList> createState() => _QuestionsListState();
 }
 
 class _QuestionsListState extends State<QuestionsList> {
-  List dbQuestions, dbReply;
+  List? dbQuestions, dbReply;
 
   Future getQuestion() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_questions.php?phone=${prefs.getPhone}');
@@ -22,7 +22,7 @@ class _QuestionsListState extends State<QuestionsList> {
     return json.decode(response.body);
   }
 
-  Future getReply(String id) async {
+  Future getReply(String? id) async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_reply.php?id=$id');
     var response = await http.get(url);
     return json.decode(response.body);
@@ -30,14 +30,15 @@ class _QuestionsListState extends State<QuestionsList> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
         if (prefs.getBackRoute == '/home') {
           Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => true);
         } else {
           Navigator.pushNamedAndRemoveUntil(context, '/profile', (route) => true);
         }
-        return false;
       },
       child: Scaffold(
         body: FutureBuilder(
@@ -54,7 +55,7 @@ class _QuestionsListState extends State<QuestionsList> {
               );
             }
             if (snapshot.connectionState == ConnectionState.done) {
-              dbQuestions = snapshot.data as List;
+              dbQuestions = snapshot.data as List?;
             }
             return Stack(
               children: [
@@ -81,10 +82,10 @@ class _QuestionsListState extends State<QuestionsList> {
                           ],
                         ),
                       ),
-                      dbQuestions.isNotEmpty ? SizedBox(
+                      dbQuestions!.isNotEmpty ? SizedBox(
                         child: ListView.builder(
                           shrinkWrap: true,
-                          itemCount: dbQuestions.length,
+                          itemCount: dbQuestions!.length,
                           physics: const NeverScrollableScrollPhysics(),
                           padding: EdgeInsets.only(top: 0, left: 6.6.w, right: 6.6.w),
                           itemBuilder: (context, index) {
@@ -94,7 +95,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                   padding: EdgeInsets.symmetric(vertical: 1.0.w),
                                   child: InkWell(
                                     onTap: () async {
-                                      prefs.setQuestionId(dbQuestions[index]['id']);
+                                      prefs.setQuestionId(dbQuestions![index]['id']);
                                       prefs.setBackRoute('/questionsList');
                                       Navigator.pushReplacementNamed(context, '/questionView');
                                     },
@@ -118,7 +119,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                         crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                         children: [
-                                          dbQuestions[index]['photo'] == '' ? Container() : ClipRRect(
+                                          dbQuestions![index]['photo'] == '' ? Container() : ClipRRect(
                                             borderRadius:
                                             const BorderRadius.only(
                                               topLeft:
@@ -129,7 +130,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                             child: Container(
                                               color: Theme.of(context).primaryColor,
                                               child: Image.network(
-                                                dbQuestions[index]['photo'],
+                                                dbQuestions![index]['photo'],
                                                 height: 43.0.w,
                                                 width: 86.6.w,
                                                 fit: BoxFit.cover,
@@ -163,7 +164,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                                   mainAxisAlignment: MainAxisAlignment.end,
                                                   children: [
                                                     Text(
-                                                      dbQuestions[index]['date'],
+                                                      dbQuestions![index]['date'],
                                                       style: TextStyle(
                                                         color: Theme.of(context).unselectedWidgetColor,
                                                         fontSize: 7.0.sp,
@@ -173,7 +174,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                                 ),
                                                 SizedBox(height: 1.1.w,),
                                                 Text(
-                                                  dbQuestions[index]['title'],
+                                                  dbQuestions![index]['title'],
                                                   style: TextStyle(
                                                     color: Theme.of(context).colorScheme.background,
                                                     fontSize: 13.0.sp,
@@ -182,7 +183,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                                 ),
                                                 SizedBox(height: 2.8.w,),
                                                 Text(
-                                                  dbQuestions[index]['description'],
+                                                  dbQuestions![index]['description'],
                                                   style: TextStyle(
                                                     color: Theme.of(context).primaryColorDark,
                                                     fontSize: 13.0.sp,
@@ -219,7 +220,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                                       children: [
                                                         SizedBox(height: 0.8.w,),
                                                         Text(
-                                                          dbQuestions[index]['name'] == '' ? 'Anonymous' : dbQuestions[index]['name'],
+                                                          dbQuestions![index]['name'] == '' ? 'Anonymous' : dbQuestions![index]['name'],
                                                           style: TextStyle(
                                                             color: Theme.of(context).colorScheme.background,
                                                             fontSize: 10.0.sp,
@@ -230,7 +231,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                                     ),
                                                     const Expanded(child: SizedBox()),
                                                     FutureBuilder(
-                                                      future: getReply(dbQuestions[index]['id']),
+                                                      future: getReply(dbQuestions![index]['id']),
                                                       builder: (context, snapshot) {
                                                         if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                                           return Column(
@@ -244,10 +245,10 @@ class _QuestionsListState extends State<QuestionsList> {
                                                           );
                                                         }
                                                         if (snapshot.connectionState == ConnectionState.done) {
-                                                          dbReply = snapshot.data as List;
+                                                          dbReply = snapshot.data as List?;
                                                         }
-                                                        return dbReply.isEmpty ? Container() : Text(
-                                                          '${dbReply.length.toString()} Tanggapan',
+                                                        return dbReply!.isEmpty ? Container() : Text(
+                                                          '${dbReply!.length.toString()} Tanggapan',
                                                           style: TextStyle(
                                                             color: Theme.of(context).colorScheme.background,
                                                             fontSize: 10.0.sp,
@@ -324,7 +325,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                     colors: [
-                                      Colors.white, Colors.white.withOpacity(0.0),
+                                      Colors.white, Colors.white.withValues(alpha: 0.0),
                                     ],
                                   )
                               ),

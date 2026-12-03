@@ -11,8 +11,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_html/flutter_html.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-int prodId = 1;
-String waNumber;
+int? prodId = 1;
+String? waNumber;
 
 class Aqiqah extends StatefulWidget {
   @override
@@ -22,8 +22,8 @@ class Aqiqah extends StatefulWidget {
 class _AqiqahState extends State<Aqiqah> {
   int currentPage = 0, prevPage = 0;
   PageController pageController = new PageController();
-  AsyncSnapshot<dynamic> dbPackages, dbRecomended;
-  List lsRecomended, dbSetup, dbTopProducts, dbRecomendedList, dbPromo, dbBanner,
+  late AsyncSnapshot<dynamic> dbPackages, dbRecomended;
+  List? lsRecomended, dbSetup, dbTopProducts, dbRecomendedList, dbPromo, dbBanner,
       dbTestimoni, dbInfo, dbBranch;
   bool onOpen = true;
 
@@ -97,7 +97,7 @@ class _AqiqahState extends State<Aqiqah> {
     return json.decode(response.body);
   }
 
-  Future addFav(String id) async {
+  Future addFav(String? id) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_fav.php';
     await http.post(Uri.parse(url), body: {
       'phone' : prefs.getPhone,
@@ -119,7 +119,7 @@ class _AqiqahState extends State<Aqiqah> {
     Timer.periodic(Duration(seconds: 5), (Timer timer) {
       prevPage = currentPage;
 
-      if (currentPage < (dbBanner.length - 1)) {
+      if (currentPage < (dbBanner!.length - 1)) {
         currentPage++;
       } else {
         currentPage = 0;
@@ -142,10 +142,11 @@ class _AqiqahState extends State<Aqiqah> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: WillPopScope(
-        onWillPop: () async {
+      body: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
           Navigator.pushReplacementNamed(context, '/home');
-          return false;
         },
         child: FutureBuilder(
           future: getBanner(),
@@ -276,7 +277,7 @@ class _AqiqahState extends State<Aqiqah> {
                                           }
                                           if (snapshot.connectionState == ConnectionState.done) {
                                             dbTestimoni = snapshot.data;
-                                            dbTestimoni.shuffle();
+                                            dbTestimoni!.shuffle();
                                             onOpen = false;
                                           }
                                         }
@@ -338,7 +339,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                       bottomLeft: Radius.circular(60),
                                                                     ),
                                                                     child: PageView.builder(
-                                                                      itemCount: dbBanner.length,
+                                                                      itemCount: dbBanner!.length,
                                                                       controller: pageController,
                                                                       onPageChanged: (index) {
                                                                         setState(() {
@@ -348,9 +349,9 @@ class _AqiqahState extends State<Aqiqah> {
                                                                       itemBuilder: (context, index) {
                                                                         return InkWell(
                                                                           onTap: () {
-                                                                            if (int.parse(dbBanner[index]['product']) > 0) {
-                                                                              prodId = dbBanner[index]['product'];
-                                                                              waNumber = dbSetup[0]['wa_number'];
+                                                                            if (int.parse(dbBanner![index]['product']) > 0) {
+                                                                              prodId = dbBanner![index]['product'];
+                                                                              waNumber = dbSetup![0]['wa_number'];
                                                                               showModalBottomSheet(
                                                                                 shape: RoundedRectangleBorder(
                                                                                   borderRadius: BorderRadius.only(
@@ -368,16 +369,16 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                 builder: (context) => ViewProduct(),
                                                                               );
                                                                             }
-                                                                            if (int.parse(dbBanner[index]['package']) > 0) {
-                                                                              prefs.setIdPackage(dbBanner[index]['package'].toString());
+                                                                            if (int.parse(dbBanner![index]['package']) > 0) {
+                                                                              prefs.setIdPackage(dbBanner![index]['package'].toString());
                                                                               Navigator.pushNamed(context, '/package');
                                                                             }
-                                                                            if (dbBanner[index]['link'] != '') {
-                                                                              launchUrl(dbBanner[index]['link']);
+                                                                            if (dbBanner![index]['link'] != '') {
+                                                                              launchUrl(dbBanner![index]['link']);
                                                                             }
                                                                           },
                                                                           child: Image.network(
-                                                                            dbBanner[currentPage]['image'],
+                                                                            dbBanner![currentPage]['image'],
                                                                             fit: BoxFit.fitWidth,
                                                                             loadingBuilder: (context, child, loadingProgress) {
                                                                               if (loadingProgress == null) return child;
@@ -411,7 +412,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                             padding: EdgeInsets.only(bottom: 1.9.h),
                                                                             child: SmoothPageIndicator(
                                                                               controller: pageController,
-                                                                              count: dbBanner.length,
+                                                                              count: dbBanner!.length,
                                                                               effect: WormEffect(
                                                                                 dotWidth: 1.5.w,
                                                                                 dotHeight: 1.5.w,
@@ -443,13 +444,13 @@ class _AqiqahState extends State<Aqiqah> {
                                                             SizedBox(height: 2.5.h,),
                                                             ListView.builder(
                                                               shrinkWrap: true,
-                                                              itemCount: dbTestimoni.length > 3 ? 3 : dbTestimoni.length,
+                                                              itemCount: dbTestimoni!.length > 3 ? 3 : dbTestimoni!.length,
                                                               physics: NeverScrollableScrollPhysics(),
                                                               padding: EdgeInsets.only(top: 0),
                                                               itemBuilder: (context, index) {
-                                                                DateTime _date = DateTime.parse(dbTestimoni[index]['time']);
-                                                                String _nm = '<b>' + dbTestimoni[index]['name'] + '</b>';
-                                                                String _desc = ' | ' + dbTestimoni[index]['description'];
+                                                                DateTime _date = DateTime.parse(dbTestimoni![index]['time']);
+                                                                String _nm = '<b>' + dbTestimoni![index]['name'] + '</b>';
+                                                                String _desc = ' | ' + dbTestimoni![index]['description'];
                                                                 return Column(
                                                                   children: [
                                                                     Container(
@@ -470,14 +471,14 @@ class _AqiqahState extends State<Aqiqah> {
                                                                       child: Column(
                                                                         crossAxisAlignment: CrossAxisAlignment.start,
                                                                         children: [
-                                                                          dbTestimoni[index]['image'] == '' ? Container() : ClipRRect(
+                                                                          dbTestimoni![index]['image'] == '' ? Container() : ClipRRect(
                                                                             borderRadius: BorderRadius.only(
                                                                               topLeft: Radius.circular(12),
                                                                               topRight: Radius.circular(12),
                                                                             ),
                                                                             child: Container(
                                                                               child: Image.network(
-                                                                                dbTestimoni[index]['image'],
+                                                                                dbTestimoni![index]['image'],
                                                                                 height: 43.0.w,
                                                                                 width: 86.6.w,
                                                                                 fit: BoxFit.cover,
@@ -530,14 +531,14 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                     SizedBox(width: 1.7.w,),
                                                                                     Flexible(
                                                                                       child: Html(
-                                                                                        data: dbTestimoni[index]['description'] == '' ? _nm : _nm + _desc,
+                                                                                        data: dbTestimoni![index]['description'] == '' ? _nm : _nm + _desc,
                                                                                         style: {
                                                                                           'body': Style(
                                                                                             color: Theme.of(context).colorScheme.background,
                                                                                             fontSize: FontSize(10.0.sp),
                                                                                             maxLines: 1,
                                                                                             textOverflow: TextOverflow.ellipsis,
-                                                                                            margin: EdgeInsets.all(0),
+                                                                                            margin: Margins.zero,
                                                                                           ),
                                                                                         },
                                                                                       ),
@@ -554,12 +555,12 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                 ),
                                                                                 SizedBox(height: 2.2.w,),
                                                                                 Html(
-                                                                                  data: dbTestimoni[index]['message'],
+                                                                                  data: dbTestimoni![index]['message'],
                                                                                   style: {
                                                                                     'body': Style(
                                                                                       color: Theme.of(context).primaryColorDark,
                                                                                       fontSize: FontSize(13.0.sp),
-                                                                                      margin: EdgeInsets.all(0),
+                                                                                      margin: Margins.zero,
                                                                                     ),
                                                                                   },
                                                                                 ),
@@ -716,7 +717,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                               ),
                                                             ),
                                                             SizedBox(height: 3.8.h,),
-                                                            dbPromo.length < 1 ? Container() : Padding(
+                                                            dbPromo!.length < 1 ? Container() : Padding(
                                                               padding: EdgeInsets.symmetric(horizontal: 6.6.w),
                                                               child: Column(
                                                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -741,11 +742,11 @@ class _AqiqahState extends State<Aqiqah> {
                                                                 ],
                                                               ),
                                                             ),
-                                                            dbPromo.length < 1 ? Container() : SizedBox(height: 1.9.h,),
-                                                            dbPromo.length < 1 ? Container() : SizedBox(
+                                                            dbPromo!.length < 1 ? Container() : SizedBox(height: 1.9.h,),
+                                                            dbPromo!.length < 1 ? Container() : SizedBox(
                                                               height: 68.9.w,
                                                               child: ListView.builder(
-                                                                itemCount: dbPromo.length,
+                                                                itemCount: dbPromo!.length,
                                                                 scrollDirection: Axis.horizontal,
                                                                 physics: BouncingScrollPhysics(),
                                                                 padding: EdgeInsets.only(left: 3.9.w, right: 4.9.w),
@@ -787,7 +788,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                         child: Container(
                                                                                           color: Theme.of(context).primaryColor,
                                                                                           child: Image.network(
-                                                                                            dbPromo[index]['image'],
+                                                                                            dbPromo![index]['image'],
                                                                                             height: 40.0.w,
                                                                                             fit: BoxFit.cover,
                                                                                             loadingBuilder: (context, child, loadingProgress) {
@@ -810,7 +811,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                           crossAxisAlignment: CrossAxisAlignment.start,
                                                                                           children: [
                                                                                             Text(
-                                                                                              dbPromo[index]['title'],
+                                                                                              dbPromo![index]['title'],
                                                                                               style: TextStyle(
                                                                                                 color: Theme.of(context).colorScheme.background,
                                                                                                 fontSize: 12.0.sp,
@@ -819,7 +820,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                             ),
                                                                                             SizedBox(height: 1.1.w,),
                                                                                             Text(
-                                                                                              dbPromo[index]['description'],
+                                                                                              dbPromo![index]['description'],
                                                                                               style: TextStyle(
                                                                                                 color: Theme.of(context).colorScheme.background,
                                                                                                 fontSize: 8.0.sp,
@@ -835,7 +836,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                               Padding(
                                                                                 padding: EdgeInsets.fromLTRB(7.2.w, 0, 4.4.w, 4.4.w),
                                                                                 child: Text(
-                                                                                  dbPromo[index]['price'],
+                                                                                  dbPromo![index]['price'],
                                                                                   style: TextStyle(
                                                                                     color: Theme.of(context).colorScheme.background,
                                                                                     fontSize: 10.0.sp,
@@ -852,7 +853,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                               Padding(
                                                                                 padding: EdgeInsets.fromLTRB(3.4.w, 0, 0, 58.1.w),
                                                                                 child: Text(
-                                                                                  dbPromo[index]['label'],
+                                                                                  dbPromo![index]['label'],
                                                                                   style: TextStyle(
                                                                                     color: Colors.white,
                                                                                     fontSize: 9.0.sp,
@@ -862,9 +863,9 @@ class _AqiqahState extends State<Aqiqah> {
                                                                             ],
                                                                           ),
                                                                           onTap: () {
-                                                                            if (int.parse(dbPromo[index]['product']) > 0) {
-                                                                              prodId = int.parse(dbPromo[index]['product']);
-                                                                              waNumber = dbSetup[0]['wa_number'];
+                                                                            if (int.parse(dbPromo![index]['product']) > 0) {
+                                                                              prodId = int.parse(dbPromo![index]['product']);
+                                                                              waNumber = dbSetup![0]['wa_number'];
                                                                               showModalBottomSheet(
                                                                                 shape: RoundedRectangleBorder(
                                                                                   borderRadius: BorderRadius.only(
@@ -882,8 +883,8 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                 builder: (context) => ViewProduct(),
                                                                               );
                                                                             }
-                                                                            if (int.parse(dbPromo[index]['package']) > 0) {
-                                                                              prefs.setIdPackage(dbPromo[index]['package'].toString());
+                                                                            if (int.parse(dbPromo![index]['package']) > 0) {
+                                                                              prefs.setIdPackage(dbPromo![index]['package'].toString());
                                                                               Navigator.pushNamed(context, '/package');
                                                                             }
                                                                           },
@@ -895,7 +896,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                 },
                                                               ),
                                                             ),
-                                                            dbPromo.length < 1 ? Container() : SizedBox(height: 3.8.h,),
+                                                            dbPromo!.length < 1 ? Container() : SizedBox(height: 3.8.h,),
                                                             dbRecomended.data.length < 1 ? Container() : Padding(
                                                               padding: EdgeInsets.symmetric(horizontal: 6.6.w),
                                                               child: Column(
@@ -911,7 +912,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                   ),
                                                                   SizedBox(height: 0.6.h,),
                                                                   Text(
-                                                                    lsRecomended[0]['name'],
+                                                                    lsRecomended![0]['name'],
                                                                     style: TextStyle(
                                                                       fontSize: 10.0.sp,
                                                                       fontWeight: FontWeight.w700,
@@ -925,7 +926,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                             dbRecomended.data.length < 1 ? Container() : SizedBox(
                                                               height: 58.9.w,
                                                               child: ListView.builder(
-                                                                itemCount: dbRecomendedList.length,
+                                                                itemCount: dbRecomendedList!.length,
                                                                 scrollDirection: Axis.horizontal,
                                                                 physics: BouncingScrollPhysics(),
                                                                 padding: EdgeInsets.only(left: 3.9.w, right: 3.8.w),
@@ -965,7 +966,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                         child: Container(
                                                                                           color: Theme.of(context).primaryColor,
                                                                                           child: Image.network(
-                                                                                            dbRecomendedList[index]['image'],
+                                                                                            dbRecomendedList![index]['image'],
                                                                                             height: 40.0.w,
                                                                                             fit: BoxFit.cover,
                                                                                             loadingBuilder: (context, child, loadingProgress) {
@@ -988,7 +989,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                           crossAxisAlignment: CrossAxisAlignment.start,
                                                                                           children: [
                                                                                             Text(
-                                                                                              dbRecomendedList[index]['name'],
+                                                                                              dbRecomendedList![index]['name'],
                                                                                               style: TextStyle(
                                                                                                 color: Colors.white,
                                                                                                 fontSize: 12.0.sp,
@@ -1001,7 +1002,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                                 locale: 'id',
                                                                                                 symbol: 'Rp ',
                                                                                                 decimalDigits: 0,
-                                                                                              ).format(int.parse(dbRecomendedList[index]['price'])),
+                                                                                              ).format(int.parse(dbRecomendedList![index]['price'])),
                                                                                               style: TextStyle(
                                                                                                 color: Colors.white,
                                                                                                 fontSize: 10.0.sp,
@@ -1014,7 +1015,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                   ),
                                                                                 ),
                                                                               ),
-                                                                              dbRecomendedList[index]['promo'] == ''
+                                                                              dbRecomendedList![index]['promo'] == ''
                                                                                   ? Container()
                                                                                   : Padding(
                                                                                 padding: EdgeInsets.only(top: 3.3.w,),
@@ -1023,12 +1024,12 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                   height: 7.9.w,
                                                                                 ),
                                                                               ),
-                                                                              dbRecomendedList[index]['promo'] == ''
+                                                                              dbRecomendedList![index]['promo'] == ''
                                                                                   ? Container()
                                                                                   : Padding(
                                                                                 padding: EdgeInsets.fromLTRB(3.4.w, 4.7.w, 0, 0),
                                                                                 child: Text(
-                                                                                  dbRecomendedList[index]['promo'],
+                                                                                  dbRecomendedList![index]['promo'],
                                                                                   style: TextStyle(
                                                                                     color: Colors.white,
                                                                                     fontSize: 9.0.sp,
@@ -1039,7 +1040,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                 child: Padding(
                                                                                   padding: EdgeInsets.only(left: 32.8.w, top: 3.3.w),
                                                                                   child: Image.asset(
-                                                                                    dbRecomendedList[index]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
+                                                                                    dbRecomendedList![index]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
                                                                                     width: 5.6.w,
                                                                                   ),
                                                                                 ),
@@ -1050,8 +1051,8 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                     if (!prefs.getIsSignIn) {
                                                                                       Navigator.pushNamed(context, '/register');
                                                                                     } else {
-                                                                                      if (dbRecomendedList[index]['fav'] == null) {
-                                                                                        addFav(dbRecomendedList[index]['id']);
+                                                                                      if (dbRecomendedList![index]['fav'] == null) {
+                                                                                        addFav(dbRecomendedList![index]['id']);
                                                                                         ScaffoldMessenger.of(context).showSnackBar(
                                                                                           SnackBar(
                                                                                             content: const Text(
@@ -1064,7 +1065,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                           ),
                                                                                         );
                                                                                       } else {
-                                                                                        delFav(int.parse(dbRecomendedList[index]['fav']));
+                                                                                        delFav(int.parse(dbRecomendedList![index]['fav']));
                                                                                         ScaffoldMessenger.of(context).showSnackBar(
                                                                                           SnackBar(
                                                                                             content: const Text(
@@ -1084,8 +1085,8 @@ class _AqiqahState extends State<Aqiqah> {
                                                                             ],
                                                                           ),
                                                                           onTap: () {
-                                                                            prodId = int.parse(dbRecomendedList[index]['id']);
-                                                                            waNumber = dbSetup[0]['wa_number'];
+                                                                            prodId = int.parse(dbRecomendedList![index]['id']);
+                                                                            waNumber = dbSetup![0]['wa_number'];
                                                                             showModalBottomSheet(
                                                                               shape: RoundedRectangleBorder(
                                                                                 borderRadius: BorderRadius.only(
@@ -1142,7 +1143,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                             SizedBox(
                                                               height: 68.9.w,
                                                               child: ListView.builder(
-                                                                itemCount: dbTopProducts.length,
+                                                                itemCount: dbTopProducts!.length,
                                                                 scrollDirection: Axis.horizontal,
                                                                 physics: BouncingScrollPhysics(),
                                                                 padding: EdgeInsets.only(left: 3.9.w, right: 4.9.w),
@@ -1185,7 +1186,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                           height: 40.0.w,
                                                                                           color: Theme.of(context).primaryColor,
                                                                                           child: Image.network(
-                                                                                            dbTopProducts[index]['image'],
+                                                                                            dbTopProducts![index]['image'],
                                                                                             width: 100.0.w,
                                                                                             fit: BoxFit.cover,
                                                                                             loadingBuilder: (context, child, loadingProgress) {
@@ -1208,26 +1209,26 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                           crossAxisAlignment: CrossAxisAlignment.start,
                                                                                           children: [
                                                                                             Text(
-                                                                                              dbTopProducts[index]['prods_package'] + ' - ' +
-                                                                                                  dbTopProducts[index]['name'],
+                                                                                              dbTopProducts![index]['prods_package'] + ' - ' +
+                                                                                                  dbTopProducts![index]['name'],
                                                                                               style: TextStyle(
                                                                                                 color: Theme.of(context).colorScheme.background,
                                                                                                 fontSize: 12.0.sp,
                                                                                                 fontWeight: FontWeight.w700,
                                                                                               ),
-                                                                                              maxLines: dbTopProducts[index]['description'] == '' ? 2 : 1,
+                                                                                              maxLines: dbTopProducts![index]['description'] == '' ? 2 : 1,
                                                                                               overflow: TextOverflow.ellipsis,
                                                                                             ),
                                                                                             SizedBox(height: 1.1.w,),
                                                                                             Html(
-                                                                                              data: dbTopProducts[index]['description'],
+                                                                                              data: dbTopProducts![index]['description'],
                                                                                               style: {
                                                                                                 'body': Style(
                                                                                                   color: Theme.of(context).colorScheme.background,
                                                                                                   fontSize: FontSize(8.0.sp),
                                                                                                   maxLines: 1,
                                                                                                   textOverflow: TextOverflow.ellipsis,
-                                                                                                  margin: EdgeInsets.all(0),
+                                                                                                  margin: Margins.zero,
                                                                                                 )
                                                                                               },
                                                                                             ),
@@ -1245,24 +1246,24 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                     locale: 'id',
                                                                                     symbol: 'Rp ',
                                                                                     decimalDigits: 0,
-                                                                                  ).format(int.parse(dbTopProducts[index]['price'])),
+                                                                                  ).format(int.parse(dbTopProducts![index]['price'])),
                                                                                   style: TextStyle(
                                                                                     color: Theme.of(context).colorScheme.background,
                                                                                     fontSize: 10.0.sp,
                                                                                   ),
                                                                                 ),
                                                                               ),
-                                                                              dbTopProducts[index]['promo'] == '' ? Container() : Padding(
+                                                                              dbTopProducts![index]['promo'] == '' ? Container() : Padding(
                                                                                 padding: EdgeInsets.only(bottom: 54.9.w,),
                                                                                 child: Image.asset(
                                                                                   'images/bg_label.png',
                                                                                   height: 7.9.w,
                                                                                 ),
                                                                               ),
-                                                                              dbTopProducts[index]['promo'] == '' ? Container() : Padding(
+                                                                              dbTopProducts![index]['promo'] == '' ? Container() : Padding(
                                                                                 padding: EdgeInsets.fromLTRB(3.4.w, 0, 0, 58.1.w),
                                                                                 child: Text(
-                                                                                  dbTopProducts[index]['promo'],
+                                                                                  dbTopProducts![index]['promo'],
                                                                                   style: TextStyle(
                                                                                     color: Colors.white,
                                                                                     fontSize: 9.0.sp,
@@ -1273,7 +1274,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                 padding: EdgeInsets.only(left: 53.9.w, bottom: 57.5.w),
                                                                                 child: InkWell(
                                                                                   child: Image.asset(
-                                                                                    dbTopProducts[index]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
+                                                                                    dbTopProducts![index]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
                                                                                     width: 5.6.w,
                                                                                   ),
                                                                                   onTap: () {
@@ -1283,8 +1284,8 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                       if (!prefs.getIsSignIn) {
                                                                                         Navigator.pushNamed(context, '/register');
                                                                                       } else {
-                                                                                        if (dbTopProducts[index]['fav'] == null) {
-                                                                                          addFav(dbTopProducts[index]['id']);
+                                                                                        if (dbTopProducts![index]['fav'] == null) {
+                                                                                          addFav(dbTopProducts![index]['id']);
                                                                                           ScaffoldMessenger.of(context).showSnackBar(
                                                                                             SnackBar(
                                                                                               content: const Text(
@@ -1297,7 +1298,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                             ),
                                                                                           );
                                                                                         } else {
-                                                                                          delFav(int.parse(dbTopProducts[index]['fav']));
+                                                                                          delFav(int.parse(dbTopProducts![index]['fav']));
                                                                                           ScaffoldMessenger.of(context).showSnackBar(
                                                                                             SnackBar(
                                                                                               content: const Text(
@@ -1318,8 +1319,8 @@ class _AqiqahState extends State<Aqiqah> {
                                                                             ],
                                                                           ),
                                                                           onTap: () {
-                                                                            prodId = int.parse(dbTopProducts[index]['id']);
-                                                                            waNumber = dbSetup[0]['wa_number'];
+                                                                            prodId = int.parse(dbTopProducts![index]['id']);
+                                                                            waNumber = dbSetup![0]['wa_number'];
                                                                             showModalBottomSheet(
                                                                               shape: RoundedRectangleBorder(
                                                                                 borderRadius: BorderRadius.only(
@@ -1350,12 +1351,12 @@ class _AqiqahState extends State<Aqiqah> {
                                                             SizedBox(height: 5.0.h,),
                                                             ListView.builder(
                                                               shrinkWrap: true,
-                                                              itemCount: dbInfo.length,
+                                                              itemCount: dbInfo!.length,
                                                               physics: NeverScrollableScrollPhysics(),
                                                               padding: EdgeInsets.only(top: 0),
                                                               itemBuilder: (context, index) {
                                                                 bool isLink = false;
-                                                                if (int.parse(dbInfo[index]['branch']) > 0) {
+                                                                if (int.parse(dbInfo![index]['branch']) > 0) {
                                                                   isLink = true;
                                                                 }
                                                                 return Column(
@@ -1378,14 +1379,14 @@ class _AqiqahState extends State<Aqiqah> {
                                                                       child: Column(
                                                                         crossAxisAlignment: CrossAxisAlignment.start,
                                                                         children: [
-                                                                          dbInfo[index]['image'] == '' ? Container() : ClipRRect(
+                                                                          dbInfo![index]['image'] == '' ? Container() : ClipRRect(
                                                                             borderRadius: BorderRadius.only(
                                                                               topLeft: Radius.circular(12),
                                                                               topRight: Radius.circular(12),
                                                                             ),
                                                                             child: Container(
                                                                               child: Image.network(
-                                                                                dbInfo[index]['image'],
+                                                                                dbInfo![index]['image'],
                                                                                 height: 43.0.w,
                                                                                 width: 86.6.w,
                                                                                 fit: BoxFit.cover,
@@ -1410,7 +1411,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                               crossAxisAlignment: CrossAxisAlignment.start,
                                                                               children: [
                                                                                 Text(
-                                                                                  dbInfo[index]['title'],
+                                                                                  dbInfo![index]['title'],
                                                                                   style: TextStyle(
                                                                                     color: Theme.of(context).colorScheme.background,
                                                                                     fontSize: 13.0.sp,
@@ -1418,7 +1419,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                 ),
                                                                                 SizedBox(height: 2.2.w,),
                                                                                 Text(
-                                                                                  dbInfo[index]['description'],
+                                                                                  dbInfo![index]['description'],
                                                                                   style: TextStyle(
                                                                                     color: Colors.black,
                                                                                     fontSize: 10.0.sp,
@@ -1448,8 +1449,8 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                         ),
                                                                                       ),
                                                                                       onTap: () {
-                                                                                        if (int.parse(dbInfo[index]['branch']) > 0) {
-                                                                                          prefs.setBranchId(dbInfo[index]['branch']);
+                                                                                        if (int.parse(dbInfo![index]['branch']) > 0) {
+                                                                                          prefs.setBranchId(dbInfo![index]['branch']);
                                                                                           Navigator.pushNamed(context, '/branch');
                                                                                         }
                                                                                       },
@@ -1497,19 +1498,19 @@ class _AqiqahState extends State<Aqiqah> {
                                                             ),
                                                             ListView.builder(
                                                               shrinkWrap: true,
-                                                              itemCount: dbBranch.length > 3 ? 3 : dbBranch.length,
+                                                              itemCount: dbBranch!.length > 3 ? 3 : dbBranch!.length,
                                                               physics: NeverScrollableScrollPhysics(),
                                                               padding: EdgeInsets.only(top: 0, left: 6.7.w, right: 6.7.w,),
                                                               itemBuilder: (context, index) {
-                                                                String grp1 = dbBranch[index]['phone_1'].toString().substring(0,4);
-                                                                String grp2 = dbBranch[index]['phone_1'].toString().substring(4,8);
-                                                                String grp3 = dbBranch[index]['phone_1'].toString()
-                                                                    .substring(8,dbBranch[index]['phone_1'].toString().length);
+                                                                String grp1 = dbBranch![index]['phone_1'].toString().substring(0,4);
+                                                                String grp2 = dbBranch![index]['phone_1'].toString().substring(4,8);
+                                                                String grp3 = dbBranch![index]['phone_1'].toString()
+                                                                    .substring(8,dbBranch![index]['phone_1'].toString().length);
                                                                 return InkWell(
                                                                   onTap: () {
-                                                                    prefs.setBranchId(dbBranch[index]['id'].toString());
-                                                                    prefs.setBranchLat(double.parse(dbBranch[index]['latitude']));
-                                                                    prefs.setBranchLong(double.parse(dbBranch[index]['longitude']));
+                                                                    prefs.setBranchId(dbBranch![index]['id'].toString());
+                                                                    prefs.setBranchLat(double.parse(dbBranch![index]['latitude']));
+                                                                    prefs.setBranchLong(double.parse(dbBranch![index]['longitude']));
                                                                     Navigator.pushNamed(context, '/branch');
                                                                   },
                                                                   child: Padding(
@@ -1529,7 +1530,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                 width: 24.4.w,
                                                                                 height: 24.4.w,
                                                                                 child: Image.network(
-                                                                                  dbBranch[index]['image'],
+                                                                                  dbBranch![index]['image'],
                                                                                   fit: BoxFit.cover,
                                                                                 ),
                                                                               ),
@@ -1541,7 +1542,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                                                   children: [
                                                                                     Text(
-                                                                                      dbBranch[index]['name'],
+                                                                                      dbBranch![index]['name'],
                                                                                       style: TextStyle(
                                                                                         fontSize: 13.0.sp,
                                                                                         fontWeight: FontWeight.w700,
@@ -1551,7 +1552,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                       overflow: TextOverflow.ellipsis,
                                                                                     ),
                                                                                     SizedBox(height: 2.2.w,),
-                                                                                    dbBranch[index]['address_1'] == '' ? Container() : Row(
+                                                                                    dbBranch![index]['address_1'] == '' ? Container() : Row(
                                                                                       mainAxisAlignment: MainAxisAlignment.start,
                                                                                       crossAxisAlignment: CrossAxisAlignment.start,
                                                                                       children: [
@@ -1565,7 +1566,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                         SizedBox(width: 1.4.w,),
                                                                                         Flexible(
                                                                                           child: Text(
-                                                                                            dbBranch[index]['address_1'],
+                                                                                            dbBranch![index]['address_1'],
                                                                                             style: TextStyle(
                                                                                               fontSize: 10.0.sp,
                                                                                               color: Colors.black,
@@ -1576,7 +1577,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                         ),
                                                                                       ],
                                                                                     ),
-                                                                                    dbBranch[index]['address_1'] == '' ? Container() : SizedBox(height: 1.1.w,),
+                                                                                    dbBranch![index]['address_1'] == '' ? Container() : SizedBox(height: 1.1.w,),
                                                                                     Row(
                                                                                       children: [
                                                                                         Padding(
@@ -1850,10 +1851,10 @@ class ViewProduct extends StatefulWidget {
 }
 
 class _ViewProductState extends State<ViewProduct> {
-  List dbSingle;
+  List? dbSingle;
   var prodsDb = ProdsDb();
 
-  Future getProdSingle(int id) async {
+  Future getProdSingle(int? id) async {
     var url;
     if (prefs.getIsSignIn)
       url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_prod_single.php?id=$id&phone=${prefs.getPhone}');
@@ -1863,7 +1864,7 @@ class _ViewProductState extends State<ViewProduct> {
     return json.decode(response.body);
   }
 
-  Future addFav(String id) async {
+  Future addFav(String? id) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_fav.php';
     await http.post(Uri.parse(url), body: {
       'phone' : prefs.getPhone,
@@ -1913,7 +1914,7 @@ class _ViewProductState extends State<ViewProduct> {
                       color: Theme.of(context).primaryColor,
                       height: 66.7.w,
                       child: Image.network(
-                        dbSingle[0]['image'],
+                        dbSingle![0]['image'],
                         width: 100.0.w,
                         fit: BoxFit.cover,
                         loadingBuilder: (context, child, loadingProgress) {
@@ -1966,7 +1967,7 @@ class _ViewProductState extends State<ViewProduct> {
                       Expanded(child: SizedBox(),),
                       InkWell(
                         child: Image.asset(
-                          dbSingle[0]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
+                          dbSingle![0]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
                           width: 6.7.w,
                         ),
                         onTap: () {
@@ -1976,8 +1977,8 @@ class _ViewProductState extends State<ViewProduct> {
                             if (!prefs.getIsSignIn) {
                               Navigator.pushNamed(context, '/register');
                             } else {
-                              if (dbSingle[0]['fav'] == null) {
-                                addFav(dbSingle[0]['id']);
+                              if (dbSingle![0]['fav'] == null) {
+                                addFav(dbSingle![0]['id']);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: const Text(
@@ -1990,7 +1991,7 @@ class _ViewProductState extends State<ViewProduct> {
                                   ),
                                 );
                               } else {
-                                delFav(int.parse(dbSingle[0]['fav']));
+                                delFav(int.parse(dbSingle![0]['fav']));
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: const Text(
@@ -2025,7 +2026,7 @@ class _ViewProductState extends State<ViewProduct> {
                           children: [
                             SizedBox(height: 11.0.w,),
                             Text(
-                              dbSingle[0]['prods_package'],
+                              dbSingle![0]['prods_package'],
                               style: TextStyle(
                                 fontSize: 10.0.sp,
                                 fontWeight: FontWeight.w500,
@@ -2033,7 +2034,7 @@ class _ViewProductState extends State<ViewProduct> {
                               ),
                             ),
                             Text(
-                              dbSingle[0]['name'],
+                              dbSingle![0]['name'],
                               style: TextStyle(
                                 fontSize: 23.0.sp,
                                 fontWeight: FontWeight.w700,
@@ -2049,7 +2050,7 @@ class _ViewProductState extends State<ViewProduct> {
                                     locale: 'id',
                                     symbol: 'Rp ',
                                     decimalDigits: 0,
-                                  ).format(int.parse(dbSingle[0]['price'])),
+                                  ).format(int.parse(dbSingle![0]['price'])),
                                   style: TextStyle(
                                     fontSize: 16.0.sp,
                                     fontWeight: FontWeight.w700,
@@ -2057,13 +2058,13 @@ class _ViewProductState extends State<ViewProduct> {
                                   ),
                                 ),
                                 Expanded(child: SizedBox(),),
-                                dbSingle[0]['promo'] == ''
+                                dbSingle![0]['promo'] == ''
                                     ? Container() : Container(
                                   child: Padding(
                                     padding: EdgeInsets.symmetric(
                                       horizontal: 4.4.w, vertical: 1.4.w,),
                                     child: Text(
-                                      dbSingle[0]['promo'],
+                                      dbSingle![0]['promo'],
                                       style: TextStyle(
                                         fontSize: 8.0.sp,
                                         color: Colors.white,
@@ -2081,12 +2082,12 @@ class _ViewProductState extends State<ViewProduct> {
                             ),
                             SizedBox(height: 5.2.w,),
                             Html(
-                              data: dbSingle[0]['description'],
+                              data: dbSingle![0]['description'],
                               style: {
                                 'body': Style(
                                   color: Colors.black,
                                   fontSize: FontSize(11.0.sp),
-                                  margin: EdgeInsets.all(0),
+                                  margin: Margins.zero,
                                 )
                               },
                             ),
@@ -2105,7 +2106,7 @@ class _ViewProductState extends State<ViewProduct> {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Colors.white, Colors.white.withOpacity(0.0),
+                                Colors.white, Colors.white.withValues(alpha: 0.0),
                               ],
                             )
                         ),
@@ -2121,7 +2122,7 @@ class _ViewProductState extends State<ViewProduct> {
                                   begin: Alignment.bottomCenter,
                                   end: Alignment.topCenter,
                                   colors: [
-                                    Colors.white, Colors.white.withOpacity(0.0),
+                                    Colors.white, Colors.white.withValues(alpha: 0.0),
                                   ],
                                 )
                             ),

@@ -26,20 +26,20 @@ class BranchDb {
   final String columnDirection = 'branch_direction';
   final String columnDistance = 'branch_distance';
 
-  static Database _db;
+  static Database? _db;
 
   BranchDb.internal();
 
   Future<Database> get db async {
     if (_db != null) {
-      return _db;
+      return _db!;
     }
 
     _db = await initDb();
-    return _db;
+    return _db!;
   }
 
-  initDb() async {
+  Future<Database> initDb() async {
     String dbPath = await getDatabasesPath();
     String path = join(dbPath, dbName);
     var db = await openDatabase(path, version: 1);

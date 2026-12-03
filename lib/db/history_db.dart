@@ -18,20 +18,20 @@ class HistoryDb {
   final String columnPrice = 'prods_price';
   final String columnImage = 'prods_image';
 
-  static Database _db;
+  static Database? _db;
 
   HistoryDb.internal();
 
   Future<Database> get db async {
     if (_db != null) {
-      return _db;
+      return _db!;
     }
 
     _db = await initDb();
-    return _db;
+    return _db!;
   }
 
-  initDb() async {
+  Future<Database> initDb() async {
     String dbPath = await getDatabasesPath();
     String path = join(dbPath, dbName);
     var db = await openDatabase(path, version: 1);

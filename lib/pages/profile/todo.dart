@@ -6,15 +6,15 @@ import 'package:sizer/sizer.dart';
 import 'package:http/http.dart' as http;
 
 class ToDo extends StatefulWidget {
-  const ToDo({Key key}) : super(key: key);
+  const ToDo({Key? key}) : super(key: key);
 
   @override
   State<ToDo> createState() => _ToDoState();
 }
 
 class _ToDoState extends State<ToDo> {
-  List dbTodo;
-  String _id = '';
+  List? dbTodo;
+  String? _id = '';
   int isDone = 0;
 
   Future getTodo() async {
@@ -32,7 +32,7 @@ class _ToDoState extends State<ToDo> {
   Future delTodo(int index) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/del_todo.php';
     await http.post(Uri.parse(url), body: {
-      'id' : dbTodo[index]['id'],
+      'id' : dbTodo![index]['id'],
     });
   }
 
@@ -76,19 +76,19 @@ class _ToDoState extends State<ToDo> {
                       if (snapshot.connectionState == ConnectionState.done) {
                         dbTodo = snapshot.data;
                       }
-                      return dbTodo.isNotEmpty
+                      return dbTodo!.isNotEmpty
                           ? SizedBox(
                         child: ListView.builder(
                           shrinkWrap: true,
-                          itemCount: dbTodo.length,
+                          itemCount: dbTodo!.length,
                           physics: const NeverScrollableScrollPhysics(),
                           padding: const EdgeInsets.only(top: 0),
                           itemBuilder: (context, index) {
                             return Dismissible(
-                              key: Key(dbTodo[index].toString()),
+                              key: Key(dbTodo![index].toString()),
                               onDismissed: (direction) {
                                 delTodo(index);
-                                dbTodo.removeAt(index);
+                                dbTodo!.removeAt(index);
                                 // setState(() {});
                               },
                               child: Column(
@@ -106,7 +106,7 @@ class _ToDoState extends State<ToDo> {
                                       child: Row(
                                         children: [
                                           Text(
-                                            dbTodo[index]['title'],
+                                            dbTodo![index]['title'],
                                             style: TextStyle(
                                               color: Colors.black,
                                               fontSize: 13.0.sp,
@@ -116,8 +116,8 @@ class _ToDoState extends State<ToDo> {
                                           InkWell(
                                             onTap: () {
                                               prefs.setIsUpdTodo(true);
-                                              prefs.setTodoId(dbTodo[index]['id']);
-                                              prefs.setTodoTitle(dbTodo[index]['title']);
+                                              prefs.setTodoId(dbTodo![index]['id']);
+                                              prefs.setTodoTitle(dbTodo![index]['title']);
                                               Navigator.pushReplacementNamed(context, '/updTodo');
                                             },
                                             child: SizedBox(
@@ -131,20 +131,20 @@ class _ToDoState extends State<ToDo> {
                                           SizedBox(width: 4.4.w,),
                                           InkWell(
                                             onTap: () {
-                                              if (dbTodo[index]['is_done'] == '0') {
+                                              if (dbTodo![index]['is_done'] == '0') {
                                                 isDone = 1;
                                               } else {
                                                 isDone = 0;
                                               }
                                               setState(() {
-                                                _id = dbTodo[index]['id'];
+                                                _id = dbTodo![index]['id'];
                                                 updTodo();
                                               });
                                             },
                                             child: SizedBox(
                                               width: 6.7.w,
                                               child: FittedBox(
-                                                child: dbTodo[index]['is_done'] == '0'
+                                                child: dbTodo![index]['is_done'] == '0'
                                                     ? Image.asset('images/ic_discheck.png')
                                                     : Image.asset('images/ic_checked.png'),
                                               ),
@@ -213,7 +213,7 @@ class _ToDoState extends State<ToDo> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.white, Colors.white.withOpacity(0.0),
+                        Colors.white, Colors.white.withValues(alpha: 0.0),
                       ],
                     )
                 ),

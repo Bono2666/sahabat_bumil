@@ -1,5 +1,5 @@
 class Prods {
-  int prodsId, prodsFav;
+  int? prodsId, prodsFav;
 
   Prods({this.prodsId, this.prodsFav});
 

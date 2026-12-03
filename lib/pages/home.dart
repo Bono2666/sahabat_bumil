@@ -9,7 +9,8 @@ import 'package:sahabat_bumil_v2/main.dart';
 import 'package:sahabat_bumil_v2/model/branch_model.dart';
 import 'package:sizer/sizer.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:move_to_background/move_to_background.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 class Home extends StatefulWidget {
@@ -18,11 +19,11 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  int currentPage, totalDays;
-  String imageUrl = '', imgChecklist = '', basecount = '', isAdmin = '0';
-  PageController pageController;
-  List<QueryDocumentSnapshot> document, checkListData, listArticle, homeImage;
-  List dbBranch, dbNotifications, dbQuestionNotif, dbQuestions, dbReply, dbProfile;
+  int currentPage = 0, totalDays = 0;
+  String? imageUrl = '', imgChecklist = '', basecount = '', isAdmin = '0';
+  PageController? pageController;
+  List<QueryDocumentSnapshot>? document, checkListData, listArticle, homeImage;
+  List? dbBranch, dbNotifications, dbQuestionNotif, dbQuestions, dbReply, dbProfile;
   List<_MenuItem> item = [
     _MenuItem('Pemantau', 'images/ic_bumil.png'),
     _MenuItem('Tanya ke Forum', 'images/ic_forum.png'),
@@ -63,7 +64,7 @@ class _HomeState extends State<Home> {
     return json.decode(response.body);
   }
 
-  Future getReply(String id) async {
+  Future getReply(String? id) async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_reply.php?id=$id');
     var response = await http.get(url);
     return json.decode(response.body);
@@ -97,10 +98,13 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: WillPopScope(
-        onWillPop: () async {
-          MoveToBackground.moveTaskToBack();
-          return false;
+      body: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
+          if (defaultTargetPlatform == TargetPlatform.android) {
+            const MethodChannel('sahabat_bumil/app').invokeMethod('moveTaskToBack');
+          }
         },
         child: FutureBuilder(
           future: FirebaseFirestore.instance.collection('home').get(),
@@ -116,8 +120,8 @@ class _HomeState extends State<Home> {
               );
             }
             if (snapshot.connectionState == ConnectionState.done) {
-              homeImage = snapshot.data.docs;
-              homeImage.shuffle();
+              homeImage = snapshot.data!.docs;
+              homeImage!.shuffle();
             }
             return FutureBuilder(
               future: FirebaseFirestore.instance.collection('timeline').get(),
@@ -133,7 +137,7 @@ class _HomeState extends State<Home> {
                   );
                 }
                 if (snapshot.connectionState == ConnectionState.done) {
-                  document = snapshot.data.docs;
+                  document = snapshot.data!.docs;
                 }
                 return FutureBuilder(
                   future: FirebaseFirestore.instance.collection('article').get(),
@@ -149,8 +153,8 @@ class _HomeState extends State<Home> {
                       );
                     }
                     if (snapshot.connectionState == ConnectionState.done) {
-                      listArticle = snapshot.data.docs;
-                      listArticle.shuffle();
+                      listArticle = snapshot.data!.docs;
+                      listArticle!.shuffle();
                     }
                     return FutureBuilder(
                       future: getBranches(),
@@ -167,17 +171,17 @@ class _HomeState extends State<Home> {
                         }
                         if (snapshot.connectionState == ConnectionState.done) {
                           dbBranch = snapshot.data;
-                          for (int i=0; i < dbBranch.length; i++) {
-                            if (double.parse(dbBranch[i]['latitude']) != 0) {
+                          for (int i=0; i < dbBranch!.length; i++) {
+                            if (double.parse(dbBranch![i]['latitude']) != 0) {
                               double startLat = prefs.getCurrLat;
                               double startLong = prefs.getCurrLong;
-                              double endLat = double.parse(dbBranch[i]['latitude']);
-                              double endLong = double.parse(dbBranch[i]['longitude']);
+                              double endLat = double.parse(dbBranch![i]['latitude']);
+                              double endLong = double.parse(dbBranch![i]['longitude']);
                               double distance = Geolocator.distanceBetween(
                                   startLat, startLong, endLat, endLong);
 
                               var _distance = Branch(
-                                branchId: int.parse(dbBranch[i]['id']),
+                                branchId: int.parse(dbBranch![i]['id']),
                                 branchDistance: distance,
                               );
                               branchDb.updateDistance(_distance);
@@ -200,7 +204,7 @@ class _HomeState extends State<Home> {
                                 );
                             }
                             if (snapshot.connectionState == ConnectionState.done) {
-                              dbQuestions = snapshot.data as List;
+                              dbQuestions = snapshot.data as List?;
                             }
                             return FutureBuilder(
                               future: getUser(),
@@ -218,12 +222,12 @@ class _HomeState extends State<Home> {
                                     );
                                 }
                                 if (snapshot.connectionState == ConnectionState.done) {
-                                  dbProfile = snapshot.data as List;
+                                  dbProfile = snapshot.data as List?;
 
                                   if (prefs.getIsSignIn) {
                                     updLatLong();
-                                    isAdmin = dbProfile[0]['midwife'];
-                                    if (dbProfile[0]['basecount'] == '') {
+                                    isAdmin = dbProfile![0]['midwife'];
+                                    if (dbProfile![0]['basecount'] == '') {
                                       if (prefs.getBasecount != '') {
                                         basecount = prefs.getBasecount;
                                         DateTime hpht = DateTime(
@@ -242,16 +246,16 @@ class _HomeState extends State<Home> {
                                         totalDays = hpl.difference(hpht).inDays;
                                       }
                                     } else {
-                                      basecount = dbProfile[0]['basecount'];
+                                      basecount = dbProfile![0]['basecount'];
                                       DateTime hpht = DateTime(
-                                          int.parse(dbProfile[0]['hpht'].substring(0, 4)),
-                                          int.parse(dbProfile[0]['hpht'].substring(5, 7)),
-                                          int.parse(dbProfile[0]['hpht'].substring(8, 10))
+                                          int.parse(dbProfile![0]['hpht'].substring(0, 4)),
+                                          int.parse(dbProfile![0]['hpht'].substring(5, 7)),
+                                          int.parse(dbProfile![0]['hpht'].substring(8, 10))
                                       );
                                       DateTime hpl = DateTime(
-                                          int.parse(dbProfile[0]['hpl'].substring(0, 4)),
-                                          int.parse(dbProfile[0]['hpl'].substring(5, 7)),
-                                          int.parse(dbProfile[0]['hpl'].substring(8, 10))
+                                          int.parse(dbProfile![0]['hpl'].substring(0, 4)),
+                                          int.parse(dbProfile![0]['hpl'].substring(5, 7)),
+                                          int.parse(dbProfile![0]['hpl'].substring(8, 10))
                                       );
                                       currentPage = (DateTime.now().difference(hpht).inDays);
                                       if (currentPage > 286) currentPage = 286;
@@ -294,7 +298,7 @@ class _HomeState extends State<Home> {
                                         );
                                     }
                                     if (snapshot.connectionState == ConnectionState.done) {
-                                      dbNotifications = snapshot.data as List;
+                                      dbNotifications = snapshot.data as List?;
                                     }
                                     return FutureBuilder(
                                       future: getQuestionNotif(),
@@ -312,7 +316,7 @@ class _HomeState extends State<Home> {
                                             );
                                         }
                                         if (snapshot.connectionState == ConnectionState.done) {
-                                          dbQuestionNotif = snapshot.data as List;
+                                          dbQuestionNotif = snapshot.data as List?;
                                         }
                                         return Stack(
                                           alignment: AlignmentDirectional.bottomEnd,
@@ -341,8 +345,8 @@ class _HomeState extends State<Home> {
                                                             ),
                                                             child: Image.network(
                                                               basecount == ''
-                                                                  ? homeImage[0].get('image')
-                                                                  : document[currentPage].get('image'),
+                                                                  ? homeImage![0].get('image')
+                                                                  : document![currentPage].get('image'),
                                                               fit: BoxFit.cover,
                                                               loadingBuilder: (context, child, loadingProgress) {
                                                                 if (loadingProgress == null) return child;
@@ -385,7 +389,7 @@ class _HomeState extends State<Home> {
                                                                       Padding(
                                                                         padding: EdgeInsets.only(top: 1.7.h),
                                                                         child: Text(
-                                                                          document[currentPage].get('week').toString(),
+                                                                          document![currentPage].get('week').toString(),
                                                                           style: TextStyle(
                                                                             fontSize: 60.0.sp,
                                                                             fontWeight: FontWeight.w700,
@@ -415,7 +419,7 @@ class _HomeState extends State<Home> {
                                                                       Padding(
                                                                         padding: EdgeInsets.only(top: 1.4.h,),
                                                                         child: Text(
-                                                                          document[currentPage].get('day').toString(),
+                                                                          document![currentPage].get('day').toString(),
                                                                           style: TextStyle(
                                                                             fontSize: 32.0.sp,
                                                                             fontWeight: FontWeight.w700,
@@ -681,7 +685,7 @@ class _HomeState extends State<Home> {
                                                       height: 69.6.w,
                                                       child: ListView.builder(
                                                         shrinkWrap: true,
-                                                        itemCount: listArticle.length > 3 ? 3 : listArticle.length,
+                                                        itemCount: listArticle!.length > 3 ? 3 : listArticle!.length,
                                                         physics: BouncingScrollPhysics(),
                                                         padding: EdgeInsets.fromLTRB(6.6.w, 0, 2.4.w, 3.1.w),
                                                         scrollDirection: Axis.horizontal,
@@ -690,7 +694,7 @@ class _HomeState extends State<Home> {
                                                             children: [
                                                               InkWell(
                                                                 onTap: () {
-                                                                  prefs.setArticleId(listArticle[index].id);
+                                                                  prefs.setArticleId(listArticle![index].id);
                                                                   Navigator.pushNamed(context, '/viewarticle');
                                                                 },
                                                                 child: Container(
@@ -718,7 +722,7 @@ class _HomeState extends State<Home> {
                                                                         ),
                                                                         child: Container(
                                                                           child: Image.network(
-                                                                            listArticle[index].get('image'),
+                                                                            listArticle![index].get('image'),
                                                                             height: 43.0.w,
                                                                             width: 86.6.w,
                                                                             fit: BoxFit.cover,
@@ -740,7 +744,7 @@ class _HomeState extends State<Home> {
                                                                       Padding(
                                                                         padding: EdgeInsets.fromLTRB(3.8.w,5.0.w,3.8.w,5.6.w),
                                                                         child: Text(
-                                                                          listArticle[index].get('title'),
+                                                                          listArticle![index].get('title'),
                                                                           style: TextStyle(
                                                                             color: Theme.of(context).colorScheme.background,
                                                                             fontSize: 13.0.sp,
@@ -791,7 +795,7 @@ class _HomeState extends State<Home> {
                                                     SizedBox(
                                                       child: ListView.builder(
                                                         shrinkWrap: true,
-                                                        itemCount: dbQuestions.length,
+                                                        itemCount: dbQuestions!.length,
                                                         physics: const NeverScrollableScrollPhysics(),
                                                         padding: EdgeInsets.only(top: 0, left: 6.6.w, right: 6.6.w),
                                                         itemBuilder: (context, index) {
@@ -802,7 +806,7 @@ class _HomeState extends State<Home> {
                                                                 child: InkWell(
                                                                   onTap: () async {
                                                                     prefs.setBackRoute('/home');
-                                                                    prefs.setQuestionId(dbQuestions[index]['id']);
+                                                                    prefs.setQuestionId(dbQuestions![index]['id']);
                                                                     Navigator.pushNamed(context, '/questionView');
                                                                   },
                                                                   child: Container(
@@ -823,7 +827,7 @@ class _HomeState extends State<Home> {
                                                                       crossAxisAlignment:
                                                                       CrossAxisAlignment.start,
                                                                       children: [
-                                                                        dbQuestions[index]['photo'] == '' ? Container() : ClipRRect(
+                                                                        dbQuestions![index]['photo'] == '' ? Container() : ClipRRect(
                                                                           borderRadius:
                                                                           const BorderRadius.only(
                                                                             topLeft:
@@ -834,7 +838,7 @@ class _HomeState extends State<Home> {
                                                                           child: Container(
                                                                             color: Theme.of(context).primaryColor,
                                                                             child: Image.network(
-                                                                              dbQuestions[index]['photo'],
+                                                                              dbQuestions![index]['photo'],
                                                                               height: 43.0.w,
                                                                               width: 86.6.w,
                                                                               fit: BoxFit.cover,
@@ -865,7 +869,7 @@ class _HomeState extends State<Home> {
                                                                             crossAxisAlignment: CrossAxisAlignment.start,
                                                                             children: [
                                                                               Text(
-                                                                                dbQuestions[index]['title'],
+                                                                                dbQuestions![index]['title'],
                                                                                 style: TextStyle(
                                                                                   color: Theme.of(context).colorScheme.background,
                                                                                   fontSize: 13.0.sp,
@@ -874,7 +878,7 @@ class _HomeState extends State<Home> {
                                                                               ),
                                                                               SizedBox(height: 2.8.w,),
                                                                               Text(
-                                                                                dbQuestions[index]['description'],
+                                                                                dbQuestions![index]['description'],
                                                                                 style: TextStyle(
                                                                                   color: Theme.of(context).primaryColorDark,
                                                                                   fontSize: 13.0.sp,
@@ -911,7 +915,7 @@ class _HomeState extends State<Home> {
                                                                                     children: [
                                                                                       SizedBox(height: 0.8.w,),
                                                                                       Text(
-                                                                                        dbQuestions[index]['name'] == '' ? 'Anonymous' : dbQuestions[index]['name'],
+                                                                                        dbQuestions![index]['name'] == '' ? 'Anonymous' : dbQuestions![index]['name'],
                                                                                         style: TextStyle(
                                                                                           color: Theme.of(context).colorScheme.background,
                                                                                           fontSize: 10.0.sp,
@@ -922,7 +926,7 @@ class _HomeState extends State<Home> {
                                                                                   ),
                                                                                   const Expanded(child: SizedBox()),
                                                                                   FutureBuilder(
-                                                                                    future: getReply(dbQuestions[index]['id']),
+                                                                                    future: getReply(dbQuestions![index]['id']),
                                                                                     builder: (context, snapshot) {
                                                                                       if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                                                                         return Column(
@@ -936,10 +940,10 @@ class _HomeState extends State<Home> {
                                                                                         );
                                                                                       }
                                                                                       if (snapshot.connectionState == ConnectionState.done) {
-                                                                                        dbReply = snapshot.data as List;
+                                                                                        dbReply = snapshot.data as List?;
                                                                                       }
-                                                                                      return dbReply.isEmpty ? Container() : Text(
-                                                                                        '${dbReply.length.toString()} Tanggapan',
+                                                                                      return dbReply!.isEmpty ? Container() : Text(
+                                                                                        '${dbReply!.length.toString()} Tanggapan',
                                                                                         style: TextStyle(
                                                                                           color: Theme.of(context).colorScheme.background,
                                                                                           fontSize: 10.0.sp,
@@ -981,7 +985,7 @@ class _HomeState extends State<Home> {
                                                                                 ),
                                                                                 onTap: () {
                                                                                   prefs.setBackRoute('/home');
-                                                                                  prefs.setQuestionId(dbQuestions[index]['id']);
+                                                                                  prefs.setQuestionId(dbQuestions![index]['id']);
                                                                                   if (!prefs.getIsSignIn) {
                                                                                     prefs.setGoRoute('/questionView');
                                                                                     Navigator.pushNamed(context, '/register');
@@ -1053,7 +1057,7 @@ class _HomeState extends State<Home> {
                                                                 ),
                                                               ),
                                                               Visibility(
-                                                                visible: dbNotifications.isNotEmpty || dbQuestionNotif.isNotEmpty ? true : false,
+                                                                visible: dbNotifications!.isNotEmpty || dbQuestionNotif!.isNotEmpty ? true : false,
                                                                 child: Positioned(
                                                                   left: 7.8.w,
                                                                   top: 2.2.w,

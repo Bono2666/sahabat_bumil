@@ -23,20 +23,20 @@ class FavDb {
   final String columnCheck = 'fav_check';
   final String columnStatus = 'fav_status';
 
-  static Database _db;
+  static Database? _db;
 
   FavDb.internal();
 
   Future<Database> get db async {
     if (_db != null) {
-      return _db;
+      return _db!;
     }
 
     _db = await initDb();
-    return _db;
+    return _db!;
   }
 
-  initDb() async {
+  Future<Database> initDb() async {
     String dbPath = await getDatabasesPath();
     String path = join(dbPath, dbName);
     var db = await openDatabase(path, version: 1);
@@ -56,7 +56,7 @@ class FavDb {
     return db;
   }
 
-  Future<List> insert(String id, String name, String desc, String sex, int noCat,
+  Future<List> insert(String id, String name, String desc, String sex, int? noCat,
       String cat, String filter, int prefix, int middle, int sufix, String status) async {
     var dbClient = await db;
     var result = await dbClient.rawQuery('INSERT INTO $tableName '

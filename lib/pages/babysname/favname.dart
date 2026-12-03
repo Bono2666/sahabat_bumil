@@ -11,14 +11,16 @@ class FavName extends StatefulWidget {
 }
 
 class _FavNameState extends State<FavName> {
-  AsyncSnapshot<dynamic> dbFav;
+  late AsyncSnapshot<dynamic> dbFav;
   var favDb = FavDb();
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () {
-        return Navigator.pushReplacementNamed(context, '/namecollection');
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        Navigator.pushReplacementNamed(context, '/namecollection');
       },
       child: Scaffold(
         body: FutureBuilder(
@@ -162,7 +164,7 @@ class _FavNameState extends State<FavName> {
                                   padding: EdgeInsets.only(top: 1.8.h,),
                                   child: SizedBox(
                                     child: Text(
-                                      favItem.favName,
+                                      favItem.favName!,
                                       style: TextStyle(
                                         fontSize: 12.0.sp,
                                         color: Theme.of(context).colorScheme.background,

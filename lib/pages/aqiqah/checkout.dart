@@ -34,7 +34,7 @@ class Checkout extends StatefulWidget {
 }
 
 class _CheckoutState extends State<Checkout> {
-  List dbSetup, dbProduct, dbTotalOrder;
+  List? dbSetup, dbProduct, dbTotalOrder;
   int jmlPesan = 1;
   int totOrder = 0;
   var prodsDb = ProdsDb();
@@ -143,8 +143,8 @@ class _CheckoutState extends State<Checkout> {
                                           crossAxisAlignment: CrossAxisAlignment.end,
                                           children: [
                                             Text(
-                                              dbProduct[0]['prods_package'] + ' - ' +
-                                                  dbProduct[0]['name'],
+                                              dbProduct![0]['prods_package'] + ' - ' +
+                                                  dbProduct![0]['name'],
                                               textAlign: TextAlign.right,
                                               style: TextStyle(
                                                 fontSize: 13.0.sp,
@@ -154,7 +154,7 @@ class _CheckoutState extends State<Checkout> {
                                             ),
                                             SizedBox(height: 1.1.w,),
                                             Html(
-                                              data: dbProduct[0]['description'],
+                                              data: dbProduct![0]['description'],
                                               style: {
                                                 'body': Style(
                                                   color: Colors.black,
@@ -162,20 +162,20 @@ class _CheckoutState extends State<Checkout> {
                                                   maxLines: 2,
                                                   textAlign: TextAlign.right,
                                                   textOverflow: TextOverflow.ellipsis,
-                                                  margin: EdgeInsets.all(0),
+                                                  margin: Margins.zero,
                                                 )
                                               },
                                             ),
                                             SizedBox(height: 6.7.w,),
                                             Row(
                                               children: [
-                                                dbProduct[0]['promo'] == ''
+                                                dbProduct![0]['promo'] == ''
                                                     ? Container() : Container(
                                                   child: Padding(
                                                     padding: EdgeInsets.symmetric(
                                                       horizontal: 4.4.w, vertical: 1.4.w,),
                                                     child: Text(
-                                                      dbProduct[0]['promo'],
+                                                      dbProduct![0]['promo'],
                                                       style: TextStyle(
                                                         fontSize: 8.0.sp,
                                                         color: Colors.white,
@@ -195,7 +195,7 @@ class _CheckoutState extends State<Checkout> {
                                                     locale: 'id',
                                                     symbol: 'Rp ',
                                                     decimalDigits: 0,
-                                                  ).format(int.parse(dbProduct[0]['price'])),
+                                                  ).format(int.parse(dbProduct![0]['price'])),
                                                   textAlign: TextAlign.right,
                                                   style: TextStyle(
                                                     fontSize: 10.0.sp,
@@ -218,7 +218,7 @@ class _CheckoutState extends State<Checkout> {
                                         width: 31.1.w,
                                         height: 32.0.w,
                                         child: Image.network(
-                                          dbProduct[0]['image'],
+                                          dbProduct![0]['image'],
                                           fit: BoxFit.cover,
                                           loadingBuilder: (context, child, loadingProgress) {
                                             if (loadingProgress == null) return child;
@@ -334,7 +334,7 @@ class _CheckoutState extends State<Checkout> {
                                           begin: Alignment.bottomCenter,
                                           end: Alignment.topCenter,
                                           colors: [
-                                            Colors.white, Colors.white.withOpacity(0.0),
+                                            Colors.white, Colors.white.withValues(alpha: 0.0),
                                           ],
                                         )
                                     ),
@@ -363,15 +363,15 @@ class _CheckoutState extends State<Checkout> {
                                     locale: 'id',
                                     symbol: 'Rp ',
                                     decimalDigits: 0,
-                                  ).format(int.parse(dbProduct[0]['price']));
+                                  ).format(int.parse(dbProduct![0]['price']));
 
-                                  String msg = 'https://api.whatsapp.com/send?phone=' + dbSetup[0]['wa_number'] +
+                                  String msg = 'https://api.whatsapp.com/send?phone=' + dbSetup![0]['wa_number'] +
                                       '&text=Assalamualaikum%2C%0D%0A%0D%0ASaya+melihat+di+aplikasi+Sahabat+Bumil%2C+'
-                                          'dan+tertarik+dengan%0D%0A%0D%0A*' + dbProduct[0]['prods_package'] + ' - ' +
-                                      dbProduct[0]['name'] + '*%0D%0A*Harga:*+' + hrg + '%0D%0A*Jumlah+Paket:*+' +
-                                      jmlPesan.toString() + '%0D%0A%0D%0ATerima+kasih!' + '%0D%0A%0D%0A' + dbProduct[0]['link'];
+                                          'dan+tertarik+dengan%0D%0A%0D%0A*' + dbProduct![0]['prods_package'] + ' - ' +
+                                      dbProduct![0]['name'] + '*%0D%0A*Harga:*+' + hrg + '%0D%0A*Jumlah+Paket:*+' +
+                                      jmlPesan.toString() + '%0D%0A%0D%0ATerima+kasih!' + '%0D%0A%0D%0A' + dbProduct![0]['link'];
 
-                                  totOrder = int.parse(dbTotalOrder[0]['total_order']) + jmlPesan;
+                                  totOrder = int.parse(dbTotalOrder![0]['total_order']) + jmlPesan;
 
                                   if (!prefs.getIsSignIn) {
                                     // prefs.setPathAndName(pathAndName);

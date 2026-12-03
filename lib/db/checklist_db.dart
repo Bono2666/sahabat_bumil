@@ -16,20 +16,20 @@ class ChecklistDb {
   final String columnImage = 'cl_image';
   final String columnChecked = 'cl_checked';
 
-  static Database _db;
+  static Database? _db;
 
   ChecklistDb.internal();
 
   Future<Database> get db async {
     if (_db != null) {
-      return _db;
+      return _db!;
     }
 
     _db = await initDb();
-    return _db;
+    return _db!;
   }
 
-  initDb() async {
+  Future<Database> initDb() async {
     String dbPath = await getDatabasesPath();
     String path = join(dbPath, dbName);
     var db = await openDatabase(path, version: 1);
@@ -48,7 +48,7 @@ class ChecklistDb {
     return result;
   }
 
-  Future<List> list(int week) async {
+  Future<List> list(int? week) async {
     var dbClient = await db;
     var result = await dbClient.rawQuery(
         'SELECT * FROM $tableName WHERE $columnWeek = $week'

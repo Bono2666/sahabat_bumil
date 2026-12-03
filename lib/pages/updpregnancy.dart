@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide DatePickerTheme;
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sizer/sizer.dart';
-import 'package:flutter_datetime_picker/flutter_datetime_picker.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:keyboard_dismisser/keyboard_dismisser.dart';
@@ -15,19 +15,19 @@ class UpdPregnancy extends StatefulWidget {
 
 class _UpdPregnancyState extends State<UpdPregnancy> {
   String babyname = prefs.getBabyName;
-  String sextype = '';
+  String? sextype = '';
   String hplPrefs = prefs.getHPL;
   String hphtPrefs = prefs.getHPHT;
-  String basecount = prefs.getBasecount;
-  DateTime hpl, hpht;
-  String hplStr, hphtStr;
+  String? basecount = prefs.getBasecount;
+  late DateTime hpl, hpht;
+  String? hplStr, hphtStr;
   var hplText = TextEditingController();
   var hphtText = TextEditingController();
   var hplResult = TextEditingController();
   var aqiqahResult = TextEditingController();
   var babyNameText = TextEditingController();
   var f = NumberFormat('00');
-  List dbProfile;
+  List? dbProfile;
   bool firstLoad = true;
 
   Future getProfile() async {
@@ -65,20 +65,20 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
               );
           }
           if (snapshot.connectionState == ConnectionState.done) {
-            dbProfile = snapshot.data as List;
+            dbProfile = snapshot.data as List?;
 
             if (firstLoad) {
 
-              babyNameText.text = dbProfile[0]['babys_name'] != '' ? dbProfile[0]['babys_name'] : prefs.getBabyName != '' ? prefs.getBabyName : '';
-              sextype = dbProfile[0]['sex'] != '' ? dbProfile[0]['sex'] : prefs.getSextype != '' ? prefs.getSextype : '';
-              basecount = dbProfile[0]['basecount'] != '' ? dbProfile[0]['basecount'] : prefs.getBasecount != '' ? prefs.getBasecount : '';
+              babyNameText.text = dbProfile![0]['babys_name'] != '' ? dbProfile![0]['babys_name'] : prefs.getBabyName != '' ? prefs.getBabyName : '';
+              sextype = dbProfile![0]['sex'] != '' ? dbProfile![0]['sex'] : prefs.getSextype != '' ? prefs.getSextype : '';
+              basecount = dbProfile![0]['basecount'] != '' ? dbProfile![0]['basecount'] : prefs.getBasecount != '' ? prefs.getBasecount : '';
 
               if (basecount != '') {
-                if (dbProfile[0]['hpl'] != '') {
+                if (dbProfile![0]['hpl'] != '') {
                   hpl = DateTime(
-                      int.parse(dbProfile[0]['hpl'].substring(0, 4)),
-                      int.parse(dbProfile[0]['hpl'].substring(5, 7)),
-                      int.parse(dbProfile[0]['hpl'].substring(8, 10))
+                      int.parse(dbProfile![0]['hpl'].substring(0, 4)),
+                      int.parse(dbProfile![0]['hpl'].substring(5, 7)),
+                      int.parse(dbProfile![0]['hpl'].substring(8, 10))
                   );
                 } else {
                   if (prefs.getHPL != '') {
@@ -98,11 +98,11 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
                   hplResult.text = DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(hpl);
                   aqiqahResult.text = DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(hpl.add(Duration(days: 6)));
                 } else {
-                  if (dbProfile[0]['hpht'] != '') {
+                  if (dbProfile![0]['hpht'] != '') {
                     hpht = DateTime(
-                        int.parse(dbProfile[0]['hpht'].substring(0, 4)),
-                        int.parse(dbProfile[0]['hpht'].substring(5, 7)),
-                        int.parse(dbProfile[0]['hpht'].substring(8, 10))
+                        int.parse(dbProfile![0]['hpht'].substring(0, 4)),
+                        int.parse(dbProfile![0]['hpht'].substring(5, 7)),
+                        int.parse(dbProfile![0]['hpht'].substring(8, 10))
                     );
                   } else {
                     if (prefs.getHPHT != '') {
@@ -292,7 +292,7 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      sextype,
+                                      sextype!,
                                       style: TextStyle(
                                         fontSize: 15.0.sp,
                                       ),
@@ -593,7 +593,7 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Colors.white, Colors.white.withOpacity(0.0),
+                                    Colors.white, Colors.white.withValues(alpha: 0.0),
                                   ],
                                 )
                             ),
@@ -642,7 +642,7 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
                                   begin: Alignment.bottomCenter,
                                   end: Alignment.topCenter,
                                   colors: [
-                                    Colors.white, Colors.white.withOpacity(0.0),
+                                    Colors.white, Colors.white.withValues(alpha: 0.0),
                                   ],
                                 )
                             ),
@@ -701,10 +701,10 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
     } else {
       await prefs.setBabyName(babyname);
       if (sextype == null) sextype = '';
-      await prefs.setSextype(sextype);
+      await prefs.setSextype(sextype!);
       await prefs.setHPL(hplPrefs);
       await prefs.setHPHT(hphtPrefs);
-      await prefs.setBasecount(basecount);
+      await prefs.setBasecount(basecount!);
       Navigator.pushReplacementNamed(context, prefs.getRoute);
     }
   }
@@ -716,8 +716,8 @@ class Alert extends StatefulWidget {
 }
 
 class _AlertState extends State<Alert> with SingleTickerProviderStateMixin {
-  AnimationController controller;
-  Animation<double> scaleAnimation;
+  late AnimationController controller;
+  late Animation<double> scaleAnimation;
 
   @override
   void initState() {
@@ -837,8 +837,8 @@ class SaveAlert extends StatefulWidget {
 }
 
 class _SaveAlertState extends State<Alert> with SingleTickerProviderStateMixin {
-  AnimationController controller;
-  Animation<double> scaleAnimation;
+  late AnimationController controller;
+  late Animation<double> scaleAnimation;
 
   @override
   void initState() {

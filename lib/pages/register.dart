@@ -6,7 +6,7 @@ import 'package:keyboard_dismisser/keyboard_dismisser.dart';
 import 'package:intl_phone_number_input/intl_phone_number_input.dart';
 
 class Register extends StatefulWidget {
-  const Register({Key key}) : super(key: key);
+  const Register({Key? key}) : super(key: key);
 
   @override
   State<Register> createState() => _RegisterState();
@@ -14,7 +14,7 @@ class Register extends StatefulWidget {
 
 class _RegisterState extends State<Register> {
   var name = TextEditingController();
-  String phone = '', isoCode = 'ID', dialCode = '+62';
+  String? phone = '', isoCode = 'ID', dialCode = '+62';
   bool isNameError = false;
   bool isPhoneError = false;
 
@@ -211,15 +211,15 @@ class _RegisterState extends State<Register> {
                 children: [
                   InkWell(
                     onTap: () {
-                      if (phone.length < 12) {
+                      if (phone!.length < 12) {
                         setState(() {
-                          if (phone.length < 12) isPhoneError = true;
+                          if (phone!.length < 12) isPhoneError = true;
                         });
                       } else {
                         prefs.setName(name.text);
-                        prefs.setIsoCode(isoCode);
-                        prefs.setDialCode(dialCode);
-                        prefs.setPhone(phone);
+                        prefs.setIsoCode(isoCode!);
+                        prefs.setDialCode(dialCode!);
+                        prefs.setPhone(phone!);
                         Navigator.pushReplacementNamed(context, '/verification');
                       }
                     },
