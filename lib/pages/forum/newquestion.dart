@@ -24,6 +24,7 @@ class _NewQuestionState extends State<NewQuestion> {
   bool isError = false;
 
   Future getNotifications() async {
+    if (prefs.getPhone.isEmpty) return [];
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_notifications.php?phone=${prefs.getPhone}');
     var response = await http.get(url);
     return json.decode(response.body);

@@ -16,6 +16,7 @@ class _NotificationsState extends State<Notifications> {
   List? dbNotifications;
 
   Future getNotifications() async {
+    if (prefs.getPhone.isEmpty) return [];
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_notifications.php?phone=${prefs.getPhone}');
     var response = await http.get(url);
     return json.decode(response.body);

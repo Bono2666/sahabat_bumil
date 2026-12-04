@@ -37,6 +37,8 @@ class _HomeState extends State<Home> {
   var lat, long;
 
   Future getNotifications() async {
+    // Logged-out users have no phone; the endpoint errors on an empty one.
+    if (isAdmin == '0' && prefs.getPhone.isEmpty) return [];
     var url;
     if (isAdmin == '0') {
       url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_notifications.php?phone=${prefs.getPhone}');
@@ -71,6 +73,7 @@ class _HomeState extends State<Home> {
   }
 
   Future getUser() async {
+    if (prefs.getPhone.isEmpty) return [];
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_user.php?phone=${prefs.getPhone}');
     var response = await http.get(url);
     return json.decode(response.body);

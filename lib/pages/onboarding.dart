@@ -16,13 +16,16 @@ class _OnboardingState extends State<Onboarding>
   // ignore: deprecated_member_use
   int currentPage = 0, prevPage = 0;
   PageController pageController = new PageController();
+  Timer? slideTimer;
   List<QueryDocumentSnapshot>? document;
 
   @override
   void initState() {
     super.initState();
 
-      Timer.periodic(Duration(seconds: 10), (Timer timer) {
+      slideTimer = Timer.periodic(Duration(seconds: 10), (Timer timer) {
+        // Slides still loading, or the PageView is gone (e.g. after "Mulai").
+        if (document == null || document!.isEmpty || !pageController.hasClients) return;
         prevPage = currentPage;
 
         if (currentPage < (document!.length - 1)) {
@@ -41,8 +44,9 @@ class _OnboardingState extends State<Onboarding>
 
   @override
   void dispose() {
-    super.dispose();
+    slideTimer?.cancel();
     pageController.dispose();
+    super.dispose();
   }
 
   @override
