@@ -445,6 +445,7 @@ class SharedPrefs {
   int get getQty => _prefs!.getInt('qty') ?? 0;
   String get getBackRoute => _prefs!.getString('backRoute') ?? '';
   String get getQuestionId => _prefs!.getString('questionid') ?? '';
+  String get getAuthToken => _prefs!.getString('authToken') ?? '';
 
   setFirstlaunch(bool value) => _prefs!.setBool('firstlaunch', value);
   setName(String value) => _prefs!.setString('name', value);
@@ -497,6 +498,7 @@ class SharedPrefs {
   setQty(int value) => _prefs!.setInt('qty', value);
   setBackRoute(String value) => _prefs!.setString('backRoute', value);
   setQuestionId(String value) => _prefs!.setString('questionid', value);
+  setAuthToken(String value) => _prefs!.setString('authToken', value);
 }
 
 class SlideUpRoute extends PageRouteBuilder {

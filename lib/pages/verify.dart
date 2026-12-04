@@ -1,8 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/main.dart';
+import 'package:sahabat_bumil_v2/services/auth_api.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:sahabat_bumil_v2/pages/aqiqah/checkout.dart';
@@ -16,10 +16,9 @@ class Verify extends StatefulWidget {
 }
 
 class _VerifyState extends State<Verify> {
-  String verificationIDReceived = '';
   var code = TextEditingController();
-  FirebaseAuth auth = FirebaseAuth.instance;
-  bool isInvalid = false;
+  bool isSending = false, isVerifying = false;
+  String errorMsg = '';
 
   Future addUser() async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_user.php';
@@ -33,43 +32,69 @@ class _VerifyState extends State<Verify> {
   @override
   void initState() {
     super.initState();
+    sendCode();
+  }
 
-    auth.verifyPhoneNumber(
-      phoneNumber: prefs.getPhone,
-      verificationCompleted: (creds) async {
-        await auth.signInWithCredential(creds).then((value) {
-          prefs.setIsSignIn(true);
-          addUser();
-          if (prefs.getGoRoute == '/monitoring') {
-            if (prefs.getBasecount == '') {
-              Navigator.pushNamedAndRemoveUntil(context, '/updpregnancy', (route) => true);
-            } else {
-              Navigator.pushNamedAndRemoveUntil(context, '/monitoring', (route) => true);
-            }
-          } else {
-            if (prefs.getGoRoute == '/checkout') {
-              // Simpan ke History
-              Checkout().addOrder(DateFormat('yyyy-MM-dd', 'id_ID').format(DateTime.now()), prefs.getIdProduct, prefs.getQty.toString(), prefs.getPhone);
+  // Requests a WhatsApp OTP for the number entered on the previous screen.
+  Future<void> sendCode() async {
+    if (isSending) return;
+    setState(() {
+      isSending = true;
+      errorMsg = '';
+    });
+    final result = await AuthApi.sendOtp(prefs.getPhone);
+    if (!mounted) return;
+    setState(() {
+      isSending = false;
+      if (!result.success) errorMsg = result.message ?? 'Kode gagal dikirim.';
+    });
+  }
 
-              // Pesan Sekarang via WA
-              // ignore: deprecated_member_use
-              launch(prefs.getMsg);
-              Checkout().updTotalOrder(prefs.getTotOrder);
+  Future<void> verifyCode() async {
+    if (isVerifying) return;
+    if (code.text.length != 6) {
+      setState(() => errorMsg = 'Kode OTP tidak valid');
+      return;
+    }
+    setState(() {
+      isVerifying = true;
+      errorMsg = '';
+    });
+    final result = await AuthApi.verifyOtp(prefs.getPhone, code.text);
+    if (!mounted) return;
+    if (!result.success || result.token == null) {
+      setState(() {
+        isVerifying = false;
+        errorMsg = result.message ?? 'Kode OTP tidak valid';
+      });
+      return;
+    }
+    prefs.setAuthToken(result.token!);
+    onSignedIn();
+  }
 
-              Navigator.pushNamedAndRemoveUntil(context, '/aqiqah', (route) => true);
-            } else {
-              Navigator.pushNamedAndRemoveUntil(context, prefs.getGoRoute, (route) => true);
-            }
-          }
-        });
-      },
-      verificationFailed: (e) {},
-      codeSent: (verificationID, [resendToken]) {
-        verificationIDReceived = verificationID;
-        setState(() {});
-      },
-      codeAutoRetrievalTimeout: (verificationID) {},
-    );
+  void onSignedIn() {
+    prefs.setIsSignIn(true);
+    addUser();
+    if (prefs.getGoRoute == '/monitoring') {
+      if (prefs.getBasecount == '') {
+        Navigator.pushNamedAndRemoveUntil(context, '/updpregnancy', (route) => true);
+      } else {
+        Navigator.pushNamedAndRemoveUntil(context, '/monitoring', (route) => true);
+      }
+    } else if (prefs.getGoRoute == '/checkout') {
+      // Simpan ke History
+      Checkout().addOrder(DateFormat('yyyy-MM-dd', 'id_ID').format(DateTime.now()), prefs.getIdProduct, prefs.getQty.toString(), prefs.getPhone);
+
+      // Pesan Sekarang via WA
+      // ignore: deprecated_member_use
+      launch(prefs.getMsg);
+      Checkout().updTotalOrder(prefs.getTotOrder);
+
+      Navigator.pushNamedAndRemoveUntil(context, '/aqiqah', (route) => true);
+    } else {
+      Navigator.pushNamedAndRemoveUntil(context, prefs.getGoRoute, (route) => true);
+    }
   }
 
   @override
@@ -95,7 +120,7 @@ class _VerifyState extends State<Verify> {
                   ),
                   SizedBox(height: 1.9.h,),
                   Text(
-                    'Masukkan Kode yang dikirim melalui SMS.',
+                    'Masukkan Kode yang dikirim melalui WhatsApp.',
                     style: TextStyle(
                       fontSize: 15.0.sp,
                       color: Theme.of(context).colorScheme.background,
@@ -106,9 +131,9 @@ class _VerifyState extends State<Verify> {
                   TextField(
                     controller: code,
                     onChanged: (str) {
-                      if (isInvalid) {
+                      if (errorMsg != '') {
                         setState(() {
-                          isInvalid = false;
+                          errorMsg = '';
                         });
                       }
                     },
@@ -118,7 +143,7 @@ class _VerifyState extends State<Verify> {
                     maxLength: 6,
                     keyboardType: TextInputType.number,
                   ),
-                  isInvalid
+                  errorMsg != ''
                       ? Row(
                     children: [
                       SizedBox(
@@ -130,11 +155,13 @@ class _VerifyState extends State<Verify> {
                         ),
                       ),
                       SizedBox(width: 1.0.w,),
-                      Text(
-                        'Kode OTP tidak valid',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                          fontSize: 10.0.sp,
+                      Expanded(
+                        child: Text(
+                          errorMsg,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                            fontSize: 10.0.sp,
+                          ),
                         ),
                       ),
                     ],
@@ -142,33 +169,7 @@ class _VerifyState extends State<Verify> {
                       : Container(),
                   SizedBox(height: 5.0.h,),
                   InkWell(
-                    onTap: () {
-                      auth.verifyPhoneNumber(
-                        phoneNumber: prefs.getPhone,
-                        verificationCompleted: (creds) async {
-                          await auth.signInWithCredential(creds).then((value) {
-                            prefs.setIsSignIn(true);
-                            addUser();
-                            if (prefs.getGoRoute == '/monitoring') {
-                              if (prefs.getBasecount == '') {
-                                Navigator.pushNamedAndRemoveUntil(context, '/updpregnancy', (route) => true);
-                              } else {
-                                Navigator.pushNamedAndRemoveUntil(context, '/monitoring', (route) => true);
-                              }
-                            } else {
-                              Navigator.pushNamedAndRemoveUntil(context, prefs.getGoRoute, (route) => true);
-                            }
-                          });
-                        },
-                        verificationFailed: (e) {
-                          // print(e.message);
-                        },
-                        codeSent: (verificationID, [resendToken]) {
-                          verificationIDReceived = verificationID;
-                        },
-                        codeAutoRetrievalTimeout: (verificationID) {},
-                      );
-                    },
+                    onTap: sendCode,
                     child: Text(
                       'Kirim Ulang Kode',
                       style: TextStyle(
@@ -191,7 +192,7 @@ class _VerifyState extends State<Verify> {
                   Padding(
                     padding: EdgeInsets.only(top: 5.0.h),
                     child: Visibility(
-                      visible: verificationIDReceived == '' ? true : false,
+                      visible: isSending || isVerifying,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -243,39 +244,7 @@ class _VerifyState extends State<Verify> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   InkWell(
-                    onTap: () async {
-                      PhoneAuthCredential creds = PhoneAuthProvider.credential(
-                        verificationId: verificationIDReceived,
-                        smsCode: code.text,
-                      );
-                      await auth.signInWithCredential(creds).then((value) async {
-                        prefs.setIsSignIn(true);
-                        addUser();
-                        if (prefs.getGoRoute == '/monitoring') {
-                          if (prefs.getBasecount == '') {
-                            Navigator.pushNamedAndRemoveUntil(context, '/updpregnancy', (route) => true);
-                          } else {
-                            Navigator.pushNamedAndRemoveUntil(context, '/monitoring', (route) => true);
-                          }
-                        } else {
-                          if (prefs.getGoRoute == '/checkout') {
-                            // Simpan ke History
-                            Checkout().addOrder(DateFormat('yyyy-MM-dd', 'id_ID').format(DateTime.now()), prefs.getIdProduct, prefs.getQty.toString(), prefs.getPhone);
-                            // ignore: deprecated_member_use
-                            launch(prefs.getMsg);
-                            Checkout().updTotalOrder(prefs.getTotOrder);
-
-                            Navigator.pushNamedAndRemoveUntil(context, '/aqiqah', (route) => true);
-                          } else {
-                            Navigator.pushNamedAndRemoveUntil(context, prefs.getGoRoute, (route) => true);
-                          }
-                        }
-                      }).catchError((onError) {
-                        setState(() {
-                          isInvalid = true;
-                        });
-                      });
-                    },
+                    onTap: verifyCode,
                     child: Container(
                       width: 74.0.w,
                       height: 12.0.h,
