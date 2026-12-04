@@ -5,7 +5,7 @@ import 'package:percent_indicator/percent_indicator.dart';
 import 'package:sahabat_bumil_v2/db/checklist_db.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:sahabat_bumil_v2/model/checklist_model.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:dotted_line/dotted_line.dart';

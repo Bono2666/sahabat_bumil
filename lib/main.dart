@@ -45,7 +45,7 @@ import 'package:sahabat_bumil_v2/pages/updpregnancy.dart';
 import 'package:sahabat_bumil_v2/pages/verify.dart';
 import 'package:sahabat_bumil_v2/pages/viewarticle.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'pages/forum/listquestions.dart';
 import 'pages/forum/questionview.dart';
 

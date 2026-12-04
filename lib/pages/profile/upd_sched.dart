@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart' hide DatePickerTheme;
 import 'package:intl/intl.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';

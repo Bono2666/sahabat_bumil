@@ -4,7 +4,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/db/fav_db.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:sahabat_bumil_v2/model/fav_model.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:fswitch/fswitch.dart';
 
 class NameCollection extends StatefulWidget {

@@ -4,7 +4,7 @@ import 'package:sahabat_bumil_v2/main.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:phone_number/phone_number.dart';
 import 'package:image_picker/image_picker.dart';
