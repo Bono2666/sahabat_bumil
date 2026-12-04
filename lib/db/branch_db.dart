@@ -61,17 +61,23 @@ class BranchDb {
     return db;
   }
 
-  Future<List> insert(int id, String name, String desc, String address_1, String address_2,
-      String phone_1, String phone_2, String email_1, String email_2, String image,
-      String latitude, String longitude, String direction) async {
+  // Values come straight from the branches API, where any field may be
+  // missing (e.g. `direction` was dropped from get_branches.php), so accept
+  // nulls and store them as empty strings. Bound parameters also keep quotes
+  // in the text from breaking the SQL.
+  Future<List> insert(int id, String? name, String? desc, String? address_1, String? address_2,
+      String? phone_1, String? phone_2, String? email_1, String? email_2, String? image,
+      String? latitude, String? longitude, String? direction) async {
     var dbClient = await db;
     var result = await dbClient.rawQuery('INSERT INTO $tableName '
         '($columnId, $columnName, $columnDesc, $columnAddress1, $columnAddress2, '
         '$columnPhone1, $columnPhone2, $columnEmail1, $columnEmail2, $columnImage, '
         '$columnLatitude, $columnLongitude, $columnDirection) '
-        'VALUES (' + id.toString() + ', "' + name + '", "' + desc + '", "' + address_1 +
-        '", "' + address_2 + '", "' + phone_1 + '", "' + phone_2 + '", "' + email_1 +
-        '", "' + email_2 + '", "' + image + '", "' + latitude + '", "' + longitude + '", "' + direction + '")');
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+      id, name ?? '', desc ?? '', address_1 ?? '', address_2 ?? '', phone_1 ?? '',
+      phone_2 ?? '', email_1 ?? '', email_2 ?? '', image ?? '', latitude ?? '',
+      longitude ?? '', direction ?? '',
+    ]);
     return result.toList();
   }
 

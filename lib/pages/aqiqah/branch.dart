@@ -264,9 +264,10 @@ class _BranchState extends State<Branch> {
                       ),
                       InkWell(
                         onTap: () {
-                          if (dbSingle![0]['direction'] != '')
+                          final direction = dbSingle![0]['direction'];
+                          if (direction is String && direction.isNotEmpty)
                           // ignore: deprecated_member_use
-                          launch(dbSingle![0]['direction']);
+                          launch(direction);
                         },
                         child: Stack(
                           alignment: AlignmentDirectional.centerEnd,
