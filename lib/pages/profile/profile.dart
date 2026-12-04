@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:sahabat_bumil_v2/main.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:sahabat_bumil_v2/services/auth_api.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:phone_number/phone_number.dart';
@@ -24,7 +24,6 @@ class _ProfileState extends State<Profile> {
     prefix: int.parse(prefs.getDialCode.substring(1, prefs.getDialCode.length)),
   );
   String phone = '';
-  FirebaseAuth auth = FirebaseAuth.instance;
   late File img;
   final picker = ImagePicker();
 
@@ -630,8 +629,10 @@ class _ProfileState extends State<Profile> {
                                       children: [
                                         InkWell(
                                           onTap: () async {
+                                            final token = prefs.getAuthToken;
                                             prefs.setIsSignIn(false);
-                                            await auth.signOut();
+                                            prefs.setAuthToken('');
+                                            await AuthApi.logout(token);
                                             // ignore: use_build_context_synchronously
                                             Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
                                           },
