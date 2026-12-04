@@ -5,7 +5,7 @@ import 'package:percent_indicator/percent_indicator.dart';
 import 'package:sahabat_bumil_v2/db/checklist_db.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:sahabat_bumil_v2/model/checklist_model.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:dotted_line/dotted_line.dart';
@@ -19,11 +19,11 @@ class Monitoring extends StatefulWidget {
 }
 
 class _MonitoringState extends State<Monitoring> {
-  int currentPage, totalDays;
+  int currentPage = 0, totalDays = 0;
   String imageUrl = '', imgChecklist = '';
-  PageController pageController;
-  List<QueryDocumentSnapshot> document, checkListData, listArticle;
-  List dbProfile;
+  PageController? pageController;
+  List<QueryDocumentSnapshot>? document, checkListData, listArticle;
+  List? dbProfile;
   var db = ChecklistDb();
   bool firstBuild = true;
 
@@ -36,10 +36,11 @@ class _MonitoringState extends State<Monitoring> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: WillPopScope(
-        onWillPop: () async {
+      body: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
           Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => true);
-          return false;
         },
         child: FutureBuilder(
           future: FirebaseFirestore.instance.collection('timeline').get(),
@@ -55,7 +56,7 @@ class _MonitoringState extends State<Monitoring> {
               );
             }
             if (snapshot.connectionState == ConnectionState.done) {
-              document = snapshot.data.docs;
+              document = snapshot.data!.docs;
             }
             return FutureBuilder(
               future: FirebaseFirestore.instance.collection('article').get(),
@@ -71,8 +72,8 @@ class _MonitoringState extends State<Monitoring> {
                   );
                 }
                 if (snapshot.connectionState == ConnectionState.done) {
-                  listArticle = snapshot.data.docs;
-                  listArticle.shuffle();
+                  listArticle = snapshot.data!.docs;
+                  listArticle!.shuffle();
                 }
                 return FutureBuilder(
                   future: getUser(),
@@ -88,10 +89,10 @@ class _MonitoringState extends State<Monitoring> {
                       );
                     }
                     if (snapshot.connectionState == ConnectionState.done) {
-                      dbProfile = snapshot.data as List;
+                      dbProfile = snapshot.data as List?;
 
                       if (firstBuild) {
-                        if (dbProfile[0]['basecount'] == '') {
+                        if (dbProfile![0]['basecount'] == '') {
                           if (prefs.getBasecount != '') {
                             DateTime hpht = DateTime(
                                 int.parse(prefs.getHPHT.substring(4, 8)),
@@ -115,14 +116,14 @@ class _MonitoringState extends State<Monitoring> {
                           }
                         } else {
                           DateTime hpht = DateTime(
-                              int.parse(dbProfile[0]['hpht'].substring(0, 4)),
-                              int.parse(dbProfile[0]['hpht'].substring(5, 7)),
-                              int.parse(dbProfile[0]['hpht'].substring(8, 10))
+                              int.parse(dbProfile![0]['hpht'].substring(0, 4)),
+                              int.parse(dbProfile![0]['hpht'].substring(5, 7)),
+                              int.parse(dbProfile![0]['hpht'].substring(8, 10))
                           );
                           DateTime hpl = DateTime(
-                              int.parse(dbProfile[0]['hpl'].substring(0, 4)),
-                              int.parse(dbProfile[0]['hpl'].substring(5, 7)),
-                              int.parse(dbProfile[0]['hpl'].substring(8, 10))
+                              int.parse(dbProfile![0]['hpl'].substring(0, 4)),
+                              int.parse(dbProfile![0]['hpl'].substring(5, 7)),
+                              int.parse(dbProfile![0]['hpl'].substring(8, 10))
                           );
                           currentPage = (DateTime
                               .now()
@@ -162,7 +163,7 @@ class _MonitoringState extends State<Monitoring> {
                                           bottomLeft: Radius.circular(60),
                                         ),
                                         child: PageView.builder(
-                                          itemCount: document.length,
+                                          itemCount: document!.length,
                                           controller: pageController,
                                           onPageChanged: (index) {
                                             setState(() {
@@ -171,7 +172,7 @@ class _MonitoringState extends State<Monitoring> {
                                           },
                                           itemBuilder: (context, index) {
                                             return Image.network(
-                                              document[currentPage].get('image'),
+                                              document![currentPage].get('image'),
                                               fit: BoxFit.cover,
                                               loadingBuilder: (context, child, loadingProgress) {
                                                 if (loadingProgress == null) return child;
@@ -203,8 +204,8 @@ class _MonitoringState extends State<Monitoring> {
                                               Padding(
                                                 padding: EdgeInsets.only(bottom: 3.6.h),
                                                 child: SmoothPageIndicator(
-                                                  controller: pageController,
-                                                  count: document.length,
+                                                  controller: pageController!,
+                                                  count: document!.length,
                                                   effect: ScrollingDotsEffect(
                                                     activeDotColor: Theme.of(context).primaryColor,
                                                     activeDotScale: 1.5,
@@ -236,7 +237,7 @@ class _MonitoringState extends State<Monitoring> {
                                                   Padding(
                                                     padding: EdgeInsets.only(top: 1.7.h),
                                                     child: Text(
-                                                      document[currentPage].get('week').toString(),
+                                                      document![currentPage].get('week').toString(),
                                                       style: TextStyle(
                                                         fontSize: 60.0.sp,
                                                         fontWeight: FontWeight.w700,
@@ -266,7 +267,7 @@ class _MonitoringState extends State<Monitoring> {
                                                   Padding(
                                                     padding: EdgeInsets.only(top: 1.4.h,),
                                                     child: Text(
-                                                      document[currentPage].get('day').toString(),
+                                                      document![currentPage].get('day').toString(),
                                                       style: TextStyle(
                                                         fontSize: 32.0.sp,
                                                         fontWeight: FontWeight.w700,
@@ -316,7 +317,7 @@ class _MonitoringState extends State<Monitoring> {
                                           ),
                                           SizedBox(width: 1.4.w,),
                                           Text(
-                                            'Trimester ' + document[currentPage].get('trimester'),
+                                            'Trimester ' + document![currentPage].get('trimester'),
                                             style: TextStyle(
                                               fontSize: 10.0.sp,
                                               fontWeight: FontWeight.w700,
@@ -330,7 +331,7 @@ class _MonitoringState extends State<Monitoring> {
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            'Pekan: ' + document[currentPage].get('week').toString() + ' hari ' + document[currentPage].get('day').toString(),
+                                            'Pekan: ' + document![currentPage].get('week').toString() + ' hari ' + document![currentPage].get('day').toString(),
                                             style: TextStyle(
                                               fontSize: 10.0.sp,
                                               fontWeight: FontWeight.w400,
@@ -411,7 +412,7 @@ class _MonitoringState extends State<Monitoring> {
                                               style: TextStyle(
                                                 fontSize: 10.0.sp,
                                                 fontWeight: FontWeight.w400,
-                                                color: document[currentPage].get('trimester') == 'Pertama'
+                                                color: document![currentPage].get('trimester') == 'Pertama'
                                                     ? Theme.of(context).primaryColor
                                                     : Theme.of(context).colorScheme.background,
                                               ),
@@ -424,7 +425,7 @@ class _MonitoringState extends State<Monitoring> {
                                               style: TextStyle(
                                                 fontSize: 10.0.sp,
                                                 fontWeight: FontWeight.w400,
-                                                color: document[currentPage].get('trimester') == 'Kedua'
+                                                color: document![currentPage].get('trimester') == 'Kedua'
                                                     ? Theme.of(context).primaryColor
                                                     : Theme.of(context).colorScheme.background,
                                               ),
@@ -437,7 +438,7 @@ class _MonitoringState extends State<Monitoring> {
                                               style: TextStyle(
                                                 fontSize: 10.0.sp,
                                                 fontWeight: FontWeight.w400,
-                                                color: document[currentPage].get('trimester') == 'Ketiga'
+                                                color: document![currentPage].get('trimester') == 'Ketiga'
                                                     ? Theme.of(context).primaryColor
                                                     : Theme.of(context).colorScheme.background,
                                               ),
@@ -515,7 +516,7 @@ class _MonitoringState extends State<Monitoring> {
                                                   ),
                                                   SizedBox(width: 1.6.w,),
                                                   Text(
-                                                    document[currentPage].get('weight'),
+                                                    document![currentPage].get('weight'),
                                                     style: TextStyle(
                                                       fontSize: 10.0.sp,
                                                       fontWeight: FontWeight.w700,
@@ -546,7 +547,7 @@ class _MonitoringState extends State<Monitoring> {
                                                   ),
                                                   SizedBox(width: 1.6.w,),
                                                   Text(
-                                                    document[currentPage].get('size'),
+                                                    document![currentPage].get('size'),
                                                     style: TextStyle(
                                                       fontSize: 10.0.sp,
                                                       fontWeight: FontWeight.w700,
@@ -560,7 +561,7 @@ class _MonitoringState extends State<Monitoring> {
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 4.4.w),
                                               child: Text(
-                                                document[currentPage].get('growth_title'),
+                                                document![currentPage].get('growth_title'),
                                                 style: TextStyle(
                                                   fontSize: 13.0.sp,
                                                   fontWeight: FontWeight.w700,
@@ -572,13 +573,13 @@ class _MonitoringState extends State<Monitoring> {
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 2.35.w),
                                               child: Html(
-                                                data: document[currentPage].get('growth_desc'),
+                                                data: document![currentPage].get('growth_desc'),
                                                 style: {
                                                   'body': Style(
-                                                    fontSize: FontSize.percent(112),
+                                                    fontSize: FontSize(112, Unit.percent),
                                                     fontWeight: FontWeight.w400,
                                                     color: Theme.of(context).colorScheme.background,
-                                                    padding: EdgeInsets.all(0),
+                                                    padding: HtmlPaddings.zero,
                                                     lineHeight: LineHeight.percent(112),
                                                   ),
                                                 },
@@ -633,7 +634,7 @@ class _MonitoringState extends State<Monitoring> {
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 4.4.w),
                                               child: Text(
-                                                'Ukuran Bayi di Pekan ke ' + document[currentPage].get('week').toString(),
+                                                'Ukuran Bayi di Pekan ke ' + document![currentPage].get('week').toString(),
                                                 style: TextStyle(
                                                   fontSize: 13.0.sp,
                                                   fontWeight: FontWeight.w700,
@@ -645,13 +646,13 @@ class _MonitoringState extends State<Monitoring> {
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 2.35.w),
                                               child: Html(
-                                                data: document[currentPage].get('size_desc'),
+                                                data: document![currentPage].get('size_desc'),
                                                 style: {
                                                   'body': Style(
-                                                    fontSize: FontSize.percent(112),
+                                                    fontSize: FontSize(112, Unit.percent),
                                                     fontWeight: FontWeight.w400,
                                                     color: Theme.of(context).colorScheme.background,
-                                                    padding: EdgeInsets.all(0),
+                                                    padding: HtmlPaddings.zero,
                                                     lineHeight: LineHeight.percent(112),
                                                   ),
                                                 },
@@ -718,13 +719,13 @@ class _MonitoringState extends State<Monitoring> {
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 2.35.w),
                                               child: Html(
-                                                data: document[currentPage].get('self_care'),
+                                                data: document![currentPage].get('self_care'),
                                                 style: {
                                                   'body': Style(
-                                                    fontSize: FontSize.percent(112),
+                                                    fontSize: FontSize(112, Unit.percent),
                                                     fontWeight: FontWeight.w400,
                                                     color: Theme.of(context).colorScheme.background,
-                                                    padding: EdgeInsets.all(0),
+                                                    padding: HtmlPaddings.zero,
                                                     lineHeight: LineHeight.percent(112),
                                                   ),
                                                 },
@@ -746,13 +747,13 @@ class _MonitoringState extends State<Monitoring> {
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 2.35.w),
                                               child: Html(
-                                                data: document[currentPage].get('partners'),
+                                                data: document![currentPage].get('partners'),
                                                 style: {
                                                   'body': Style(
-                                                    fontSize: FontSize.percent(112),
+                                                    fontSize: FontSize(112, Unit.percent),
                                                     fontWeight: FontWeight.w400,
                                                     color: Theme.of(context).colorScheme.background,
-                                                    padding: EdgeInsets.all(0),
+                                                    padding: HtmlPaddings.zero,
                                                     lineHeight: LineHeight.percent(112),
                                                   ),
                                                 },
@@ -787,7 +788,7 @@ class _MonitoringState extends State<Monitoring> {
                                 SizedBox(height: 1.3.h,),
                                 ListView.builder(
                                   shrinkWrap: true,
-                                  itemCount: listArticle.length > 3 ? 3 : listArticle.length,
+                                  itemCount: listArticle!.length > 3 ? 3 : listArticle!.length,
                                   physics: NeverScrollableScrollPhysics(),
                                   padding: EdgeInsets.only(top: 0),
                                   itemBuilder: (context, index) {
@@ -819,7 +820,7 @@ class _MonitoringState extends State<Monitoring> {
                                                   ),
                                                   child: Container(
                                                     child: Image.network(
-                                                      listArticle[index].get('image'),
+                                                      listArticle![index].get('image'),
                                                       height: 43.0.w,
                                                       width: 86.6.w,
                                                       fit: BoxFit.cover,
@@ -841,7 +842,7 @@ class _MonitoringState extends State<Monitoring> {
                                                 Padding(
                                                   padding: EdgeInsets.fromLTRB(3.8.w,5.0.w,3.8.w,5.6.w),
                                                   child: Text(
-                                                    listArticle[index].get('title'),
+                                                    listArticle![index].get('title'),
                                                     style: TextStyle(
                                                       color: Theme.of(context).colorScheme.background,
                                                       fontSize: 13.0.sp,
@@ -852,7 +853,7 @@ class _MonitoringState extends State<Monitoring> {
                                             ),
                                           ),
                                           onTap: () {
-                                            prefs.setArticleId(listArticle[index].id);
+                                            prefs.setArticleId(listArticle![index].id);
                                             Navigator.pushNamed(context, '/viewarticle');
                                           },
                                         ),
@@ -874,7 +875,7 @@ class _MonitoringState extends State<Monitoring> {
                                       ),
                                       SizedBox(width: 1.4.w,),
                                       Text(
-                                        'Ceklis Bunda di Pekan ' + document[currentPage].get('week').toString(),
+                                        'Ceklis Bunda di Pekan ' + document![currentPage].get('week').toString(),
                                         style: TextStyle(
                                           fontSize: 10.0.sp,
                                           fontWeight: FontWeight.w700,
@@ -899,13 +900,13 @@ class _MonitoringState extends State<Monitoring> {
                                       );
                                     }
                                     if (snapshot.connectionState == ConnectionState.done) {
-                                      checkListData = snapshot.data.docs;
-                                      for (int i=0; i < checkListData.length; i++) {
+                                      checkListData = snapshot.data!.docs;
+                                      for (int i=0; i < checkListData!.length; i++) {
                                         var checklist = new Checklist(
-                                          clId: checkListData[i].id,
-                                          clWeek: checkListData[i].get('week'),
-                                          clTitle: checkListData[i].get('title'),
-                                          clImage: checkListData[i].get('image'),
+                                          clId: checkListData![i].id,
+                                          clWeek: checkListData![i].get('week'),
+                                          clTitle: checkListData![i].get('title'),
+                                          clImage: checkListData![i].get('image'),
                                           clChecked: 0,
                                         );
                                         db.insert(checklist);
@@ -914,7 +915,7 @@ class _MonitoringState extends State<Monitoring> {
                                     return StatefulBuilder(
                                       builder: (context, setState) {
                                         return FutureBuilder(
-                                          future: db.list(document[currentPage].get('week')),
+                                          future: db.list(document![currentPage].get('week')),
                                           builder: (context, snapshot) {
                                             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                               return Shimmer.fromColors(
@@ -964,17 +965,17 @@ class _MonitoringState extends State<Monitoring> {
                                               );
                                             }
                                             if (snapshot.connectionState == ConnectionState.done) {
-                                              print('SQFLite: ' + snapshot.data.length.toString() + ' records');
+                                              print('SQFLite: ' + snapshot.data!.length.toString() + ' records');
                                             }
                                             return SizedBox(
                                               height: 58.0.w,
                                               child: ListView.builder(
-                                                itemCount: snapshot.data.length,
+                                                itemCount: snapshot.data!.length,
                                                 scrollDirection: Axis.horizontal,
                                                 physics: BouncingScrollPhysics(),
                                                 padding: EdgeInsets.only(left: 6.6.w, right: 1.1.w),
                                                 itemBuilder: (context, index) {
-                                                  Checklist checkListItem = Checklist.get(snapshot.data[index]);
+                                                  Checklist checkListItem = Checklist.get(snapshot.data![index]);
                                                   return Row(
                                                     children: [
                                                       Padding(
@@ -1008,7 +1009,7 @@ class _MonitoringState extends State<Monitoring> {
                                                                       ),
                                                                       child: Container(
                                                                         child: Image.network(
-                                                                          checkListItem.clImage,
+                                                                          checkListItem.clImage!,
                                                                           height: 40.0.w,
                                                                           fit: BoxFit.cover,
                                                                           loadingBuilder: (context, child, loadingProgress) {
@@ -1051,7 +1052,7 @@ class _MonitoringState extends State<Monitoring> {
                                                                 Padding(
                                                                   padding: EdgeInsets.fromLTRB(2.2.w,3.0.w,2.2.w,0),
                                                                   child: Text(
-                                                                    checkListItem.clTitle,
+                                                                    checkListItem.clTitle!,
                                                                     style: TextStyle(
                                                                       color: Colors.white,
                                                                       fontSize: 12.0.sp,

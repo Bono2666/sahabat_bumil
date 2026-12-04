@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/main.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 
 class Articles extends StatefulWidget {
   @override
@@ -10,7 +10,7 @@ class Articles extends StatefulWidget {
 }
 
 class _ArticlesState extends State<Articles> {
-  List<QueryDocumentSnapshot> document;
+  List<QueryDocumentSnapshot>? document;
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +31,8 @@ class _ArticlesState extends State<Articles> {
             );
           }
           if (snapshot.connectionState == ConnectionState.done) {
-            document = snapshot.data.docs;
-            document.shuffle();
+            document = snapshot.data!.docs;
+            document!.shuffle();
           }
           return Stack(
             children: [
@@ -62,7 +62,7 @@ class _ArticlesState extends State<Articles> {
                     SizedBox(
                       child: ListView.builder(
                         shrinkWrap: true,
-                        itemCount: document.length,
+                        itemCount: document!.length,
                         physics: NeverScrollableScrollPhysics(),
                         padding: EdgeInsets.only(top: 0, left: 6.6.w, right: 6.6.w),
                         itemBuilder: (context, index) {
@@ -101,7 +101,7 @@ class _ArticlesState extends State<Articles> {
                                           ),
                                           child: Container(
                                             child: Image.network(
-                                              document[index]
+                                              document![index]
                                                   .get('image'),
                                               height: 43.0.w,
                                               width: 86.6.w,
@@ -136,7 +136,7 @@ class _ArticlesState extends State<Articles> {
                                               3.8.w,
                                               5.6.w),
                                           child: Text(
-                                            document[index]
+                                            document![index]
                                                 .get('title'),
                                             style: TextStyle(
                                               color: Theme.of(
@@ -151,7 +151,7 @@ class _ArticlesState extends State<Articles> {
                                   ),
                                   onTap: () {
                                     prefs.setArticleId(
-                                        document[index].id);
+                                        document![index].id);
                                     Navigator.pushNamed(
                                         context, '/viewarticle');
                                   },
@@ -189,7 +189,7 @@ class _ArticlesState extends State<Articles> {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Colors.white, Colors.white.withOpacity(0.0),
+                                    Colors.white, Colors.white.withValues(alpha: 0.0),
                                   ],
                                 )
                             ),

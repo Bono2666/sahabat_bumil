@@ -1,6 +1,6 @@
 class Fav {
-  String favId, favName, favSex, favDesc, favCat, favFilter, favStatus;
-  int favNoCat, favPrefix, favMiddle, favSuffix, favCheck;
+  String? favId, favName, favSex, favDesc, favCat, favFilter, favStatus;
+  int? favNoCat, favPrefix, favMiddle, favSuffix, favCheck;
 
   Fav({this.favId, this.favName, this.favSex, this.favDesc, this.favNoCat, this.favCat,
     this.favFilter, this.favPrefix, this.favMiddle, this.favSuffix, this.favCheck, this.favStatus});

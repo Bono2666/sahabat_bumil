@@ -23,20 +23,20 @@ class FavDb {
   final String columnCheck = 'fav_check';
   final String columnStatus = 'fav_status';
 
-  static Database _db;
+  static Database? _db;
 
   FavDb.internal();
 
   Future<Database> get db async {
     if (_db != null) {
-      return _db;
+      return _db!;
     }
 
     _db = await initDb();
-    return _db;
+    return _db!;
   }
 
-  initDb() async {
+  Future<Database> initDb() async {
     String dbPath = await getDatabasesPath();
     String path = join(dbPath, dbName);
     var db = await openDatabase(path, version: 1);
@@ -56,15 +56,19 @@ class FavDb {
     return db;
   }
 
-  Future<List> insert(String id, String name, String desc, String sex, int noCat,
-      String cat, String filter, int prefix, int middle, int sufix, String status) async {
+  // Called with raw Firestore values on app start; tolerate missing fields so
+  // one incomplete document can't crash the first screen. Bound parameters
+  // also keep quotes in names/descriptions from breaking the SQL.
+  Future<List> insert(String id, String? name, String? desc, String? sex, int? noCat,
+      String? cat, String? filter, int prefix, int middle, int sufix, String? status) async {
     var dbClient = await db;
     var result = await dbClient.rawQuery('INSERT INTO $tableName '
         '($columnId, $columnName, $columnDesc, $columnSex, $columnNoCat, $columnCat, '
         '$columnFilter, $columnPrefix, $columnMiddle, $columnSuffix, $columnCheck, $columnStatus) '
-        'VALUES ("' + id + '", "' + name + '", "' + desc + '", "' + sex + '", ' +
-        noCat.toString() + ', "' + cat + '", "' + filter + '", ' + prefix.toString() +
-        ', ' + middle.toString() + ', ' + sufix.toString() + ', 0, "' + status + '")');
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)', [
+      id, name ?? '', desc ?? '', sex ?? '', noCat, cat ?? '', filter ?? '',
+      prefix, middle, sufix, status ?? '',
+    ]);
     return result.toList();
   }
 

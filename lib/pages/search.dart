@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/main.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:keyboard_dismisser/keyboard_dismisser.dart';
 import 'package:http/http.dart' as http;
 
@@ -16,8 +16,8 @@ class Search extends StatefulWidget {
 class _SearchState extends State<Search> {
   var keyText = TextEditingController();
   String keySearch = '';
-  List<QueryDocumentSnapshot> listArticle;
-  List dbForum;
+  List<QueryDocumentSnapshot>? listArticle;
+  List? dbForum;
   int articleCount = 0;
   int forumNotEmpty = 0;
 
@@ -48,12 +48,12 @@ class _SearchState extends State<Search> {
             );
           }
           if (snapshot.connectionState == ConnectionState.done)
-            listArticle = snapshot.data.docs;
+            listArticle = snapshot.data!.docs;
           if (articleCount == 0) {
-            for (int i = 0; i < listArticle.length; i++)
-              if ((listArticle[i].get('title').toString().toLowerCase()
+            for (int i = 0; i < listArticle!.length; i++)
+              if ((listArticle![i].get('title').toString().toLowerCase()
                   .contains(keySearch.toLowerCase()) ||
-                  listArticle[i].get('content').toString().toLowerCase()
+                  listArticle![i].get('content').toString().toLowerCase()
                       .contains(keySearch.toLowerCase())) && keySearch != '')
                 articleCount = 1;
           }
@@ -71,9 +71,9 @@ class _SearchState extends State<Search> {
                 );
               }
               if (snapshot.connectionState == ConnectionState.done) {
-                dbForum = snapshot.data as List;
+                dbForum = snapshot.data as List?;
               }
-              if (keySearch != '' && dbForum.isNotEmpty) {
+              if (keySearch != '' && dbForum!.isNotEmpty) {
                 forumNotEmpty = 1;
               }
               return Stack(
@@ -97,7 +97,7 @@ class _SearchState extends State<Search> {
                         forumNotEmpty == 0 ? Container() : SizedBox(height: 1.8.h,),
                         ListView.builder(
                           shrinkWrap: true,
-                          itemCount: dbForum.length,
+                          itemCount: dbForum!.length,
                           physics: const NeverScrollableScrollPhysics(),
                           padding: const EdgeInsets.only(top: 0),
                           itemBuilder: (context, index) {
@@ -114,7 +114,7 @@ class _SearchState extends State<Search> {
                                             borderRadius: const BorderRadius.all(Radius.circular(12)),
                                             child: Container(
                                               color: Theme.of(context).primaryColor,
-                                              child: dbForum[index]['photo'] == ''
+                                              child: dbForum![index]['photo'] == ''
                                                   ? Image.asset(
                                                 'images/no_img.png',
                                                 height: 13.3.w,
@@ -122,7 +122,7 @@ class _SearchState extends State<Search> {
                                                 fit: BoxFit.cover,
                                               )
                                                   : Image.network(
-                                                dbForum[index]['photo'],
+                                                dbForum![index]['photo'],
                                                 height: 13.3.w,
                                                 width: 13.3.w,
                                                 fit: BoxFit.cover,
@@ -143,7 +143,7 @@ class _SearchState extends State<Search> {
                                           SizedBox(width: 4.4.w,),
                                           Flexible(
                                             child: Text(
-                                              dbForum[index]['title'],
+                                              dbForum![index]['title'],
                                               overflow: TextOverflow.ellipsis,
                                               maxLines: 2,
                                               style: TextStyle(
@@ -156,7 +156,7 @@ class _SearchState extends State<Search> {
                                       ),
                                     ),
                                     onTap: () {
-                                      prefs.setQuestionId(dbForum[index]['id']);
+                                      prefs.setQuestionId(dbForum![index]['id']);
                                       prefs.setBackRoute('/home');
                                       Navigator.pushNamed(context, '/questionView');
                                     },
@@ -196,13 +196,13 @@ class _SearchState extends State<Search> {
                         articleCount == 0 ? Container() : SizedBox(height: 1.8.h,),
                         ListView.builder(
                           shrinkWrap: true,
-                          itemCount: listArticle.length,
+                          itemCount: listArticle!.length,
                           physics: NeverScrollableScrollPhysics(),
                           padding: EdgeInsets.only(top: 0),
                           itemBuilder: (context, index) {
-                            if ((listArticle[index].get('title').toString().toLowerCase()
+                            if ((listArticle![index].get('title').toString().toLowerCase()
                                 .contains(keySearch.toLowerCase()) ||
-                                listArticle[index].get('content').toString().toLowerCase()
+                                listArticle![index].get('content').toString().toLowerCase()
                                     .contains(keySearch.toLowerCase())) && keySearch != '') {
                               return Column(
                                 children: [
@@ -216,7 +216,7 @@ class _SearchState extends State<Search> {
                                             borderRadius: BorderRadius.all(Radius.circular(12)),
                                             child: Container(
                                               child: Image.network(
-                                                listArticle[index].get('image'),
+                                                listArticle![index].get('image'),
                                                 height: 13.3.w,
                                                 width: 13.3.w,
                                                 fit: BoxFit.cover,
@@ -238,7 +238,7 @@ class _SearchState extends State<Search> {
                                           SizedBox(width: 4.4.w,),
                                           Flexible(
                                             child: Text(
-                                              listArticle[index].get('title'),
+                                              listArticle![index].get('title'),
                                               overflow: TextOverflow.ellipsis,
                                               maxLines: 2,
                                               style: TextStyle(
@@ -251,7 +251,7 @@ class _SearchState extends State<Search> {
                                       ),
                                     ),
                                     onTap: () {
-                                      prefs.setArticleId(listArticle[index].id);
+                                      prefs.setArticleId(listArticle![index].id);
                                       Navigator.pushNamed(context, '/viewarticle');
                                     },
                                   ),
@@ -293,7 +293,7 @@ class _SearchState extends State<Search> {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Colors.white, Colors.white.withOpacity(0.0),
+                                Colors.white, Colors.white.withValues(alpha: 0.0),
                               ],
                             )
                         ),

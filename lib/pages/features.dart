@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 
 class Features extends StatefulWidget {
@@ -633,7 +633,7 @@ class _FeaturesState extends State<Features> {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.white, Colors.white.withOpacity(0.0),
+                              Colors.white, Colors.white.withValues(alpha: 0.0),
                             ],
                           )
                         ),

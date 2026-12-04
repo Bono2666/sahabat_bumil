@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
@@ -16,7 +16,7 @@ class _OnboardingState extends State<Onboarding>
   // ignore: deprecated_member_use
   int currentPage = 0, prevPage = 0;
   PageController pageController = new PageController();
-  List<QueryDocumentSnapshot> document;
+  List<QueryDocumentSnapshot>? document;
 
   @override
   void initState() {
@@ -25,7 +25,7 @@ class _OnboardingState extends State<Onboarding>
       Timer.periodic(Duration(seconds: 10), (Timer timer) {
         prevPage = currentPage;
 
-        if (currentPage < (document.length - 1)) {
+        if (currentPage < (document!.length - 1)) {
           currentPage++;
         } else {
           currentPage = 0;
@@ -79,7 +79,7 @@ class _OnboardingState extends State<Onboarding>
                         );
                     }
                     if (snapshot.connectionState == ConnectionState.done) {
-                      document = snapshot.data.docs;
+                      document = snapshot.data!.docs;
                     }
                     return Stack(
                       alignment: AlignmentDirectional.bottomCenter,
@@ -93,7 +93,7 @@ class _OnboardingState extends State<Onboarding>
                               bottomRight: Radius.circular(58),
                             ),
                             child: PageView.builder(
-                              itemCount: document.length,
+                              itemCount: document!.length,
                               controller: pageController,
                               onPageChanged: (index) {
                                 setState(() {
@@ -101,9 +101,9 @@ class _OnboardingState extends State<Onboarding>
                                 });
                               },
                               itemBuilder: (contex, index) {
-                                print(document.length.toString() + ' Slides');
+                                print(document!.length.toString() + ' Slides');
                                 return SlideItem(
-                                  imageUrl: document[index].get('imageUrl'),
+                                  imageUrl: document![index].get('imageUrl'),
                                 );
                               },
                             ),
@@ -129,7 +129,7 @@ class _OnboardingState extends State<Onboarding>
                                 duration: Duration(milliseconds: 300),
                                 firstCurve: Curves.easeOutSine,
                                 firstChild: Text(
-                                  document[prevPage].get('title'),
+                                  document![prevPage].get('title'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 24.0.sp,
@@ -137,7 +137,7 @@ class _OnboardingState extends State<Onboarding>
                                 ),
                                 secondCurve: Curves.easeOutSine,
                                 secondChild: Text(
-                                  document[currentPage].get('title'),
+                                  document![currentPage].get('title'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 24.0.sp,
@@ -152,7 +152,7 @@ class _OnboardingState extends State<Onboarding>
                                 duration: Duration(milliseconds: 300),
                                 firstCurve: Curves.easeOutSine,
                                 firstChild: Text(
-                                  document[prevPage].get('description'),
+                                  document![prevPage].get('description'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 10.0.sp,
@@ -160,7 +160,7 @@ class _OnboardingState extends State<Onboarding>
                                 ),
                                 secondCurve: Curves.easeOutSine,
                                 secondChild: Text(
-                                  document[currentPage].get('description'),
+                                  document![currentPage].get('description'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 10.0.sp,
@@ -177,7 +177,7 @@ class _OnboardingState extends State<Onboarding>
                           bottom: 8.0.h,
                           child: SmoothPageIndicator(
                             controller: pageController,
-                            count: document.length,
+                            count: document!.length,
                             effect: WormEffect(
                               dotWidth: 1.5.w,
                               dotHeight: 1.5.w,
@@ -218,16 +218,16 @@ class _OnboardingState extends State<Onboarding>
 
 // ignore: must_be_immutable
 class SlideItem extends StatelessWidget {
-  String imageUrl;
+  String? imageUrl;
 
   SlideItem({this.imageUrl});
 
   @override
   Widget build(BuildContext context) {
     return Image.network(
-      imageUrl,
+      imageUrl!,
       fit: BoxFit.cover,
-      loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent loadingProgress) {
+      loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
         if (loadingProgress == null) return child;
         return
           Stack(

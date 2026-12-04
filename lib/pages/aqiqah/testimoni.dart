@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
@@ -12,7 +12,7 @@ class Testimoni extends StatefulWidget {
 }
 
 class _TestimoniState extends State<Testimoni> {
-  List dbTestimoni;
+  List? dbTestimoni;
 
   Future getTestimoni() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_testimoni.php');
@@ -62,13 +62,13 @@ class _TestimoniState extends State<Testimoni> {
                           SizedBox(height: 3.4.h,),
                           ListView.builder(
                             shrinkWrap: true,
-                            itemCount: dbTestimoni.length,
+                            itemCount: dbTestimoni!.length,
                             physics: NeverScrollableScrollPhysics(),
                             padding: EdgeInsets.only(top: 0),
                             itemBuilder: (context, index) {
-                              DateTime _date = DateTime.parse(dbTestimoni[index]['time']);
-                              String _nm = '<b>' + dbTestimoni[index]['name'] + '</b>';
-                              String _desc = ' | ' + dbTestimoni[index]['description'];
+                              DateTime _date = DateTime.parse(dbTestimoni![index]['time']);
+                              String _nm = '<b>' + dbTestimoni![index]['name'] + '</b>';
+                              String _desc = ' | ' + dbTestimoni![index]['description'];
                               return Column(
                                 children: [
                                   Container(
@@ -89,14 +89,14 @@ class _TestimoniState extends State<Testimoni> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        dbTestimoni[index]['image'] == '' ? Container() : ClipRRect(
+                                        dbTestimoni![index]['image'] == '' ? Container() : ClipRRect(
                                           borderRadius: BorderRadius.only(
                                             topLeft: Radius.circular(12),
                                             topRight: Radius.circular(12),
                                           ),
                                           child: Container(
                                             child: Image.network(
-                                              dbTestimoni[index]['image'],
+                                              dbTestimoni![index]['image'],
                                               height: 43.0.w,
                                               width: 86.6.w,
                                               fit: BoxFit.cover,
@@ -149,14 +149,14 @@ class _TestimoniState extends State<Testimoni> {
                                                   SizedBox(width: 1.7.w,),
                                                   Flexible(
                                                     child: Html(
-                                                      data: dbTestimoni[index]['description'] == '' ? _nm : _nm + _desc,
+                                                      data: dbTestimoni![index]['description'] == '' ? _nm : _nm + _desc,
                                                       style: {
                                                         'body': Style(
                                                           color: Theme.of(context).colorScheme.background,
                                                           fontSize: FontSize(10.0.sp),
                                                           maxLines: 1,
                                                           textOverflow: TextOverflow.ellipsis,
-                                                          margin: EdgeInsets.all(0),
+                                                          margin: Margins.zero,
                                                         ),
                                                       },
                                                     ),
@@ -173,12 +173,12 @@ class _TestimoniState extends State<Testimoni> {
                                               ),
                                               SizedBox(height: 2.2.w,),
                                               Html(
-                                                data: dbTestimoni[index]['message'],
+                                                data: dbTestimoni![index]['message'],
                                                 style: {
                                                   'body': Style(
                                                     color: Theme.of(context).primaryColorDark,
                                                     fontSize: FontSize(13.0.sp),
-                                                    margin: EdgeInsets.all(0),
+                                                    margin: Margins.zero,
                                                   ),
                                                 },
                                               ),
@@ -215,7 +215,7 @@ class _TestimoniState extends State<Testimoni> {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Colors.white, Colors.white.withOpacity(0.0),
+                                Colors.white, Colors.white.withValues(alpha: 0.0),
                               ],
                             )
                         ),

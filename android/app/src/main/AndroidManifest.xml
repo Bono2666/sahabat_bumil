@@ -1,5 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="id.co.sahabataqiqah.sahabat_bumil_v2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 
@@ -46,4 +45,15 @@
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyDz0w2Qd89nsIJUre03M9dVMzCfO-tcOkI" />
     </application>
+    <!-- Required on Android 11+ so url_launcher can check/open web links. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="http" />
+        </intent>
+    </queries>
 </manifest>

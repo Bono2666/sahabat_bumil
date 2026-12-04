@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/db/history_db.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -12,7 +12,7 @@ import '../../db/prods_db.dart';
 import '../../model/prods_model.dart';
 
 int prodId = 1;
-String waNumber;
+String? waNumber;
 var prodsDb = ProdsDb();
 
 class History extends StatefulWidget {
@@ -21,9 +21,9 @@ class History extends StatefulWidget {
 }
 
 class _HistoryState extends State<History> {
-  List dbHistory, dbSetup;
+  List? dbHistory, dbSetup;
   var historyDb = HistoryDb();
-  DateTime orderDate;
+  late DateTime orderDate;
 
   Future getSetup() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_setup.php');
@@ -93,18 +93,18 @@ class _HistoryState extends State<History> {
                                 ),
                               ),
                               SizedBox(height: 3.4.h,),
-                              dbHistory.length > 0
+                              dbHistory!.length > 0
                                   ? SizedBox(
                                 child: ListView.builder(
-                                  itemCount: dbHistory.length,
+                                  itemCount: dbHistory!.length,
                                   physics: NeverScrollableScrollPhysics(),
                                   shrinkWrap: true,
                                   padding: EdgeInsets.only(top: 0),
                                   itemBuilder: (context, index) {
                                     orderDate = DateTime(
-                                        int.parse(dbHistory[index]['date'].substring(0, 4)),
-                                        int.parse(dbHistory[index]['date'].substring(5, 7)),
-                                        int.parse(dbHistory[index]['date'].substring(8, 10))
+                                        int.parse(dbHistory![index]['date'].substring(0, 4)),
+                                        int.parse(dbHistory![index]['date'].substring(5, 7)),
+                                        int.parse(dbHistory![index]['date'].substring(8, 10))
                                     );
                                     return Padding(
                                       padding: EdgeInsets.only(bottom: 6.7.w,),
@@ -123,7 +123,7 @@ class _HistoryState extends State<History> {
                                                   width: 31.1.w,
                                                   height: 32.0.w,
                                                   child: Image.network(
-                                                    dbHistory[index]['img'],
+                                                    dbHistory![index]['img'],
                                                     fit: BoxFit.cover,
                                                   ),
                                                 ),
@@ -143,8 +143,8 @@ class _HistoryState extends State<History> {
                                                       ),
                                                       SizedBox(height: 1.1.w,),
                                                       Text(
-                                                        dbHistory[index]['package'] + ' - ' +
-                                                            dbHistory[index]['title'],
+                                                        dbHistory![index]['package'] + ' - ' +
+                                                            dbHistory![index]['title'],
                                                         style: TextStyle(
                                                           fontSize: 13.0.sp,
                                                           fontWeight: FontWeight.w700,
@@ -153,14 +153,14 @@ class _HistoryState extends State<History> {
                                                       ),
                                                       SizedBox(height: 1.1.w,),
                                                       Html(
-                                                        data: dbHistory[index]['description'],
+                                                        data: dbHistory![index]['description'],
                                                         style: {
                                                           'body': Style(
                                                             color: Colors.black,
                                                             fontSize: FontSize(8.0.sp),
                                                             maxLines: 1,
                                                             textOverflow: TextOverflow.ellipsis,
-                                                            margin: EdgeInsets.all(0),
+                                                            margin: Margins.zero,
                                                           )
                                                         },
                                                       ),
@@ -172,7 +172,7 @@ class _HistoryState extends State<History> {
                                                               locale: 'id',
                                                               symbol: 'Rp ',
                                                               decimalDigits: 0,
-                                                            ).format(int.parse(dbHistory[index]['price'])),
+                                                            ).format(int.parse(dbHistory![index]['price'])),
                                                             style: TextStyle(
                                                               fontSize: 10.0.sp,
                                                               color: Theme.of(context).colorScheme.background,
@@ -200,8 +200,8 @@ class _HistoryState extends State<History> {
                                                               ),
                                                             ),
                                                             onTap: () async {
-                                                              prodId = int.parse(dbHistory[index]['history_id']);
-                                                              waNumber = dbSetup[0]['wa_number'];
+                                                              prodId = int.parse(dbHistory![index]['history_id']);
+                                                              waNumber = dbSetup![0]['wa_number'];
 
                                                               // if ((await prodsDb.count(prodId)) > 0) {
                                                                 showModalBottomSheet(
@@ -301,7 +301,7 @@ class _HistoryState extends State<History> {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Colors.white, Colors.white.withOpacity(0.0),
+                                    Colors.white, Colors.white.withValues(alpha: 0.0),
                                   ],
                                 )
                             ),
@@ -353,7 +353,7 @@ class ViewProduct extends StatefulWidget {
 }
 
 class _ViewProductState extends State<ViewProduct> {
-  List dbSingle;
+  List? dbSingle;
 
   @override
   Widget build(BuildContext context) {
@@ -388,7 +388,7 @@ class _ViewProductState extends State<ViewProduct> {
                     color: Theme.of(context).primaryColor,
                     height: 66.7.w,
                     child: Image.network(
-                      dbSingle[0]['prods_image'],
+                      dbSingle![0]['prods_image'],
                       width: 100.0.w,
                       fit: BoxFit.cover,
                       loadingBuilder: (context, child, loadingProgress) {
@@ -441,20 +441,20 @@ class _ViewProductState extends State<ViewProduct> {
                     Expanded(child: SizedBox(),),
                     InkWell(
                       child: Image.asset(
-                        dbSingle[0]['prods_fav'] == 0 ? 'images/ic_unfav.png' : 'images/ic_fav.png',
+                        dbSingle![0]['prods_fav'] == 0 ? 'images/ic_unfav.png' : 'images/ic_fav.png',
                         width: 6.7.w,
                       ),
                       onTap: () {
                         setState(() {
-                          if (dbSingle[0]['prods_fav'] == 1) {
+                          if (dbSingle![0]['prods_fav'] == 1) {
                             var fav = Prods(
-                              prodsId: dbSingle[0]['prods_id'],
+                              prodsId: dbSingle![0]['prods_id'],
                               prodsFav: 0,
                             );
                             prodsDb.updateFav(fav);
                           } else {
                             var fav = Prods(
-                              prodsId: dbSingle[0]['prods_id'],
+                              prodsId: dbSingle![0]['prods_id'],
                               prodsFav: 1,
                             );
                             prodsDb.updateFav(fav);
@@ -480,7 +480,7 @@ class _ViewProductState extends State<ViewProduct> {
                         children: [
                           SizedBox(height: 11.0.w,),
                           Text(
-                            dbSingle[0]['prods_package'],
+                            dbSingle![0]['prods_package'],
                             style: TextStyle(
                               fontSize: 10.0.sp,
                               fontWeight: FontWeight.w500,
@@ -488,7 +488,7 @@ class _ViewProductState extends State<ViewProduct> {
                             ),
                           ),
                           Text(
-                            dbSingle[0]['prods_name'],
+                            dbSingle![0]['prods_name'],
                             style: TextStyle(
                               fontSize: 23.0.sp,
                               fontWeight: FontWeight.w700,
@@ -504,7 +504,7 @@ class _ViewProductState extends State<ViewProduct> {
                                   locale: 'id',
                                   symbol: 'Rp ',
                                   decimalDigits: 0,
-                                ).format(dbSingle[0]['prods_price']),
+                                ).format(dbSingle![0]['prods_price']),
                                 style: TextStyle(
                                   fontSize: 16.0.sp,
                                   fontWeight: FontWeight.w700,
@@ -512,13 +512,13 @@ class _ViewProductState extends State<ViewProduct> {
                                 ),
                               ),
                               Expanded(child: SizedBox(),),
-                              dbSingle[0]['prods_promo'] == ''
+                              dbSingle![0]['prods_promo'] == ''
                                   ? Container() : Container(
                                 child: Padding(
                                   padding: EdgeInsets.symmetric(
                                     horizontal: 4.4.w, vertical: 1.4.w,),
                                   child: Text(
-                                    dbSingle[0]['prods_promo'],
+                                    dbSingle![0]['prods_promo'],
                                     style: TextStyle(
                                       fontSize: 8.0.sp,
                                       color: Colors.white,
@@ -536,12 +536,12 @@ class _ViewProductState extends State<ViewProduct> {
                           ),
                           SizedBox(height: 5.2.w,),
                           Html(
-                            data: dbSingle[0]['prods_desc'],
+                            data: dbSingle![0]['prods_desc'],
                             style: {
                               'body': Style(
                                 color: Colors.black,
                                 fontSize: FontSize(11.0.sp),
-                                margin: EdgeInsets.all(0),
+                                margin: Margins.zero,
                               )
                             },
                           ),
@@ -560,7 +560,7 @@ class _ViewProductState extends State<ViewProduct> {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.white, Colors.white.withOpacity(0.0),
+                              Colors.white, Colors.white.withValues(alpha: 0.0),
                             ],
                           )
                       ),
@@ -576,7 +576,7 @@ class _ViewProductState extends State<ViewProduct> {
                                 begin: Alignment.bottomCenter,
                                 end: Alignment.topCenter,
                                 colors: [
-                                  Colors.white, Colors.white.withOpacity(0.0),
+                                  Colors.white, Colors.white.withValues(alpha: 0.0),
                                 ],
                               )
                           ),
@@ -661,8 +661,8 @@ class Alert extends StatefulWidget {
 }
 
 class _AlertState extends State<Alert> with SingleTickerProviderStateMixin {
-  AnimationController controller;
-  Animation<double> scaleAnimation;
+  late AnimationController controller;
+  late Animation<double> scaleAnimation;
 
   @override
   void initState() {

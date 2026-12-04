@@ -22,20 +22,20 @@ class ProdsDb {
   final String columnTotalOrder = 'prods_total_order';
   final String columnFav = 'prods_fav';
 
-  static Database _db;
+  static Database? _db;
 
   ProdsDb.internal();
 
   Future<Database> get db async {
     if (_db != null) {
-      return _db;
+      return _db!;
     }
 
     _db = await initDb();
-    return _db;
+    return _db!;
   }
 
-  initDb() async {
+  Future<Database> initDb() async {
     String dbPath = await getDatabasesPath();
     String path = join(dbPath, dbName);
     var db = await openDatabase(path, version: 1);
@@ -90,7 +90,7 @@ class ProdsDb {
     return result.toList();
   }
 
-  Future<List> single(int id) async {
+  Future<List> single(int? id) async {
     var dbClient = await db;
     var result = await dbClient.rawQuery('SELECT products.*, '
         'packages.packages_name AS prods_package FROM $tableName INNER JOIN packages '
@@ -98,7 +98,7 @@ class ProdsDb {
     return result.toList();
   }
 
-  Future<int> count(int id) async {
+  Future<int?> count(int id) async {
     var dbClient = await db;
     var result = Sqflite.firstIntValue(await dbClient.rawQuery('SELECT COUNT(*) FROM $tableName '
         'WHERE $columnId = ' + id.toString()));

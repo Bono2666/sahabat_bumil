@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/main.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -13,7 +13,7 @@ class ViewArticle extends StatefulWidget {
 }
 
 class _ViewArticleState extends State<ViewArticle> {
-  List<QueryDocumentSnapshot> document, related;
+  List<QueryDocumentSnapshot>? document, related;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class _ViewArticleState extends State<ViewArticle> {
             );
           }
           if (snapshot.connectionState == ConnectionState.done) {
-            document = snapshot.data.docs;
+            document = snapshot.data!.docs;
           }
           return FutureBuilder(
               future: FirebaseFirestore.instance
@@ -54,8 +54,8 @@ class _ViewArticleState extends State<ViewArticle> {
                   );
                 }
                 if (snapshot.connectionState == ConnectionState.done) {
-                  related = snapshot.data.docs;
-                  related.shuffle();
+                  related = snapshot.data!.docs;
+                  related!.shuffle();
                 }
                 return Stack(
                   alignment: AlignmentDirectional.bottomStart,
@@ -81,7 +81,7 @@ class _ViewArticleState extends State<ViewArticle> {
                                   bottomLeft: Radius.circular(60),
                                 ),
                                 child: Image.network(
-                                  document[0].get('image'),
+                                  document![0].get('image'),
                                   height: 74.0.h,
                                   fit: BoxFit.cover,
                                   loadingBuilder: (context, child, loadingProgress) {
@@ -106,7 +106,7 @@ class _ViewArticleState extends State<ViewArticle> {
                               padding:
                               EdgeInsets.symmetric(horizontal: 6.6.w),
                               child: Text(
-                                document[0].get('title'),
+                                document![0].get('title'),
                                 style: TextStyle(
                                   fontSize: 20.0.sp,
                                   fontWeight: FontWeight.w700,
@@ -120,19 +120,19 @@ class _ViewArticleState extends State<ViewArticle> {
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 5.0.w),
                               child: Html(
-                                data: document[0].get('content'),
+                                data: document![0].get('content'),
                                 style: {
                                   'body': Style(
-                                    fontSize: FontSize.rem(1),
+                                    fontSize: FontSize(1, Unit.rem),
                                     fontWeight: FontWeight.w400,
                                     color: Colors.black,
-                                    padding: EdgeInsets.all(0),
+                                    padding: HtmlPaddings.zero,
                                     lineHeight: LineHeight.rem(1.1875),
                                   ),
                                   'h1': Style(
                                     color:
                                     Theme.of(context).colorScheme.background,
-                                    fontSize: FontSize.rem(1.5),
+                                    fontSize: FontSize(1.5, Unit.rem),
                                     lineHeight: LineHeight.rem(1),
                                   ),
                                   'h2': Style(
@@ -144,20 +144,17 @@ class _ViewArticleState extends State<ViewArticle> {
                                       fontFamily: 'Uthmanic'
                                   ),
                                   'li': Style(
-                                    padding: EdgeInsets.only(left: 0),
+                                    padding: HtmlPaddings.only(left: 0),
                                   ),
                                   'a': Style(
                                     color: Theme.of(context).primaryColor,
                                   ),
                                 },
-                                onLinkTap: (url, context, attributes,
-                                    element) async {
-                                  // ignore: deprecated_member_use
-                                  if (await canLaunch(url)) {
-                                    // ignore: deprecated_member_use
-                                    await launch(
-                                      url,
-                                    );
+                                onLinkTap: (url, attributes, element) async {
+                                  if (url == null) return;
+                                  final uri = Uri.parse(url);
+                                  if (await canLaunchUrl(uri)) {
+                                    await launchUrl(uri);
                                   } else {
                                     throw 'Could not launch &url';
                                   }
@@ -199,7 +196,7 @@ class _ViewArticleState extends State<ViewArticle> {
                                 shrinkWrap: true,
                                 scrollDirection: Axis.horizontal,
                                 itemCount:
-                                related.length > 3 ? 3 : related.length,
+                                related!.length > 3 ? 3 : related!.length,
                                 physics: BouncingScrollPhysics(),
                                 padding: EdgeInsets.only(
                                     top: 0, left: 6.6.w, right: 1.1.w),
@@ -240,7 +237,7 @@ class _ViewArticleState extends State<ViewArticle> {
                                                   ),
                                                   child: Container(
                                                     child: Image.network(
-                                                      related[index]
+                                                      related![index]
                                                           .get('image'),
                                                       height: 43.0.w,
                                                       width: 86.6.w,
@@ -275,7 +272,7 @@ class _ViewArticleState extends State<ViewArticle> {
                                                       3.8.w,
                                                       5.6.w),
                                                   child: Text(
-                                                    related[index]
+                                                    related![index]
                                                         .get('title'),
                                                     style: TextStyle(
                                                       color: Theme.of(
@@ -290,7 +287,7 @@ class _ViewArticleState extends State<ViewArticle> {
                                           ),
                                           onTap: () {
                                             prefs.setArticleId(
-                                                related[index].id);
+                                                related![index].id);
                                             Navigator.pushNamed(
                                                 context, '/viewarticle');
                                           },
@@ -360,9 +357,11 @@ class _ViewArticleState extends State<ViewArticle> {
                                         child: InkWell(
                                           onTap: () {
                                             final box = context.findRenderObject() as RenderBox;
-                                            Share.share(
-                                              document[0].get('share'),
-                                              sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+                                            SharePlus.instance.share(
+                                              ShareParams(
+                                                text: document![0].get('share'),
+                                                sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+                                              ),
                                             );
                                           },
                                           child: Stack(

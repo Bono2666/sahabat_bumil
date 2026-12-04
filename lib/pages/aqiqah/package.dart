@@ -4,13 +4,13 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/db/prods_db.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 int prodId = 1;
-String waNumber;
+String? waNumber;
 
 class Package extends StatefulWidget {
   @override
@@ -18,9 +18,9 @@ class Package extends StatefulWidget {
 }
 
 class _PackageState extends State<Package> {
-  List dbPackage, dbSetup;
+  List? dbPackage, dbSetup;
   bool isFav = false;
-  String favIcon;
+  String? favIcon;
   var prodsDb = ProdsDb();
 
   Future getSetup() async {
@@ -39,7 +39,7 @@ class _PackageState extends State<Package> {
     return json.decode(response.body);
   }
 
-  Future addFav(String id) async {
+  Future addFav(String? id) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_fav.php';
     await http.post(Uri.parse(url), body: {
       'phone' : prefs.getPhone,
@@ -57,10 +57,11 @@ class _PackageState extends State<Package> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: WillPopScope(
-        onWillPop: () async {
+      body: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
           Navigator.pushNamedAndRemoveUntil(context, '/aqiqah', (route) => false);
-          return false;
         },
         child: FutureBuilder(
           future: getProdsPackage(int.parse(prefs.getIdPackage)),
@@ -108,7 +109,7 @@ class _PackageState extends State<Package> {
                               children: [
                                 SizedBox(height: 19.0.h,),
                                 Text(
-                                  dbPackage[0]['prods_package'],
+                                  dbPackage![0]['prods_package'],
                                   style: TextStyle(
                                     color: Theme.of(context).colorScheme.background,
                                     fontWeight: FontWeight.w700,
@@ -117,7 +118,7 @@ class _PackageState extends State<Package> {
                                 ),
                                 SizedBox(height: 0.6.h,),
                                 Text(
-                                  dbPackage[0]['sub_title'],
+                                  dbPackage![0]['sub_title'],
                                   style: TextStyle(
                                     color: Theme.of(context).primaryColor,
                                     fontWeight: FontWeight.w700,
@@ -133,10 +134,10 @@ class _PackageState extends State<Package> {
                               crossAxisCount: 2,
                               mainAxisSpacing: 4.4.h,
                               crossAxisSpacing: 3.8.w,
-                              mainAxisExtent: dbPackage[0]['description'] == ''
+                              mainAxisExtent: dbPackage![0]['description'] == ''
                                   ? 58.0.w : 62.0.w,
                             ),
-                            itemCount: dbPackage.length,
+                            itemCount: dbPackage!.length,
                             shrinkWrap: true,
                             physics: NeverScrollableScrollPhysics(),
                             padding: EdgeInsets.only(left: 3.9.w, right: 4.9.w),
@@ -172,7 +173,7 @@ class _PackageState extends State<Package> {
                                                 height: 41.1.w,
                                                 color: Theme.of(context).primaryColor,
                                                 child: Image.network(
-                                                  dbPackage[index]['image'],
+                                                  dbPackage![index]['image'],
                                                   width: 100.0.w,
                                                   fit: BoxFit.cover,
                                                   loadingBuilder: (context, child, loadingProgress) {
@@ -195,29 +196,29 @@ class _PackageState extends State<Package> {
                                             children: [
                                               SizedBox(height: 2.2.w,),
                                               Text(
-                                                dbPackage[index]['name'],
+                                                dbPackage![index]['name'],
                                                 style: TextStyle(
                                                   color: Theme.of(context).colorScheme.background,
                                                   fontSize: 11.0.sp,
                                                   fontWeight: FontWeight.w700,
                                                 ),
-                                                maxLines: dbPackage[index]['description'] == ''
+                                                maxLines: dbPackage![index]['description'] == ''
                                                     ? 2 : 1,
-                                                overflow: dbPackage[index]['description'] == ''
+                                                overflow: dbPackage![index]['description'] == ''
                                                     ? TextOverflow.visible : TextOverflow.ellipsis,
                                               ),
-                                              dbPackage[index]['description'] == ''
+                                              dbPackage![index]['description'] == ''
                                                   ? Container() : SizedBox(height: 1.6.w,),
-                                              dbPackage[index]['description'] == ''
+                                              dbPackage![index]['description'] == ''
                                                   ? Container() : Html(
-                                                data: dbPackage[index]['description'],
+                                                data: dbPackage![index]['description'],
                                                 style: {
                                                   'body': Style(
                                                     color: Colors.black,
                                                     fontSize: FontSize(8.0.sp),
                                                     maxLines: 2,
                                                     textOverflow: TextOverflow.ellipsis,
-                                                    margin: EdgeInsets.all(0),
+                                                    margin: Margins.zero,
                                                   )
                                                 },
                                               ),
@@ -227,7 +228,7 @@ class _PackageState extends State<Package> {
                                                   locale: 'id',
                                                   symbol: 'Rp ',
                                                   decimalDigits: 0,
-                                                ).format(int.parse(dbPackage[index]['price'])),
+                                                ).format(int.parse(dbPackage![index]['price'])),
                                                 style: TextStyle(
                                                   color: Theme.of(context).colorScheme.background,
                                                   fontSize: 10.0.sp,
@@ -238,17 +239,17 @@ class _PackageState extends State<Package> {
                                         ],
                                       ),
                                     ),
-                                    dbPackage[index]['promo'] == '' ? Container() : Padding(
+                                    dbPackage![index]['promo'] == '' ? Container() : Padding(
                                       padding: EdgeInsets.only(top: 3.9.w,),
                                       child: Image.asset(
                                         'images/bg_label_light.png',
                                         height: 7.9.w,
                                       ),
                                     ),
-                                    dbPackage[index]['promo'] == '' ? Container() : Padding(
+                                    dbPackage![index]['promo'] == '' ? Container() : Padding(
                                       padding: EdgeInsets.fromLTRB(3.6.w, 5.3.w, 0, 0),
                                       child: Text(
-                                        dbPackage[index]['promo'],
+                                        dbPackage![index]['promo'],
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontSize: 9.0.sp,
@@ -259,7 +260,7 @@ class _PackageState extends State<Package> {
                                       padding: EdgeInsets.only(left: 33.2.w, top: 4.4.w),
                                       child: InkWell(
                                         child: Image.asset(
-                                          dbPackage[index]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
+                                          dbPackage![index]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
                                           width: 5.6.w,
                                         ),
                                         onTap: () {
@@ -269,8 +270,8 @@ class _PackageState extends State<Package> {
                                             if (!prefs.getIsSignIn) {
                                               Navigator.pushNamed(context, '/register');
                                             } else {
-                                              if (dbPackage[0]['fav'] == null) {
-                                                addFav(dbPackage[0]['id']);
+                                              if (dbPackage![0]['fav'] == null) {
+                                                addFav(dbPackage![0]['id']);
                                                 ScaffoldMessenger.of(context).showSnackBar(
                                                   SnackBar(
                                                     content: const Text(
@@ -283,7 +284,7 @@ class _PackageState extends State<Package> {
                                                   ),
                                                 );
                                               } else {
-                                                delFav(int.parse(dbPackage[0]['fav']));
+                                                delFav(int.parse(dbPackage![0]['fav']));
                                                 ScaffoldMessenger.of(context).showSnackBar(
                                                   SnackBar(
                                                     content: const Text(
@@ -304,8 +305,8 @@ class _PackageState extends State<Package> {
                                   ],
                                 ),
                                 onTap: () {
-                                  prodId = int.parse(dbPackage[index]['id']);
-                                  waNumber = dbSetup[0]['wa_number'];
+                                  prodId = int.parse(dbPackage![index]['id']);
+                                  waNumber = dbSetup![0]['wa_number'];
                                   showModalBottomSheet(
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.only(
@@ -349,7 +350,7 @@ class _PackageState extends State<Package> {
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
                                         colors: [
-                                          Colors.white, Colors.white.withOpacity(0.0),
+                                          Colors.white, Colors.white.withValues(alpha: 0.0),
                                         ],
                                       )
                                   ),
@@ -404,7 +405,7 @@ class ViewProduct extends StatefulWidget {
 }
 
 class _ViewProductState extends State<ViewProduct> {
-  List dbSingle;
+  List? dbSingle;
   var prodsDb = ProdsDb();
 
   Future getProdSingle(int id) async {
@@ -417,7 +418,7 @@ class _ViewProductState extends State<ViewProduct> {
     return json.decode(response.body);
   }
 
-  Future addFav(String id) async {
+  Future addFav(String? id) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_fav.php';
     await http.post(Uri.parse(url), body: {
       'phone' : prefs.getPhone,
@@ -436,10 +437,11 @@ class _ViewProductState extends State<ViewProduct> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: WillPopScope(
-        onWillPop: () async {
+      body: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
           Navigator.pushReplacementNamed(context, '/closetopackage');
-          return false;
         },
         child: FutureBuilder(
           future: getProdSingle(prodId),
@@ -472,7 +474,7 @@ class _ViewProductState extends State<ViewProduct> {
                         color: Theme.of(context).primaryColor,
                         height: 66.7.w,
                         child: Image.network(
-                          dbSingle[0]['image'],
+                          dbSingle![0]['image'],
                           width: 100.0.w,
                           fit: BoxFit.cover,
                           loadingBuilder: (context, child, loadingProgress) {
@@ -524,7 +526,7 @@ class _ViewProductState extends State<ViewProduct> {
                         Expanded(child: SizedBox(),),
                         InkWell(
                           child: Image.asset(
-                            dbSingle[0]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
+                            dbSingle![0]['fav'] == null ? 'images/ic_unfav.png' : 'images/ic_fav.png',
                             width: 6.7.w,
                           ),
                           onTap: () {
@@ -534,8 +536,8 @@ class _ViewProductState extends State<ViewProduct> {
                               if (!prefs.getIsSignIn) {
                                 Navigator.pushNamed(context, '/register');
                               } else {
-                                if (dbSingle[0]['fav'] == null) {
-                                  addFav(dbSingle[0]['id']);
+                                if (dbSingle![0]['fav'] == null) {
+                                  addFav(dbSingle![0]['id']);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: const Text(
@@ -548,7 +550,7 @@ class _ViewProductState extends State<ViewProduct> {
                                     ),
                                   );
                                 } else {
-                                  delFav(int.parse(dbSingle[0]['fav']));
+                                  delFav(int.parse(dbSingle![0]['fav']));
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: const Text(
@@ -583,7 +585,7 @@ class _ViewProductState extends State<ViewProduct> {
                             children: [
                               SizedBox(height: 11.0.w,),
                               Text(
-                                dbSingle[0]['prods_package'],
+                                dbSingle![0]['prods_package'],
                                 style: TextStyle(
                                   fontSize: 10.0.sp,
                                   fontWeight: FontWeight.w500,
@@ -591,7 +593,7 @@ class _ViewProductState extends State<ViewProduct> {
                                 ),
                               ),
                               Text(
-                                dbSingle[0]['name'],
+                                dbSingle![0]['name'],
                                 style: TextStyle(
                                   fontSize: 23.0.sp,
                                   fontWeight: FontWeight.w700,
@@ -607,7 +609,7 @@ class _ViewProductState extends State<ViewProduct> {
                                       locale: 'id',
                                       symbol: 'Rp ',
                                       decimalDigits: 0,
-                                    ).format(int.parse(dbSingle[0]['price'])),
+                                    ).format(int.parse(dbSingle![0]['price'])),
                                     style: TextStyle(
                                       fontSize: 16.0.sp,
                                       fontWeight: FontWeight.w700,
@@ -615,13 +617,13 @@ class _ViewProductState extends State<ViewProduct> {
                                     ),
                                   ),
                                   Expanded(child: SizedBox(),),
-                                  dbSingle[0]['promo'] == ''
+                                  dbSingle![0]['promo'] == ''
                                       ? Container() : Container(
                                     child: Padding(
                                       padding: EdgeInsets.symmetric(
                                         horizontal: 4.4.w, vertical: 1.4.w,),
                                       child: Text(
-                                        dbSingle[0]['promo'],
+                                        dbSingle![0]['promo'],
                                         style: TextStyle(
                                           fontSize: 8.0.sp,
                                           color: Colors.white,
@@ -639,12 +641,12 @@ class _ViewProductState extends State<ViewProduct> {
                               ),
                               SizedBox(height: 5.2.w,),
                               Html(
-                                data: dbSingle[0]['description'],
+                                data: dbSingle![0]['description'],
                                 style: {
                                   'body': Style(
                                     color: Colors.black,
                                     fontSize: FontSize(11.0.sp),
-                                    margin: EdgeInsets.all(0),
+                                    margin: Margins.zero,
                                   )
                                 },
                               ),
@@ -663,7 +665,7 @@ class _ViewProductState extends State<ViewProduct> {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  Colors.white, Colors.white.withOpacity(0.0),
+                                  Colors.white, Colors.white.withValues(alpha: 0.0),
                                 ],
                               )
                           ),
@@ -679,7 +681,7 @@ class _ViewProductState extends State<ViewProduct> {
                                     begin: Alignment.bottomCenter,
                                     end: Alignment.topCenter,
                                     colors: [
-                                      Colors.white, Colors.white.withOpacity(0.0),
+                                      Colors.white, Colors.white.withValues(alpha: 0.0),
                                     ],
                                   )
                               ),
@@ -718,7 +720,7 @@ class _ViewProductState extends State<ViewProduct> {
                               child: InkWell(
                                 onTap: () {
                                   // ignore: deprecated_member_use
-                                  launch('https://api.whatsapp.com/send?phone=' + waNumber +
+                                  launch('https://api.whatsapp.com/send?phone=' + waNumber! +
                                       '&text=Assalamualaikum%2C+saya+dapat+info+dari+aplikasi+'
                                           '*Sahabat+Bumil*%2C+dan+ingin+bertanya+tentang+Aqiqah+anak+saya');
                                 },

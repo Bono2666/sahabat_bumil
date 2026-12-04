@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
 
@@ -11,7 +11,7 @@ class BranchList extends StatefulWidget {
 }
 
 class _BranchListState extends State<BranchList> {
-  List dbBranch;
+  List? dbBranch;
 
   Future getBranches() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_branches.php');
@@ -61,19 +61,19 @@ class _BranchListState extends State<BranchList> {
                           SizedBox(height: 3.4.h,),
                           ListView.builder(
                             shrinkWrap: true,
-                            itemCount: dbBranch.length,
+                            itemCount: dbBranch!.length,
                             physics: NeverScrollableScrollPhysics(),
                             padding: EdgeInsets.only(top: 0),
                             itemBuilder: (context, index) {
-                              String grp1 = dbBranch[index]['phone_1'].toString().substring(0,4);
-                              String grp2 = dbBranch[index]['phone_1'].toString().substring(4,8);
-                              String grp3 = dbBranch[index]['phone_1'].toString()
-                                  .substring(8,dbBranch[index]['phone_1'].toString().length);
+                              String grp1 = dbBranch![index]['phone_1'].toString().substring(0,4);
+                              String grp2 = dbBranch![index]['phone_1'].toString().substring(4,8);
+                              String grp3 = dbBranch![index]['phone_1'].toString()
+                                  .substring(8,dbBranch![index]['phone_1'].toString().length);
                               return InkWell(
                                 onTap: () {
-                                  prefs.setBranchId(dbBranch[index]['id'].toString());
-                                  prefs.setBranchLat(double.parse(dbBranch[index]['latitude']));
-                                  prefs.setBranchLong(double.parse(dbBranch[index]['longitude']));
+                                  prefs.setBranchId(dbBranch![index]['id'].toString());
+                                  prefs.setBranchLat(double.parse(dbBranch![index]['latitude']));
+                                  prefs.setBranchLong(double.parse(dbBranch![index]['longitude']));
                                   Navigator.pushNamed(context, '/branch');
                                 },
                                 child: Padding(
@@ -93,7 +93,7 @@ class _BranchListState extends State<BranchList> {
                                               width: 24.4.w,
                                               height: 24.4.w,
                                               child: Image.network(
-                                                dbBranch[index]['image'],
+                                                dbBranch![index]['image'],
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
@@ -105,7 +105,7 @@ class _BranchListState extends State<BranchList> {
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                                    dbBranch[index]['name'],
+                                                    dbBranch![index]['name'],
                                                     style: TextStyle(
                                                       fontSize: 13.0.sp,
                                                       fontWeight: FontWeight.w700,
@@ -115,7 +115,7 @@ class _BranchListState extends State<BranchList> {
                                                     overflow: TextOverflow.ellipsis,
                                                   ),
                                                   SizedBox(height: 2.2.w,),
-                                                  dbBranch[index]['address_1'] == '' ? Container() : Row(
+                                                  dbBranch![index]['address_1'] == '' ? Container() : Row(
                                                     mainAxisAlignment: MainAxisAlignment.start,
                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [
@@ -129,7 +129,7 @@ class _BranchListState extends State<BranchList> {
                                                       SizedBox(width: 1.4.w,),
                                                       Flexible(
                                                         child: Text(
-                                                          dbBranch[index]['address_1'],
+                                                          dbBranch![index]['address_1'],
                                                           style: TextStyle(
                                                             fontSize: 10.0.sp,
                                                             color: Colors.black,
@@ -140,7 +140,7 @@ class _BranchListState extends State<BranchList> {
                                                       ),
                                                     ],
                                                   ),
-                                                  dbBranch[index]['address_1'] == '' ? Container() : SizedBox(height: 1.1.w,),
+                                                  dbBranch![index]['address_1'] == '' ? Container() : SizedBox(height: 1.1.w,),
                                                   Row(
                                                     children: [
                                                       Padding(
@@ -194,7 +194,7 @@ class _BranchListState extends State<BranchList> {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Colors.white, Colors.white.withOpacity(0.0),
+                                Colors.white, Colors.white.withValues(alpha: 0.0),
                               ],
                             )
                         ),

@@ -2,15 +2,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:sahabat_bumil_v2/db/fav_db.dart';
 import 'package:sahabat_bumil_v2/model/fav_model.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_html/flutter_html.dart';
 
-String parID, currCat, popTitle, oldSexType, pilih, col;
-String prefix = 'Acak';
-String middle = 'Acak';
-String sufix = 'Acak';
+String? parID, currCat, popTitle, oldSexType, pilih, col;
+String? prefix = 'Acak';
+String? middle = 'Acak';
+String? sufix = 'Acak';
 String sextype = prefs.getSextype.isNotEmpty ? prefs.getSextype : '';
 
 class BabysName extends StatefulWidget {
@@ -33,14 +33,15 @@ class _BabysNameState extends State<BabysName> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
         prefix = 'Acak';
         middle = 'Acak';
         sufix = 'Acak';
         sextype = prefs.getSextype.isNotEmpty ? prefs.getSextype : '';
         Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => true);
-        return false;
       },
       child: Scaffold(
         body: Stack(
@@ -297,7 +298,7 @@ class _BabysNameState extends State<BabysName> {
                                     style: {
                                       'body': Style(
                                         fontSize: FontSize(15.0.sp),
-                                        padding: EdgeInsets.all(0),
+                                        padding: HtmlPaddings.zero,
                                       ),
                                     },
                                   ),
@@ -376,7 +377,7 @@ class _BabysNameState extends State<BabysName> {
                                     style: {
                                       'body': Style(
                                         fontSize: FontSize(15.0.sp),
-                                        padding: EdgeInsets.all(0),
+                                        padding: HtmlPaddings.zero,
                                       ),
                                     },
                                   ),
@@ -455,7 +456,7 @@ class _BabysNameState extends State<BabysName> {
                                     style: {
                                       'body': Style(
                                         fontSize: FontSize(15.0.sp),
-                                        padding: EdgeInsets.all(0),
+                                        padding: HtmlPaddings.zero,
                                       ),
                                     },
                                   ),
@@ -592,9 +593,9 @@ class _BabysNameState extends State<BabysName> {
                           );
                         } else {
                           prefs.setSexTypeName(sextype);
-                          prefs.setPrefix(prefix);
-                          prefs.setMiddle(middle);
-                          prefs.setSufix(sufix);
+                          prefs.setPrefix(prefix!);
+                          prefs.setMiddle(middle!);
+                          prefs.setSufix(sufix!);
                           Navigator.pushNamed(context, '/nameresult');
                         }
                       },
@@ -674,10 +675,10 @@ class Criteria extends StatefulWidget {
 
 class _CriteriaState extends State<Criteria>
     with SingleTickerProviderStateMixin {
-  AnimationController controller;
-  Animation<double> scaleAnimation;
-  List<QueryDocumentSnapshot> babysname;
-  String selected;
+  late AnimationController controller;
+  late Animation<double> scaleAnimation;
+  List<QueryDocumentSnapshot>? babysname;
+  String? selected;
   var dbCat = FavDb();
 
   @override
@@ -707,7 +708,7 @@ class _CriteriaState extends State<Criteria>
   Widget build(BuildContext context) {
     return FutureBuilder(
       // future: db.list(parID),
-      future: dbCat.listCatDrop(sextype, col),
+      future: dbCat.listCatDrop(sextype, col!),
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
           return Column(
@@ -720,7 +721,7 @@ class _CriteriaState extends State<Criteria>
           );
         }
         if (snapshot.connectionState == ConnectionState.done) {
-          print('Criteria: ' + snapshot.data.length.toString() + ' records');
+          print('Criteria: ' + snapshot.data!.length.toString() + ' records');
         }
         return ScaleTransition(
           scale: scaleAnimation,
@@ -774,7 +775,7 @@ class _CriteriaState extends State<Criteria>
                                                 MainAxisAlignment.center,
                                             children: [
                                               Text(
-                                                popTitle,
+                                                popTitle!,
                                                 style: TextStyle(
                                                   fontSize: 13.0.sp,
                                                   fontWeight: FontWeight.w500,
@@ -826,7 +827,7 @@ class _CriteriaState extends State<Criteria>
                                             fontSize: FontSize(17.0.sp),
                                             color:
                                                 Theme.of(context).disabledColor,
-                                            padding: EdgeInsets.all(0),
+                                            padding: HtmlPaddings.zero,
                                           ),
                                         },
                                       ),
@@ -858,11 +859,11 @@ class _CriteriaState extends State<Criteria>
                           Expanded(
                             child: SizedBox(
                               child: ListView.builder(
-                                itemCount: snapshot.data.length,
+                                itemCount: snapshot.data!.length,
                                 physics: BouncingScrollPhysics(),
                                 padding: EdgeInsets.only(left: 5.2.w, right: 5.2.w, bottom: 14.0.h),
                                 itemBuilder: (context, index) {
-                                  Fav criteriaItem = Fav.get(snapshot.data[index]);
+                                  Fav criteriaItem = Fav.get(snapshot.data![index]);
                                   return criteriaItem.favCat == currCat
                                       ? Container()
                                       : InkWell(
@@ -883,7 +884,7 @@ class _CriteriaState extends State<Criteria>
                                                             'body': Style(
                                                               fontSize: FontSize(17.0.sp),
                                                               color: Theme.of(context).colorScheme.background,
-                                                              padding: EdgeInsets.all(0),
+                                                              padding: HtmlPaddings.zero,
                                                             ),
                                                           },
                                                         ),
@@ -977,7 +978,7 @@ class _CriteriaState extends State<Criteria>
                                           end: Alignment.topCenter,
                                           colors: [
                                             Colors.white,
-                                            Colors.white.withOpacity(0.0),
+                                            Colors.white.withValues(alpha: 0.0),
                                           ],
                                         )),
                                   ),
@@ -986,7 +987,7 @@ class _CriteriaState extends State<Criteria>
                               InkWell(
                                 onTap: () {
                                   if (selected != null) {
-                                    switch (parID.substring(1, 2)) {
+                                    switch (parID!.substring(1, 2)) {
                                       case '1':
                                         prefix = selected;
                                         break;
@@ -1051,8 +1052,8 @@ class Alert extends StatefulWidget {
 }
 
 class _AlertState extends State<Alert> with SingleTickerProviderStateMixin {
-  AnimationController controller;
-  Animation<double> scaleAnimation;
+  late AnimationController controller;
+  late Animation<double> scaleAnimation;
 
   @override
   void initState() {

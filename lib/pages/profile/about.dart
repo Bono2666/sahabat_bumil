@@ -3,19 +3,19 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 class About extends StatefulWidget {
-  const About({Key key}) : super(key: key);
+  const About({Key? key}) : super(key: key);
 
   @override
   State<About> createState() => _AboutState();
 }
 
 class _AboutState extends State<About> {
-  List dbAbout;
+  List? dbAbout;
 
   Future getAbout() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_about.php');
@@ -43,7 +43,7 @@ class _AboutState extends State<About> {
                   );
               }
               if (snapshot.connectionState == ConnectionState.done) {
-                dbAbout = snapshot.data as List;
+                dbAbout = snapshot.data as List?;
               }
               return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -74,19 +74,19 @@ class _AboutState extends State<About> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 5.0.w),
                       child: Html(
-                        data: dbAbout[0]['content'],
+                        data: dbAbout![0]['content'],
                         style: {
                           'body': Style(
-                            fontSize: FontSize.rem(1),
+                            fontSize: FontSize(1, Unit.rem),
                             fontWeight: FontWeight.w400,
                             color: Colors.black,
-                            padding: const EdgeInsets.all(0),
+                            padding: HtmlPaddings.zero,
                             lineHeight: LineHeight.rem(1.1875),
                           ),
                           'h1': Style(
                             color:
                             Theme.of(context).colorScheme.background,
-                            fontSize: FontSize.rem(1.5),
+                            fontSize: FontSize(1.5, Unit.rem),
                             lineHeight: LineHeight.rem(1),
                           ),
                           'h2': Style(
@@ -98,20 +98,17 @@ class _AboutState extends State<About> {
                               fontFamily: 'Uthmanic'
                           ),
                           'li': Style(
-                            padding: const EdgeInsets.only(left: 0),
+                            padding: HtmlPaddings.only(left: 0),
                           ),
                           'a': Style(
                             color: Theme.of(context).colorScheme.background,
                           ),
                         },
-                        onLinkTap: (url, context, attributes,
-                            element) async {
-                          // ignore: deprecated_member_use
-                          if (await canLaunch(url)) {
-                            // ignore: deprecated_member_use
-                            await launch(
-                              url,
-                            );
+                        onLinkTap: (url, attributes, element) async {
+                          if (url == null) return;
+                          final uri = Uri.parse(url);
+                          if (await canLaunchUrl(uri)) {
+                            await launchUrl(uri);
                           } else {
                             throw 'Could not launch &url';
                           }
@@ -137,7 +134,7 @@ class _AboutState extends State<About> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.white, Colors.white.withOpacity(0.0),
+                        Colors.white, Colors.white.withValues(alpha: 0.0),
                       ],
                     )
                 ),

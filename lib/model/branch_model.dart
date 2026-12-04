@@ -1,6 +1,6 @@
 class Branch {
-  int branchId;
-  double branchDistance;
+  int? branchId;
+  double? branchDistance;
 
   Branch({this.branchId, this.branchDistance});
 

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../main.dart';
@@ -14,10 +14,10 @@ class Branch extends StatefulWidget {
 }
 
 class _BranchState extends State<Branch> {
-  List dbSingle;
-  String grp1, grp2, grp3, grp4, grp5, grp6;
-  GoogleMapController mapController;
-  CameraPosition branchPin;
+  List? dbSingle;
+  String grp1 = '', grp2 = '', grp3 = '', grp4 = '', grp5 = '', grp6 = '';
+  GoogleMapController? mapController;
+  late CameraPosition branchPin;
   final Set<Marker> marker = {};
 
   Future getSingleBranch() async {
@@ -41,7 +41,7 @@ class _BranchState extends State<Branch> {
 
   @override
   void dispose() {
-    mapController.dispose();
+    mapController?.dispose();
     super.dispose();
   }
 
@@ -64,19 +64,19 @@ class _BranchState extends State<Branch> {
           if (snapshot.connectionState == ConnectionState.done) {
             dbSingle = snapshot.data;
 
-            grp1 = dbSingle[0]['phone_1'].toString().substring(0,4);
-            grp2 = dbSingle[0]['phone_1'].toString().substring(4,8);
-            grp3 = dbSingle[0]['phone_1'].toString().substring(8,dbSingle[0]['phone_1'].toString().length);
+            grp1 = dbSingle![0]['phone_1'].toString().substring(0,4);
+            grp2 = dbSingle![0]['phone_1'].toString().substring(4,8);
+            grp3 = dbSingle![0]['phone_1'].toString().substring(8,dbSingle![0]['phone_1'].toString().length);
 
-            if (dbSingle[0]['phone_2'] != '') {
-              grp4 = dbSingle[0]['phone_2'].toString().substring(0, 4);
-              grp5 = dbSingle[0]['phone_2'].toString().substring(4, 8);
-              grp6 = dbSingle[0]['phone_2'].toString().substring(8, dbSingle[0]['phone_2'].toString().length);
+            if (dbSingle![0]['phone_2'] != '') {
+              grp4 = dbSingle![0]['phone_2'].toString().substring(0, 4);
+              grp5 = dbSingle![0]['phone_2'].toString().substring(4, 8);
+              grp6 = dbSingle![0]['phone_2'].toString().substring(8, dbSingle![0]['phone_2'].toString().length);
             }
 
             branchPin = CameraPosition(
-              target: LatLng(double.parse(dbSingle[0]['latitude']),
-                  double.parse(dbSingle[0]['longitude'])),
+              target: LatLng(double.parse(dbSingle![0]['latitude']),
+                  double.parse(dbSingle![0]['longitude'])),
               zoom: 18.0,
             );
           }
@@ -114,7 +114,7 @@ class _BranchState extends State<Branch> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            dbSingle[0]['name'],
+                            dbSingle![0]['name'],
                             style: TextStyle(
                               fontSize: 20.0.sp,
                               fontWeight: FontWeight.w700,
@@ -122,30 +122,30 @@ class _BranchState extends State<Branch> {
                             ),
                           ),
                           SizedBox(height: 2.5.h,),
-                          dbSingle[0]['description'] == '' ? Container() : Text(
-                            dbSingle[0]['description'],
+                          dbSingle![0]['description'] == '' ? Container() : Text(
+                            dbSingle![0]['description'],
                             style: TextStyle(
                               fontSize: 11.0.sp,
                               color: Colors.black,
                             ),
                           ),
-                          dbSingle[0]['description'] == '' ? Container() : SizedBox(height: 1.9.h,),
-                          dbSingle[0]['address_1'] == '' ? Container() : Text(
-                            dbSingle[0]['address_1'],
+                          dbSingle![0]['description'] == '' ? Container() : SizedBox(height: 1.9.h,),
+                          dbSingle![0]['address_1'] == '' ? Container() : Text(
+                            dbSingle![0]['address_1'],
                             style: TextStyle(
                               fontSize: 11.0.sp,
                               color: Colors.black,
                             ),
                           ),
-                          dbSingle[0]['address_1'] == '' ? Container() : SizedBox(height: 1.9.h,),
-                          dbSingle[0]['address_2'] == '' ? Container() : Text(
-                            dbSingle[0]['address_2'],
+                          dbSingle![0]['address_1'] == '' ? Container() : SizedBox(height: 1.9.h,),
+                          dbSingle![0]['address_2'] == '' ? Container() : Text(
+                            dbSingle![0]['address_2'],
                             style: TextStyle(
                               fontSize: 11.0.sp,
                               color: Colors.black,
                             ),
                           ),
-                          dbSingle[0]['address_2'] == '' ? Container() : SizedBox(height: 1.9.h,),
+                          dbSingle![0]['address_2'] == '' ? Container() : SizedBox(height: 1.9.h,),
                           Row(
                             children: [
                               Padding(
@@ -166,7 +166,7 @@ class _BranchState extends State<Branch> {
                             ],
                           ),
                           SizedBox(height: 1.9.h,),
-                          dbSingle[0]['phone_2'] == '' ? Container() : Row(
+                          dbSingle![0]['phone_2'] == '' ? Container() : Row(
                             children: [
                               Padding(
                                 padding: EdgeInsets.only(top: 0.3.w,),
@@ -185,23 +185,23 @@ class _BranchState extends State<Branch> {
                               ),
                             ],
                           ),
-                          dbSingle[0]['phone_2'] == '' ? Container() : SizedBox(height: 1.9.h,),
-                          dbSingle[0]['email_1'] == '' ? Container() : Text(
-                            dbSingle[0]['email_1'],
+                          dbSingle![0]['phone_2'] == '' ? Container() : SizedBox(height: 1.9.h,),
+                          dbSingle![0]['email_1'] == '' ? Container() : Text(
+                            dbSingle![0]['email_1'],
                             style: TextStyle(
                               fontSize: 11.0.sp,
                               color: Colors.black,
                             ),
                           ),
-                          dbSingle[0]['email_1'] == '' ? Container() : SizedBox(height: 1.9.h,),
-                          dbSingle[0]['email_2'] == '' ? Container() : Text(
-                            dbSingle[0]['email_2'],
+                          dbSingle![0]['email_1'] == '' ? Container() : SizedBox(height: 1.9.h,),
+                          dbSingle![0]['email_2'] == '' ? Container() : Text(
+                            dbSingle![0]['email_2'],
                             style: TextStyle(
                               fontSize: 11.0.sp,
                               color: Colors.black,
                             ),
                           ),
-                          dbSingle[0]['email_2'] == '' ? Container() : SizedBox(height: 1.9.h,),
+                          dbSingle![0]['email_2'] == '' ? Container() : SizedBox(height: 1.9.h,),
                         ],
                       ),
                     ),
@@ -257,16 +257,17 @@ class _BranchState extends State<Branch> {
                               begin: Alignment.bottomCenter,
                               end: Alignment.topCenter,
                               colors: [
-                                Colors.white, Colors.white.withOpacity(0.0),
+                                Colors.white, Colors.white.withValues(alpha: 0.0),
                               ],
                             )
                         ),
                       ),
                       InkWell(
                         onTap: () {
-                          if (dbSingle[0]['direction'] != '')
+                          final direction = dbSingle![0]['direction'];
+                          if (direction is String && direction.isNotEmpty)
                           // ignore: deprecated_member_use
-                          launch(dbSingle[0]['direction']);
+                          launch(direction);
                         },
                         child: Stack(
                           alignment: AlignmentDirectional.centerEnd,
@@ -296,7 +297,7 @@ class _BranchState extends State<Branch> {
                         padding: EdgeInsets.only(right: 42.8.w),
                         child: InkWell(
                           onTap: () {
-                            String phone = dbSingle[0]['phone_1'].toString();
+                            String phone = dbSingle![0]['phone_1'].toString();
                             String waNumber = '62' + phone.substring(1, phone.length);
                             // ignore: deprecated_member_use
                             launch('https://api.whatsapp.com/send?phone=' + waNumber +

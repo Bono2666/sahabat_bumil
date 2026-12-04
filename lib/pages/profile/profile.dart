@@ -4,20 +4,20 @@ import 'package:sahabat_bumil_v2/main.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:phone_number/phone_number.dart';
 import 'package:image_picker/image_picker.dart';
 
 class Profile extends StatefulWidget {
-  const Profile({Key key}) : super(key: key);
+  const Profile({Key? key}) : super(key: key);
 
   @override
   State<Profile> createState() => _ProfileState();
 }
 
 class _ProfileState extends State<Profile> {
-  List dbUser;
+  List? dbUser;
   RegionInfo region = RegionInfo(
     name: prefs.getIsoCode,
     code: prefs.getIsoCode,
@@ -25,7 +25,7 @@ class _ProfileState extends State<Profile> {
   );
   String phone = '';
   FirebaseAuth auth = FirebaseAuth.instance;
-  File img;
+  late File img;
   final picker = ImagePicker();
 
   Future getUser() async {
@@ -41,6 +41,7 @@ class _ProfileState extends State<Profile> {
       maxHeight: 180,
       maxWidth: 180,
     );
+    if (picked == null) return;
     setState(() {
       img = File(picked.path);
     });
@@ -60,10 +61,11 @@ class _ProfileState extends State<Profile> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
         Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
-        return false;
       },
       child: Scaffold(
         body: FutureBuilder(
@@ -81,7 +83,7 @@ class _ProfileState extends State<Profile> {
                 );
             }
             if (snapshot.connectionState == ConnectionState.done) {
-              dbUser = snapshot.data as List;
+              dbUser = snapshot.data as List?;
             }
             return Stack(
               children: [
@@ -109,11 +111,11 @@ class _ProfileState extends State<Profile> {
                                         color: Theme.of(context).primaryColor,
                                       ),
                                       child: Visibility(
-                                        visible: dbUser[0]['avatar'] == '' ? false : true,
+                                        visible: dbUser![0]['avatar'] == '' ? false : true,
                                         child: ClipRRect(
                                           borderRadius: const BorderRadius.all(Radius.circular(50)),
                                           child: Image.network(
-                                            dbUser[0]['avatar'],
+                                            dbUser![0]['avatar'],
                                             fit: BoxFit.cover,
                                             loadingBuilder: (context, child, loadingProgress) {
                                               if (loadingProgress == null) return child;
@@ -131,7 +133,7 @@ class _ProfileState extends State<Profile> {
                                       ),
                                     ),
                                     Visibility(
-                                      visible: dbUser[0]['avatar'] == '' ? true : false,
+                                      visible: dbUser![0]['avatar'] == '' ? true : false,
                                       child: SizedBox(
                                         width: 11.1.w,
                                         height: 11.1.w,
@@ -179,9 +181,9 @@ class _ProfileState extends State<Profile> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Visibility(
-                                    visible: dbUser[0]['name'].toString().isEmpty && prefs.getName == '' ? false : true,
+                                    visible: dbUser![0]['name'].toString().isEmpty && prefs.getName == '' ? false : true,
                                     child: Text(
-                                      dbUser[0]['name'].toString().isEmpty ? prefs.getName : dbUser[0]['name'],
+                                      dbUser![0]['name'].toString().isEmpty ? prefs.getName : dbUser![0]['name'],
                                       style: TextStyle(
                                         fontSize: 16.0.sp,
                                         fontWeight: FontWeight.w700,
@@ -191,7 +193,7 @@ class _ProfileState extends State<Profile> {
                                     ),
                                   ),
                                   Visibility(
-                                    visible: dbUser[0]['name'].toString().isEmpty ? false : true,
+                                    visible: dbUser![0]['name'].toString().isEmpty ? false : true,
                                     child: SizedBox(height: 0.9.h,),
                                   ),
                                   Text(
@@ -702,7 +704,7 @@ class _ProfileState extends State<Profile> {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.white, Colors.white.withOpacity(0.0),
+                              Colors.white, Colors.white.withValues(alpha: 0.0),
                             ],
                           )
                       ),

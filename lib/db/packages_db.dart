@@ -15,20 +15,20 @@ class PackagesDb {
   final String columnImage = 'packages_image';
   final String columnRecomended = 'packages_recomended';
 
-  static Database _db;
+  static Database? _db;
 
   PackagesDb.internal();
 
   Future<Database> get db async {
     if (_db != null) {
-      return _db;
+      return _db!;
     }
 
     _db = await initDb();
-    return _db;
+    return _db!;
   }
 
-  initDb() async {
+  Future<Database> initDb() async {
     String dbPath = await getDatabasesPath();
     String path = join(dbPath, dbName);
     var db = await openDatabase(path, version: 1);

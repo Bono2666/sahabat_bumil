@@ -1,13 +1,13 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide DatePickerTheme;
 import 'package:intl/intl.dart';
-import 'package:sizer/sizer.dart';
-import 'package:flutter_datetime_picker/flutter_datetime_picker.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
 
 class UpdSched extends StatefulWidget {
-  const UpdSched({Key key}) : super(key: key);
+  const UpdSched({Key? key}) : super(key: key);
 
   @override
   State<UpdSched> createState() => _UpdSchedState();
@@ -59,10 +59,11 @@ class _UpdSchedState extends State<UpdSched> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
         Navigator.pushReplacementNamed(context, '/schedule');
-        return false;
       },
       child: Scaffold(
         body: Stack(
@@ -417,7 +418,7 @@ class _UpdSchedState extends State<UpdSched> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.white, Colors.white.withOpacity(0.0),
+                          Colors.white, Colors.white.withValues(alpha: 0.0),
                         ],
                       )
                   ),

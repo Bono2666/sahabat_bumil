@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:sizer/sizer.dart';
+import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
 import 'package:email_validator/email_validator.dart';
 
 class UpdProfile extends StatefulWidget {
-  const UpdProfile({Key key}) : super(key: key);
+  const UpdProfile({Key? key}) : super(key: key);
 
   @override
   State<UpdProfile> createState() => _UpdProfileState();
@@ -19,15 +19,15 @@ class _UpdProfileState extends State<UpdProfile> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();
-  List dbProfile;
+  List? dbProfile;
   bool isInvalid = false;
   bool firstLoad = true;
   bool emailOk = true;
   bool verifying = false;
   FirebaseAuth auth = FirebaseAuth.instance;
-  User user;
-  Timer timer;
-  int _verified;
+  User? user;
+  late Timer timer;
+  int? _verified;
 
   Future getProfile() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_profile.php?phone=${prefs.getPhone}');
@@ -48,8 +48,8 @@ class _UpdProfileState extends State<UpdProfile> {
   }
 
   Future<void> checkEmailVerified() async {
-    await user.reload();
-    if (!user.emailVerified) {
+    await user!.reload();
+    if (!user!.emailVerified) {
       timer.cancel();
       _verified = 1;
       updVerified();
@@ -77,12 +77,12 @@ class _UpdProfileState extends State<UpdProfile> {
                   );
               }
               if (snapshot.connectionState == ConnectionState.done) {
-                dbProfile = snapshot.data as List;
+                dbProfile = snapshot.data as List?;
 
                 if (firstLoad) {
-                  _name.text = dbProfile[0]['name'];
+                  _name.text = dbProfile![0]['name'];
                   _phone.text = prefs.getFmtPhone;
-                  _email.text = dbProfile[0]['email'];
+                  _email.text = dbProfile![0]['email'];
 
                   firstLoad = false;
                 }
@@ -182,7 +182,7 @@ class _UpdProfileState extends State<UpdProfile> {
                       )
                           : Container(),
                       Visibility(
-                        visible: emailOk && _email.text != '' && dbProfile[0]['verified'] == '0' ? true : false,
+                        visible: emailOk && _email.text != '' && dbProfile![0]['verified'] == '0' ? true : false,
                         child: Column(
                           children: [
                             SizedBox(height: 1.0.h,),
@@ -210,7 +210,7 @@ class _UpdProfileState extends State<UpdProfile> {
                         ),
                       ),
                       Visibility(
-                        visible: emailOk && _email.text != '' && dbProfile[0]['verified'] == '1' ? true : false,
+                        visible: emailOk && _email.text != '' && dbProfile![0]['verified'] == '1' ? true : false,
                         child: Column(
                           children: [
                             SizedBox(height: 1.0.h,),
@@ -238,7 +238,7 @@ class _UpdProfileState extends State<UpdProfile> {
                         ),
                       ),
                       Visibility(
-                        visible: dbProfile[0]['verified'] == '0' ? true : false,
+                        visible: dbProfile![0]['verified'] == '0' ? true : false,
                         child: Column(
                           children: [
                             SizedBox(height: 5.0.h,),
@@ -254,7 +254,7 @@ class _UpdProfileState extends State<UpdProfile> {
                                           .text, password: '123456').then((value) {
                                         updProfile();
                                         user = auth.currentUser;
-                                        user.sendEmailVerification();
+                                        user!.sendEmailVerification();
                                         timer = Timer.periodic(
                                             const Duration(seconds: 5), (timer) {
                                           checkEmailVerified();
@@ -262,7 +262,7 @@ class _UpdProfileState extends State<UpdProfile> {
                                       });
                                     }
 
-                                    if (auth.currentUser.uid != null) {
+                                    if (auth.currentUser != null) {
                                       auth.signOut();
                                       updProfile();
                                       _verified = 1;
@@ -309,7 +309,7 @@ class _UpdProfileState extends State<UpdProfile> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.white, Colors.white.withOpacity(0.0),
+                        Colors.white, Colors.white.withValues(alpha: 0.0),
                       ],
                     )
                 ),
@@ -361,7 +361,7 @@ class _UpdProfileState extends State<UpdProfile> {
                               .text, password: '123456').then((value) {
                             updProfile();
                             user = auth.currentUser;
-                            user.sendEmailVerification();
+                            user!.sendEmailVerification();
                             timer = Timer.periodic(const Duration(seconds: 5), (timer) async {
                               checkEmailVerified();
                               // ignore: use_build_context_synchronously
@@ -370,7 +370,7 @@ class _UpdProfileState extends State<UpdProfile> {
                           });
                         }
 
-                        if (auth.currentUser.uid != null) {
+                        if (auth.currentUser != null) {
                             auth.signOut();
                             updProfile();
                             _verified = 1;
