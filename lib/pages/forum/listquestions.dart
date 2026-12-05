@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:http/http.dart' as http;
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
+import 'package:sahabat_bumil_v2/widgets/link_text.dart';
 import '../../main.dart';
 
 class QuestionsList extends StatefulWidget {
@@ -182,7 +183,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                                   ),
                                                 ),
                                                 SizedBox(height: 2.8.w,),
-                                                Text(
+                                                LinkText(
                                                   dbQuestions![index]['description'],
                                                   style: TextStyle(
                                                     color: Theme.of(context).primaryColorDark,

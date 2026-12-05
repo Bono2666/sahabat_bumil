@@ -22,6 +22,7 @@ class _NewQuestionState extends State<NewQuestion> {
   File? img;
   final picker = ImagePicker();
   bool isError = false;
+  bool isSending = false;
 
   Future getNotifications() async {
     if (prefs.getPhone.isEmpty) return [];
@@ -33,29 +34,48 @@ class _NewQuestionState extends State<NewQuestion> {
   Future pickImg() async {
     var picked = await picker.pickImage(
       source: ImageSource.gallery,
-      maxHeight: 3000,
-      maxWidth: 3000,
-      imageQuality: 100,
+      // Plenty for a phone screen; keeps camera photos small enough to upload quickly.
+      maxHeight: 1600,
+      maxWidth: 1600,
+      imageQuality: 85,
     );
+    if (picked == null) return; // user cancelled
     setState(() {
-      img = File(picked!.path);
+      img = File(picked.path);
     });
   }
 
   Future addQuestion() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/add_question.php');
-    var req = http.MultipartRequest('POST', url);
-    req.fields['phone'] = prefs.getPhone;
-    req.fields['title'] = title;
-    req.fields['description'] = questions.text;
-    req.fields['date'] = DateFormat('d MMM yyyy HH:mm', 'id_ID').format(DateTime.now());
-    if (img != null) {
-      var pic = await http.MultipartFile.fromPath('image', img!.path);
-      req.files.add(pic);
+    if (isSending) return;
+    setState(() => isSending = true);
+    String? error;
+    try {
+      var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/add_question.php');
+      var req = http.MultipartRequest('POST', url);
+      req.fields['phone'] = prefs.getPhone;
+      req.fields['title'] = title;
+      req.fields['description'] = questions.text;
+      req.fields['date'] = DateFormat('d MMM yyyy HH:mm', 'id_ID').format(DateTime.now());
+      if (img != null) {
+        var pic = await http.MultipartFile.fromPath('image', img!.path);
+        req.files.add(pic);
+      }
+      var response = await req.send().timeout(const Duration(seconds: 60));
+      final body = await response.stream.bytesToString();
+      if (response.statusCode == 200) {
+        if (!mounted) return;
+        await Navigator.pushReplacementNamed(context, '/questionsList');
+        return;
+      }
+      error = body.contains('Foto')
+          ? 'Foto tidak dapat dikirim. Pilih foto lain (JPG atau PNG).'
+          : 'Pertanyaan gagal dikirim. Silakan coba lagi.';
+    } catch (_) {
+      error = 'Tidak dapat terhubung ke server. Periksa koneksi internet Bunda.';
     }
-    var response = await req.send();
-    // ignore: use_build_context_synchronously
-    if (response.statusCode == 200) await Navigator.pushReplacementNamed(context, '/questionsList');
+    if (!mounted) return;
+    setState(() => isSending = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
   }
 
   @override
@@ -314,7 +334,7 @@ class _NewQuestionState extends State<NewQuestion> {
                           ),
                         ),
                         InkWell(
-                          onTap: () {
+                          onTap: isSending ? null : () {
                             if (title != '' && questions.text != '') {
                               addQuestion();
                             } else {
@@ -334,7 +354,9 @@ class _NewQuestionState extends State<NewQuestion> {
                               SizedBox(
                                 width: 34.4.w,
                                 child: Center(
-                                  child: Text(
+                                  child: isSending
+                                      ? SpinKitThreeBounce(color: Colors.white, size: 5.0.w)
+                                      : Text(
                                     'Kirim',
                                     style: TextStyle(
                                       color: Colors.white,
