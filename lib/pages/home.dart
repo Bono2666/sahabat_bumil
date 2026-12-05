@@ -86,9 +86,10 @@ class _HomeState extends State<Home> {
   }
 
   Future updLatLong() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_latlong.php?phone=${prefs.getPhone}&lat=${prefs.getCurrLat}&long=${prefs.getCurrLong}');
-    var response = await http.get(url);
-    return json.decode(response.body);
+    // Fire-and-forget; the endpoint answers with plain text, not JSON.
+    try {
+      await http.get(Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_latlong.php?phone=${prefs.getPhone}&lat=${prefs.getCurrLat}&long=${prefs.getCurrLong}'));
+    } catch (_) {}
   }
 
   @override
@@ -244,7 +245,7 @@ class _HomeState extends State<Home> {
                                             int.parse(prefs.getHPL.substring(0, 2))
                                         );
                                         currentPage = DateTime.now().difference(hpht).inDays;
-                                        if (currentPage > 286) currentPage = 286;
+                                        currentPage = currentPage.clamp(0, 286); // also guards an HPHT in the future
                                         pageController = PageController(initialPage: currentPage);
                                         totalDays = hpl.difference(hpht).inDays;
                                       }
@@ -261,7 +262,7 @@ class _HomeState extends State<Home> {
                                           int.parse(dbProfile![0]['hpl'].substring(8, 10))
                                       );
                                       currentPage = (DateTime.now().difference(hpht).inDays);
-                                      if (currentPage > 286) currentPage = 286;
+                                      currentPage = currentPage.clamp(0, 286); // also guards an HPHT in the future
                                       pageController = PageController(initialPage: currentPage);
                                       totalDays = hpl.difference(hpht).inDays;
                                     }
@@ -279,7 +280,7 @@ class _HomeState extends State<Home> {
                                           int.parse(prefs.getHPL.substring(0, 2))
                                       );
                                       currentPage = DateTime.now().difference(hpht).inDays;
-                                      if (currentPage > 286) currentPage = 286;
+                                      currentPage = currentPage.clamp(0, 286); // also guards an HPHT in the future
                                       pageController = PageController(initialPage: currentPage);
                                       totalDays = hpl.difference(hpht).inDays;
                                     }
