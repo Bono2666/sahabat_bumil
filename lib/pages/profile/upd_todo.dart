@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
@@ -26,7 +25,7 @@ class _UpdTodoState extends State<UpdTodo> {
   Future updTodo() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_single_todo.php?id=${prefs.getTodoId}&new_title=${_title.text}');
     var response = await http.get(url);
-    return json.decode(response.body);
+    return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
 
   @override

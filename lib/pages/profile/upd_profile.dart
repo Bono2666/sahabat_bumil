@@ -38,13 +38,13 @@ class _UpdProfileState extends State<UpdProfile> {
   Future updProfile() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_profile.php?phone=${prefs.getPhone}&name=${_name.text}&email=${_email.text}');
     var response = await http.get(url);
-    return json.decode(response.body);
+    return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
 
   Future updVerified() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_verified.php?phone=${prefs.getPhone}&verified=$_verified');
     var response = await http.get(url);
-    return json.decode(response.body);
+    return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
 
   Future<void> checkEmailVerified() async {

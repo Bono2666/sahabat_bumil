@@ -85,6 +85,7 @@ class _QuestionViewState extends State<QuestionView> {
     setState(() {
       isSending = false;
       if (error == null) {
+        reloadReplies();
         img = null;
         comment.text = '';
         FocusManager.instance.primaryFocus?.unfocus();
@@ -96,7 +97,7 @@ class _QuestionViewState extends State<QuestionView> {
   Future updRead() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_read_notification.php?id=${prefs.getQuestionId}&phone=${prefs.getPhone}');
     var response = await http.get(url);
-    return json.decode(response.body);
+    return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
 
   /// Marks a reply as deleted; true when the server confirmed it.
@@ -127,11 +128,21 @@ class _QuestionViewState extends State<QuestionView> {
     }
   }
 
+  // Kept between rebuilds (keyboard, typing, picking a photo) so they don't
+  // trigger new requests; reloadReplies() refreshes after a change.
+  late Future futQuestion, futReply;
+
+  void reloadReplies() {
+    futReply = getReply(prefs.getQuestionId);
+  }
+
   @override
   void initState() {
     super.initState();
 
     updRead();
+    futQuestion = getQuestion();
+    futReply = getReply(prefs.getQuestionId);
   }
 
   @override
@@ -144,7 +155,7 @@ class _QuestionViewState extends State<QuestionView> {
       },
       child: Scaffold(
         body: FutureBuilder(
-          future: getQuestion(),
+          future: futQuestion,
           builder: (context, snapshot) {
             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
               return Column(
@@ -160,7 +171,7 @@ class _QuestionViewState extends State<QuestionView> {
               dbQuestion = snapshot.data as List?;
             }
             return FutureBuilder(
-              future: getReply(prefs.getQuestionId),
+              future: futReply,
               builder: (context, snapshot) {
                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                   return Column(
@@ -363,7 +374,7 @@ class _QuestionViewState extends State<QuestionView> {
                                                   ),
                                                   const Expanded(child: SizedBox()),
                                                   FutureBuilder(
-                                                    future: getReply(dbQuestion![index]['id']),
+                                                    future: futReply, // replies of this same question
                                                     builder: (context, snapshot) {
                                                       if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                                         return Column(
@@ -494,7 +505,7 @@ class _QuestionViewState extends State<QuestionView> {
                                                           final ok = await updDeletedReply(id);
                                                           if (!mounted) return;
                                                           if (!ok) showMessage('Pesan gagal dihapus. Silakan coba lagi.');
-                                                          setState(() {});
+                                                          setState(reloadReplies);
                                                         },
                                                         child: Stack(
                                                           alignment: AlignmentDirectional.centerEnd,

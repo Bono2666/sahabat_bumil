@@ -41,17 +41,41 @@ class _PackageState extends State<Package> {
 
   Future addFav(String? id) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_fav.php';
-    await http.post(Uri.parse(url), body: {
-      'phone' : prefs.getPhone,
-      'fav_prod' : id,
-    });
+    try {
+      await http.post(Uri.parse(url), body: {
+        'phone' : prefs.getPhone,
+        'fav_prod' : id,
+      });
+    } catch (_) {}
+    refreshProds(); // after the server has the change, so the heart icon is right
   }
 
   Future delFav(int id) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/del_fav.php';
-    await http.post(Uri.parse(url), body: {
-      'id' : id.toString(),
+    try {
+      await http.post(Uri.parse(url), body: {
+        'id' : id.toString(),
+      });
+    } catch (_) {}
+    refreshProds();
+  }
+
+  // Started together and kept between rebuilds.
+  late Future futProds, futSetup;
+
+  /// Reloads the product list, whose "fav" field changes.
+  void refreshProds() {
+    if (!mounted) return;
+    setState(() {
+      futProds = getProdsPackage(int.parse(prefs.getIdPackage));
     });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    futProds = getProdsPackage(int.parse(prefs.getIdPackage));
+    futSetup = getSetup();
   }
 
   @override
@@ -64,7 +88,7 @@ class _PackageState extends State<Package> {
           Navigator.pushNamedAndRemoveUntil(context, '/aqiqah', (route) => false);
         },
         child: FutureBuilder(
-          future: getProdsPackage(int.parse(prefs.getIdPackage)),
+          future: futProds,
           builder: (context, snapshot) {
             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
               return Column(
@@ -80,7 +104,7 @@ class _PackageState extends State<Package> {
               dbPackage = snapshot.data;
             }
             return FutureBuilder(
-              future: getSetup(),
+              future: futSetup,
               builder: (context, snapshot) {
                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                   return Column(
@@ -323,7 +347,7 @@ class _PackageState extends State<Package> {
                                     context: context,
                                     isDismissible: false,
                                     builder: (context) => ViewProduct(),
-                                  );
+                                  ).then((_) => refreshProds()); // favourites can change in the sheet
                                 },
                               );
                             },

@@ -31,7 +31,7 @@ class _ScheduleState extends State<Schedule> {
   Future updSchedule() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_check_sched.php?phone=${prefs.getPhone}&time=$_time&title=$_title&is_done=$isDone&date=${DateFormat('yyyy-MM-dd').format(_focusedDay)}');
     var response = await http.get(url);
-    return json.decode(response.body);
+    return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
 
   Future delSchedule(int index) async {
