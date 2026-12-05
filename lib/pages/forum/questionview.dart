@@ -5,6 +5,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
+import 'package:sahabat_bumil_v2/widgets/link_text.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
 
@@ -21,6 +22,11 @@ class _QuestionViewState extends State<QuestionView> {
   final picker = ImagePicker();
   File? img;
   int numLines = 0;
+  bool isSending = false;
+
+  void showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
 
   Future getQuestion() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_single_question.php?id=${prefs.getQuestionId}');
@@ -37,36 +43,53 @@ class _QuestionViewState extends State<QuestionView> {
   Future pickImg() async {
     var picked = await picker.pickImage(
       source: ImageSource.gallery,
-      maxHeight: 3000,
-      maxWidth: 3000,
-      imageQuality: 100,
+      // Plenty for a phone screen; keeps camera photos small enough to upload quickly.
+      maxHeight: 1600,
+      maxWidth: 1600,
+      imageQuality: 85,
     );
+    if (picked == null) return; // user cancelled
     setState(() {
-      img = File(picked!.path);
+      img = File(picked.path);
     });
   }
 
   Future addReply(int readed) async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/add_reply.php');
-    var req = http.MultipartRequest('POST', url);
-    req.fields['phone'] = prefs.getPhone;
-    req.fields['question'] = prefs.getQuestionId;
-    req.fields['comment'] = comment.text;
-    req.fields['date'] = DateFormat('d MMM yyyy HH:mm', 'id_ID').format(DateTime.now());
-    req.fields['readed'] = readed.toString();
-    if (img != null) {
-      var pic = await http.MultipartFile.fromPath('image', img!.path);
-      req.files.add(pic);
+    if (isSending || (comment.text.trim().isEmpty && img == null)) return;
+    setState(() => isSending = true);
+    String? error;
+    try {
+      var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/add_reply.php');
+      var req = http.MultipartRequest('POST', url);
+      req.fields['phone'] = prefs.getPhone;
+      req.fields['question'] = prefs.getQuestionId;
+      req.fields['comment'] = comment.text;
+      req.fields['date'] = DateFormat('d MMM yyyy HH:mm', 'id_ID').format(DateTime.now());
+      req.fields['readed'] = readed.toString();
+      if (img != null) {
+        var pic = await http.MultipartFile.fromPath('image', img!.path);
+        req.files.add(pic);
+      }
+      var response = await req.send().timeout(const Duration(seconds: 60));
+      final body = await response.stream.bytesToString();
+      if (response.statusCode != 200) {
+        error = body.contains('Foto')
+            ? 'Foto tidak dapat dikirim. Pilih foto lain (JPG atau PNG).'
+            : 'Balasan gagal dikirim. Silakan coba lagi.';
+      }
+    } catch (_) {
+      error = 'Tidak dapat terhubung ke server. Periksa koneksi internet Bunda.';
     }
-    var response = await req.send();
-    // ignore: use_build_context_synchronously
-    if (response.statusCode == 200) {
-      setState(() {
+    if (!mounted) return;
+    setState(() {
+      isSending = false;
+      if (error == null) {
         img = null;
         comment.text = '';
         FocusManager.instance.primaryFocus?.unfocus();
-      });
-    }
+      }
+    });
+    if (error != null) showMessage(error);
   }
 
   Future updRead() async {
@@ -75,21 +98,32 @@ class _QuestionViewState extends State<QuestionView> {
     return json.decode(response.body);
   }
 
-  Future updDeletedReply(String? id) async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_deleted_reply.php?id=$id');
-    var response = await http.get(url);
-    return json.decode(response.body);
+  /// Marks a reply as deleted; true when the server confirmed it.
+  /// (The endpoint answers with plain text, not JSON.)
+  Future<bool> updDeletedReply(String? id) async {
+    try {
+      var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_deleted_reply.php?id=$id');
+      var response = await http.get(url).timeout(const Duration(seconds: 30));
+      return response.statusCode == 200 && response.body.contains('successfully');
+    } catch (_) {
+      return false;
+    }
   }
 
-  Future delQuestion() async {
-    var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/del_question.php';
-    await http.post(Uri.parse(url), body: {
-      'id' : prefs.getQuestionId,
-    });
-    var url2 = 'https://sahabataqiqah.co.id/sahabat_bumil/api/del_reply.php';
-    await http.post(Uri.parse(url2), body: {
-      'id' : prefs.getQuestionId,
-    });
+  Future<bool> delQuestion() async {
+    try {
+      var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/del_question.php';
+      var res = await http.post(Uri.parse(url), body: {
+        'id' : prefs.getQuestionId,
+      }).timeout(const Duration(seconds: 30));
+      var url2 = 'https://sahabataqiqah.co.id/sahabat_bumil/api/del_reply.php';
+      await http.post(Uri.parse(url2), body: {
+        'id' : prefs.getQuestionId,
+      }).timeout(const Duration(seconds: 30));
+      return res.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -279,7 +313,7 @@ class _QuestionViewState extends State<QuestionView> {
                                                 ),
                                               ),
                                               SizedBox(height: 2.8.w,),
-                                              Text(
+                                              LinkText(
                                                 dbQuestion![index]['description'],
                                                 style: TextStyle(
                                                   color: Theme.of(context).primaryColorDark,
@@ -452,9 +486,13 @@ class _QuestionViewState extends State<QuestionView> {
                                                     children: [
                                                       InkWell(
                                                         onTap: () async {
-                                                          updDeletedReply(dbReply![index]['id']);
-                                                          dbReply!.removeAt(index);
+                                                          final id = dbReply![index]['id'];
                                                           Navigator.pop(context);
+                                                          // Wait for the server before reloading, otherwise the
+                                                          // reload can still return the reply as not deleted.
+                                                          final ok = await updDeletedReply(id);
+                                                          if (!mounted) return;
+                                                          if (!ok) showMessage('Pesan gagal dihapus. Silakan coba lagi.');
                                                           setState(() {});
                                                         },
                                                         child: Stack(
@@ -640,7 +678,7 @@ class _QuestionViewState extends State<QuestionView> {
                                                             ),
                                                           ],
                                                         )
-                                                            : Text(
+                                                            : LinkText(
                                                           dbReply![index]['comment'],
                                                           style: TextStyle(
                                                             color: Theme.of(context).primaryColorDark,
@@ -825,8 +863,16 @@ class _QuestionViewState extends State<QuestionView> {
                                                   children: [
                                                     InkWell(
                                                       onTap: () async {
-                                                        delQuestion();
-                                                        await Navigator.pushReplacementNamed(context, '/questionsList');
+                                                        final navigator = Navigator.of(context);
+                                                        // Delete first so the list doesn't still show this question.
+                                                        final ok = await delQuestion();
+                                                        if (!mounted) return;
+                                                        if (!ok) {
+                                                          navigator.pop();
+                                                          showMessage('Pertanyaan gagal dihapus. Silakan coba lagi.');
+                                                          return;
+                                                        }
+                                                        await navigator.pushReplacementNamed('/questionsList');
                                                       },
                                                       child: Stack(
                                                         alignment: AlignmentDirectional.centerEnd,
@@ -1151,7 +1197,7 @@ class _QuestionViewState extends State<QuestionView> {
                             Padding(
                               padding: EdgeInsets.only(right: 10.0.w, bottom: 8.4.w,),
                               child: InkWell(
-                                onTap: () {
+                                onTap: isSending ? null : () {
                                   if (!prefs.getIsSignIn) {
                                     prefs.setGoRoute('/questionView');
                                     Navigator.pushNamed(context, '/register');
@@ -1163,7 +1209,16 @@ class _QuestionViewState extends State<QuestionView> {
                                     }
                                   }
                                 },
-                                child: Image.asset(
+                                child: isSending
+                                    ? SizedBox(
+                                        width: 4.8.w,
+                                        height: 4.8.w,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Theme.of(context).primaryColor,
+                                        ),
+                                      )
+                                    : Image.asset(
                                   'images/ic_send.png',
                                   height: 4.8.w,
                                 ),
