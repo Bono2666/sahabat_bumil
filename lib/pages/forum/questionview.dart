@@ -5,6 +5,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
+import 'package:sahabat_bumil_v2/widgets/photo_preview.dart';
 import 'package:sahabat_bumil_v2/widgets/link_text.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
@@ -260,7 +261,7 @@ class _QuestionViewState extends State<QuestionView> {
                                           ),
                                           child: Container(
                                             color: Theme.of(context).primaryColor,
-                                            child: Image.network(
+                                            child: PreviewNetworkImage(
                                               dbQuestion![index]['photo'],
                                               height: 43.0.w,
                                               width: 86.6.w,
@@ -700,7 +701,7 @@ class _QuestionViewState extends State<QuestionView> {
                                                     ),
                                                     child: Container(
                                                       color: Theme.of(context).primaryColor,
-                                                      child: Image.network(
+                                                      child: PreviewNetworkImage(
                                                         dbReply![index]['photo'],
                                                         height: 43.0.w,
                                                         width: 86.6.w,
@@ -1083,7 +1084,7 @@ class _QuestionViewState extends State<QuestionView> {
                                       width: 20.0.w,
                                       height: 20.0.w,
                                       color: Theme.of(context).colorScheme.background,
-                                      child: Image.file(
+                                      child: PreviewFileImage(
                                         img!,
                                         height: 20.0.w,
                                         width: 20.0.w,

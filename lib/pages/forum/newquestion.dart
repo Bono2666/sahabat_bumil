@@ -5,6 +5,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
+import 'package:sahabat_bumil_v2/widgets/photo_preview.dart';
 import '../../main.dart';
 import 'package:http/http.dart' as http;
 
@@ -241,7 +242,7 @@ class _NewQuestionState extends State<NewQuestion> {
                                     color: Theme.of(context).highlightColor,
                                   ),
                                 ),
-                                child: Image.file(
+                                child: PreviewFileImage(
                                   img!,
                                   height: 46.7.w,
                                   width: 86.7.w,
