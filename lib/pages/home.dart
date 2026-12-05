@@ -748,6 +748,9 @@ class _HomeState extends State<Home> {
                                                                         padding: EdgeInsets.fromLTRB(3.8.w,5.0.w,3.8.w,5.6.w),
                                                                         child: Text(
                                                                           listArticle![index].get('title'),
+                                                                          // The card has a fixed height: room for two lines.
+                                                                          maxLines: 2,
+                                                                          overflow: TextOverflow.ellipsis,
                                                                           style: TextStyle(
                                                                             color: Theme.of(context).colorScheme.background,
                                                                             fontSize: 13.0.sp,
