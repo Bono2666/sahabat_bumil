@@ -26,6 +26,25 @@ class _MonitoringState extends State<Monitoring> {
   List<QueryDocumentSnapshot>? document, checkListData, listArticle;
   List? dbProfile;
   var db = ChecklistDb();
+  // Loaded once per visit, not on every rebuild (page swipes, ticks).
+  late final Future<QuerySnapshot<Map<String, dynamic>>> checklistFuture = loadChecklist();
+
+  /// Fetches the checklist from Firestore and stores any items missing locally
+  /// before the list is shown, so the week's items are there on first read.
+  Future<QuerySnapshot<Map<String, dynamic>>> loadChecklist() async {
+    final snap = await FirebaseFirestore.instance.collection('checklist').get();
+    await db.insertMissing([
+      for (final doc in snap.docs)
+        Checklist(
+          clId: doc.id,
+          clWeek: doc.get('week'),
+          clTitle: doc.get('title'),
+          clImage: doc.get('image'),
+          clChecked: 0,
+        ),
+    ]);
+    return snap;
+  }
   bool firstBuild = true;
   // Real days since HPHT, before clamping to the timeline (currentPage is clamped).
   int daysSinceHpht = 0;
@@ -998,7 +1017,7 @@ class _MonitoringState extends State<Monitoring> {
                                 ),
                                 SizedBox(height: 2.2.h,),
                                 FutureBuilder(
-                                  future: FirebaseFirestore.instance.collection('checklist').get(),
+                                  future: checklistFuture,
                                   builder: (context, snapshot) {
                                     if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                       return SizedBox(
@@ -1012,16 +1031,6 @@ class _MonitoringState extends State<Monitoring> {
                                     }
                                     if (snapshot.connectionState == ConnectionState.done) {
                                       checkListData = snapshot.data!.docs;
-                                      for (int i=0; i < checkListData!.length; i++) {
-                                        var checklist = new Checklist(
-                                          clId: checkListData![i].id,
-                                          clWeek: checkListData![i].get('week'),
-                                          clTitle: checkListData![i].get('title'),
-                                          clImage: checkListData![i].get('image'),
-                                          clChecked: 0,
-                                        );
-                                        db.insert(checklist);
-                                      }
                                     }
                                     return StatefulBuilder(
                                       builder: (context, setState) {

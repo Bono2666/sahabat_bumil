@@ -26,6 +26,42 @@ class _AqiqahState extends State<Aqiqah> {
   List? lsRecomended, dbSetup, dbTopProducts, dbRecomendedList, dbPromo, dbBanner,
       dbTestimoni, dbInfo, dbBranch;
   bool onOpen = true;
+  Timer? bannerTimer;
+
+  // Started together in initState, so the page waits for the slowest request
+  // instead of all of them one after another, and rebuilds (banner slides,
+  // favourite taps) don't fetch everything again.
+  late Future futBanner, futPackages, futPromo, futRecomended, futRecomendedProds,
+      futTopProds, futSetup, futTestimoni, futInfo, futBranches;
+
+  /// Reloads only the product lists, whose "fav" field changes.
+  void refreshFavs() {
+    if (!mounted) return;
+    setState(() {
+      futRecomendedProds = getRecomendedProds();
+      futTopProds = getTopProds();
+    });
+  }
+
+  /// Product details sheet; favourites can change inside it, so refresh afterwards.
+  Future<void> showProductSheet({
+    required BuildContext context,
+    required WidgetBuilder builder,
+    ShapeBorder? shape,
+    Color? backgroundColor,
+    BoxConstraints? constraints,
+    bool isScrollControlled = false,
+  }) async {
+    await showModalBottomSheet(
+      context: context,
+      builder: builder,
+      shape: shape,
+      backgroundColor: backgroundColor,
+      constraints: constraints,
+      isScrollControlled: isScrollControlled,
+    );
+    refreshFavs();
+  }
 
   Future getBanner() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_banner.php');
@@ -77,8 +113,6 @@ class _AqiqahState extends State<Aqiqah> {
     return json.decode(response.body);
   }
 
-  Future getDummy() async {}
-
   Future getInfo() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_info.php');
     var response = await http.get(url);
@@ -99,24 +133,43 @@ class _AqiqahState extends State<Aqiqah> {
 
   Future addFav(String? id) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_fav.php';
-    await http.post(Uri.parse(url), body: {
-      'phone' : prefs.getPhone,
-      'fav_prod' : id,
-    });
+    try {
+      await http.post(Uri.parse(url), body: {
+        'phone' : prefs.getPhone,
+        'fav_prod' : id,
+      });
+    } catch (_) {}
+    refreshFavs(); // after the server has the change, so the heart icon is right
   }
 
   Future delFav(int id) async {
     var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/del_fav.php';
-    await http.post(Uri.parse(url), body: {
-      'id' : id.toString(),
-    });
+    try {
+      await http.post(Uri.parse(url), body: {
+        'id' : id.toString(),
+      });
+    } catch (_) {}
+    refreshFavs();
   }
 
   @override
   void initState() {
     super.initState();
 
-    Timer.periodic(Duration(seconds: 5), (Timer timer) {
+    futBanner = getBanner();
+    futPackages = getPackages();
+    futPromo = getPromo();
+    futRecomended = getRecomended();
+    futRecomendedProds = getRecomendedProds();
+    futTopProds = getTopProds();
+    futSetup = getSetup();
+    futTestimoni = getTestimoni();
+    futInfo = getInfo();
+    futBranches = getBranches();
+
+    bannerTimer = Timer.periodic(Duration(seconds: 5), (Timer timer) {
+      // Banners still loading, or the page is gone.
+      if (dbBanner == null || dbBanner!.isEmpty || !pageController.hasClients) return;
       prevPage = currentPage;
 
       if (currentPage < (dbBanner!.length - 1)) {
@@ -135,8 +188,9 @@ class _AqiqahState extends State<Aqiqah> {
 
   @override
   void dispose() {
-    super.dispose();
+    bannerTimer?.cancel();
     pageController.dispose();
+    super.dispose();
   }
 
   @override
@@ -149,7 +203,7 @@ class _AqiqahState extends State<Aqiqah> {
           Navigator.pushReplacementNamed(context, '/home');
         },
         child: FutureBuilder(
-          future: getBanner(),
+          future: futBanner,
           builder: (context, snapshot) {
             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
               return Column(
@@ -165,7 +219,7 @@ class _AqiqahState extends State<Aqiqah> {
               dbBanner = snapshot.data;
             }
             return FutureBuilder(
-              future: getPackages(),
+              future: futPackages,
               builder: (context, snapshot) {
                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                   return Column(
@@ -181,7 +235,7 @@ class _AqiqahState extends State<Aqiqah> {
                   dbPackages = snapshot;
                 }
                 return FutureBuilder(
-                  future: getPromo(),
+                  future: futPromo,
                   builder: (context, snapshot) {
                     if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                       return Column(
@@ -197,7 +251,7 @@ class _AqiqahState extends State<Aqiqah> {
                       dbPromo = snapshot.data;
                     }
                     return FutureBuilder(
-                      future: getRecomended(),
+                      future: futRecomended,
                       builder: (context, snapshot) {
                         if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                           return Column(
@@ -213,7 +267,7 @@ class _AqiqahState extends State<Aqiqah> {
                           dbRecomended = snapshot;
                         }
                         return FutureBuilder(
-                          future: getRecomendedProds(),
+                          future: futRecomendedProds,
                           builder: (context, snapshot) {
                             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                               return Column(
@@ -229,7 +283,7 @@ class _AqiqahState extends State<Aqiqah> {
                               dbRecomendedList = snapshot.data;
                             }
                             return FutureBuilder(
-                              future: getTopProds(),
+                              future: futTopProds,
                               builder: (context, snapshot) {
                                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                   return Column(
@@ -245,7 +299,7 @@ class _AqiqahState extends State<Aqiqah> {
                                   dbTopProducts = snapshot.data;
                                 }
                                 return FutureBuilder(
-                                  future: getSetup(),
+                                  future: futSetup,
                                   builder: (context, snapshot) {
                                     if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                       return Column(
@@ -262,7 +316,7 @@ class _AqiqahState extends State<Aqiqah> {
                                       lsRecomended = dbRecomended.data;
                                     }
                                     return FutureBuilder(
-                                      future: onOpen ? getTestimoni() : getDummy(),
+                                      future: futTestimoni,
                                       builder: (context, snapshot) {
                                         if (onOpen) {
                                           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
@@ -282,7 +336,7 @@ class _AqiqahState extends State<Aqiqah> {
                                           }
                                         }
                                         return FutureBuilder(
-                                          future: getInfo(),
+                                          future: futInfo,
                                           builder: (context, snapshot) {
                                             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                               return Column(
@@ -298,7 +352,7 @@ class _AqiqahState extends State<Aqiqah> {
                                               dbInfo = snapshot.data;
                                             }
                                             return FutureBuilder(
-                                              future: getBranches(),
+                                              future: futBranches,
                                               builder: (context, snapshot) {
                                                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                                   return Column(
@@ -352,7 +406,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                             if (int.parse(dbBanner![index]['product']) > 0) {
                                                                               prodId = dbBanner![index]['product'];
                                                                               waNumber = dbSetup![0]['wa_number'];
-                                                                              showModalBottomSheet(
+                                                                              showProductSheet(
                                                                                 shape: RoundedRectangleBorder(
                                                                                   borderRadius: BorderRadius.only(
                                                                                     topLeft: Radius.circular(40),
@@ -866,7 +920,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                             if (int.parse(dbPromo![index]['product']) > 0) {
                                                                               prodId = int.parse(dbPromo![index]['product']);
                                                                               waNumber = dbSetup![0]['wa_number'];
-                                                                              showModalBottomSheet(
+                                                                              showProductSheet(
                                                                                 shape: RoundedRectangleBorder(
                                                                                   borderRadius: BorderRadius.only(
                                                                                     topLeft: Radius.circular(40),
@@ -1087,7 +1141,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                           onTap: () {
                                                                             prodId = int.parse(dbRecomendedList![index]['id']);
                                                                             waNumber = dbSetup![0]['wa_number'];
-                                                                            showModalBottomSheet(
+                                                                            showProductSheet(
                                                                               shape: RoundedRectangleBorder(
                                                                                 borderRadius: BorderRadius.only(
                                                                                   topLeft: Radius.circular(40),
@@ -1321,7 +1375,7 @@ class _AqiqahState extends State<Aqiqah> {
                                                                           onTap: () {
                                                                             prodId = int.parse(dbTopProducts![index]['id']);
                                                                             waNumber = dbSetup![0]['wa_number'];
-                                                                            showModalBottomSheet(
+                                                                            showProductSheet(
                                                                               shape: RoundedRectangleBorder(
                                                                                 borderRadius: BorderRadius.only(
                                                                                   topLeft: Radius.circular(40),

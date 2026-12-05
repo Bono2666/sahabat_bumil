@@ -42,10 +42,23 @@ class ChecklistDb {
     return db;
   }
 
+  /// Adds a checklist item; an item that is already stored is left as it is,
+  /// so the user's ticks are kept.
   Future<int> insert(Checklist checklist) async {
     var dbClient = await db;
-    var result = await dbClient.insert(tableName, checklist.set());
+    var result = await dbClient.insert(tableName, checklist.set(),
+        conflictAlgorithm: ConflictAlgorithm.ignore);
     return result;
+  }
+
+  /// Adds all missing items in one transaction (existing items keep their ticks).
+  Future<void> insertMissing(List<Checklist> items) async {
+    var dbClient = await db;
+    var batch = dbClient.batch();
+    for (var item in items) {
+      batch.insert(tableName, item.set(), conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+    await batch.commit(noResult: true);
   }
 
   Future<List> list(int? week) async {
