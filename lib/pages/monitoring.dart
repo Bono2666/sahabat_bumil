@@ -108,6 +108,8 @@ class _MonitoringState extends State<Monitoring> {
                                 .now()
                                 .difference(hpht)
                                 .inDays);
+                            // The timeline only covers day 0..286; HPL long past or HPHT in the future would overflow.
+                            currentPage = currentPage.clamp(0, document!.length - 1);
                             pageController =
                                 PageController(initialPage: currentPage);
                             totalDays = (hpl
@@ -129,6 +131,8 @@ class _MonitoringState extends State<Monitoring> {
                               .now()
                               .difference(hpht)
                               .inDays);
+                          // The timeline only covers day 0..286; HPL long past or HPHT in the future would overflow.
+                          currentPage = currentPage.clamp(0, document!.length - 1);
                           pageController =
                               PageController(initialPage: currentPage);
                           totalDays = (hpl
