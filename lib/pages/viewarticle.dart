@@ -274,6 +274,9 @@ class _ViewArticleState extends State<ViewArticle> {
                                                   child: Text(
                                                     related![index]
                                                         .get('title'),
+                                                    // The card has a fixed height: room for two lines.
+                                                    maxLines: 2,
+                                                    overflow: TextOverflow.ellipsis,
                                                     style: TextStyle(
                                                       color: Theme.of(
                                                           context)
