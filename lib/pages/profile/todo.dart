@@ -26,7 +26,7 @@ class _ToDoState extends State<ToDo> {
   Future updTodo() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_check_todo.php?id=$_id&is_done=$isDone');
     var response = await http.get(url);
-    return json.decode(response.body);
+    return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
 
   Future delTodo(int index) async {

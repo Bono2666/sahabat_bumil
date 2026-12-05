@@ -26,7 +26,11 @@ class _MonitoringState extends State<Monitoring> {
   List<QueryDocumentSnapshot>? document, checkListData, listArticle;
   List? dbProfile;
   var db = ChecklistDb();
-  // Loaded once per visit, not on every rebuild (page swipes, ticks).
+  // Loaded once per visit, all at the same time, not again on every rebuild
+  // (each week swipe used to fetch the timeline, articles and profile again).
+  late final Future futTimeline = FirebaseFirestore.instance.collection('timeline').get();
+  late final Future futArticle = FirebaseFirestore.instance.collection('article').get();
+  late final Future futUser = getUser();
   late final Future<QuerySnapshot<Map<String, dynamic>>> checklistFuture = loadChecklist();
 
   /// Fetches the checklist from Firestore and stores any items missing locally
@@ -152,6 +156,13 @@ class _MonitoringState extends State<Monitoring> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // Touch the lazy futures so all loads start together.
+    futTimeline; futArticle; futUser; checklistFuture;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: PopScope(
@@ -161,7 +172,7 @@ class _MonitoringState extends State<Monitoring> {
           Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => true);
         },
         child: FutureBuilder(
-          future: FirebaseFirestore.instance.collection('timeline').get(),
+          future: futTimeline,
           builder: (context, snapshot) {
             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
               return Column(
@@ -177,7 +188,7 @@ class _MonitoringState extends State<Monitoring> {
               document = snapshot.data!.docs;
             }
             return FutureBuilder(
-              future: FirebaseFirestore.instance.collection('article').get(),
+              future: futArticle,
               builder: (context, snapshot) {
                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                   return Column(
@@ -190,11 +201,13 @@ class _MonitoringState extends State<Monitoring> {
                   );
                 }
                 if (snapshot.connectionState == ConnectionState.done) {
-                  listArticle = snapshot.data!.docs;
-                  listArticle!.shuffle();
+                  if (listArticle == null) { // shuffle once, not on every week swipe
+                    listArticle = snapshot.data!.docs;
+                    listArticle!.shuffle();
+                  }
                 }
                 return FutureBuilder(
-                  future: getUser(),
+                  future: futUser,
                   builder: (context, snapshot) {
                     if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                       return Column(

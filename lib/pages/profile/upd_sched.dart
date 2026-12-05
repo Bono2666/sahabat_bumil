@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart' hide DatePickerTheme;
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
@@ -37,7 +36,7 @@ class _UpdSchedState extends State<UpdSched> {
   Future updSchedule() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_single_sched.php?phone=${prefs.getPhone}&time=${prefs.getSchedTime}&title=${prefs.getSchedTitle}&date=${prefs.getSchedDate}&new_title=${_title.text}&new_date=$_scheduleDate&new_time=${_time.text}&new_notes=${_notes.text}');
     var response = await http.get(url);
-    return json.decode(response.body);
+    return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
 
   @override

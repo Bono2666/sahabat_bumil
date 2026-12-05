@@ -17,6 +17,22 @@ class QuestionsList extends StatefulWidget {
 class _QuestionsListState extends State<QuestionsList> {
   List? dbQuestions, dbReply;
 
+  // Fetched once; scrolling (which rebuilds list items) no longer refetches each
+  // question's replies.
+  late final Future futQuestions = getQuestion();
+  final Map<String?, Future> replyFutures = {};
+
+  /// Reply count sent with the question list (newer server), as a list of that
+  /// length, so the card needs no request of its own; null if not sent.
+  List? knownReplies(Map question) {
+    final count = int.tryParse('${question['replies'] ?? ''}');
+    return count == null ? null : List.filled(count, null);
+  }
+
+  /// Replies of a question, fetched once; skipped when the count is known.
+  Future replyFuture(Map question) => replyFutures.putIfAbsent(question['id'],
+      () => knownReplies(question) != null ? Future.value(knownReplies(question)) : getReply(question['id']));
+
   Future getQuestion() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_questions.php?phone=${prefs.getPhone}');
     var response = await http.get(url);
@@ -43,7 +59,7 @@ class _QuestionsListState extends State<QuestionsList> {
       },
       child: Scaffold(
         body: FutureBuilder(
-          future: getQuestion(),
+          future: futQuestions,
           builder: (context, snapshot) {
             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
               return Column(
@@ -232,7 +248,8 @@ class _QuestionsListState extends State<QuestionsList> {
                                                     ),
                                                     const Expanded(child: SizedBox()),
                                                     FutureBuilder(
-                                                      future: getReply(dbQuestions![index]['id']),
+                                                      initialData: knownReplies(dbQuestions![index]),
+                                                      future: replyFuture(dbQuestions![index]),
                                                       builder: (context, snapshot) {
                                                         if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                                           return Column(
@@ -245,9 +262,7 @@ class _QuestionsListState extends State<QuestionsList> {
                                                             ],
                                                           );
                                                         }
-                                                        if (snapshot.connectionState == ConnectionState.done) {
-                                                          dbReply = snapshot.data as List?;
-                                                        }
+                                                        dbReply = snapshot.data as List?; // this question's replies
                                                         return dbReply!.isEmpty ? Container() : Text(
                                                           '${dbReply!.length.toString()} Tanggapan',
                                                           style: TextStyle(

@@ -22,6 +22,8 @@ class _FavoritesState extends State<Favorites> {
   List? dbFav, dbSetup;
   var prodsDb = ProdsDb();
 
+  late final Future futSetup = getSetup();
+
   Future getSetup() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_setup.php');
     var response = await http.get(url);
@@ -54,7 +56,7 @@ class _FavoritesState extends State<Favorites> {
               dbFav = snapshot.data;
             }
             return FutureBuilder(
-              future: getSetup(),
+              future: futSetup, // fetched once, not on every favourite tap
               builder: (context, snapshot) {
                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                   return Column(

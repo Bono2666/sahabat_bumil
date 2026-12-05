@@ -40,6 +40,18 @@ class _CheckoutState extends State<Checkout> {
   var prodsDb = ProdsDb();
   var historyDb = HistoryDb();
 
+  // Started together, and kept when the quantity buttons rebuild the page
+  // (each tap used to fetch all three again, one after another).
+  late final Future futSetup = getSetup();
+  late final Future futProduct = getProdSingle(int.parse(prefs.getIdProduct));
+  late final Future futTotalOrder = getTotalOrder();
+
+  @override
+  void initState() {
+    super.initState();
+    futSetup; futProduct; futTotalOrder; // start all three now
+  }
+
   Future getSetup() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_setup.php');
     var response = await http.get(url);
@@ -67,7 +79,7 @@ class _CheckoutState extends State<Checkout> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: FutureBuilder(
-        future: getSetup(),
+        future: futSetup,
         builder: (context, snapshot) {
           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
             return Column(
@@ -83,7 +95,7 @@ class _CheckoutState extends State<Checkout> {
             dbSetup = snapshot.data;
           }
           return FutureBuilder(
-            future: getProdSingle(int.parse(prefs.getIdProduct)),
+            future: futProduct,
             builder: (context, snapshot) {
               if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                 return Column(
@@ -99,7 +111,7 @@ class _CheckoutState extends State<Checkout> {
                 dbProduct = snapshot.data;
               }
               return FutureBuilder(
-                future: getTotalOrder(),
+                future: futTotalOrder,
                 builder: (context, snapshot) {
                   if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                     return Column(

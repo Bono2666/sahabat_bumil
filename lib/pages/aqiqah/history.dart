@@ -25,6 +25,16 @@ class _HistoryState extends State<History> {
   var historyDb = HistoryDb();
   late DateTime orderDate;
 
+  // Both requests start together instead of one after the other.
+  late final Future futHistory = getHistory();
+  late final Future futSetup = getSetup();
+
+  @override
+  void initState() {
+    super.initState();
+    futHistory; futSetup; // start both now
+  }
+
   Future getSetup() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_setup.php');
     var response = await http.get(url);
@@ -41,7 +51,7 @@ class _HistoryState extends State<History> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: FutureBuilder(
-        future: getHistory(),
+        future: futHistory,
         builder: (context, snapshot) {
           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
             return Column(
@@ -57,7 +67,7 @@ class _HistoryState extends State<History> {
             dbHistory = snapshot.data;
           }
           return FutureBuilder(
-            future: getSetup(),
+            future: futSetup,
             builder: (context, snapshot) {
               if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                 return Column(

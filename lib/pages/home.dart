@@ -92,11 +92,43 @@ class _HomeState extends State<Home> {
     } catch (_) {}
   }
 
+  // Started together in initState: the page waits for the slowest request instead
+  // of all eight one after another, and rebuilds don't fetch everything again.
+  late Future futHome, futTimeline, futArticle, futBranches, futQuestions, futUser,
+      futNotifications, futQuestionNotif;
+  final Map<String?, Future> replyFutures = {};
+
+  /// Reply count sent with the question list (newer server), as a list of that
+  /// length, so the card needs no request of its own; null if not sent.
+  List? knownReplies(Map question) {
+    final count = int.tryParse('${question['replies'] ?? ''}');
+    return count == null ? null : List.filled(count, null);
+  }
+
+  /// Replies of a question, fetched once; skipped when the count is known.
+  Future replyFuture(Map question) => replyFutures.putIfAbsent(question['id'],
+      () => knownReplies(question) != null ? Future.value(knownReplies(question)) : getReply(question['id']));
+
   @override
   void initState() {
     super.initState();
 
     prefs.setFirstlaunch(false);
+
+    futHome = FirebaseFirestore.instance.collection('home').get();
+    futTimeline = FirebaseFirestore.instance.collection('timeline').get();
+    futArticle = FirebaseFirestore.instance.collection('article').get();
+    futBranches = getBranches();
+    futQuestions = getQuestions();
+    futUser = getUser();
+    // Which notifications to load depends on whether the user is a midwife (admin).
+    final adminKnown = futUser.then((user) {
+      if (prefs.getIsSignIn && user is List && user.isNotEmpty) {
+        isAdmin = user[0]['midwife'];
+      }
+    });
+    futNotifications = adminKnown.then((_) => getNotifications());
+    futQuestionNotif = adminKnown.then((_) => getQuestionNotif());
   }
 
   @override
@@ -111,7 +143,7 @@ class _HomeState extends State<Home> {
           }
         },
         child: FutureBuilder(
-          future: FirebaseFirestore.instance.collection('home').get(),
+          future: futHome,
           builder: (context, snapshot) {
             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
               return Column(
@@ -124,11 +156,13 @@ class _HomeState extends State<Home> {
               );
             }
             if (snapshot.connectionState == ConnectionState.done) {
-              homeImage = snapshot.data!.docs;
-              homeImage!.shuffle();
+              if (homeImage == null) { // shuffle once, not on every rebuild
+                homeImage = snapshot.data!.docs;
+                homeImage!.shuffle();
+              }
             }
             return FutureBuilder(
-              future: FirebaseFirestore.instance.collection('timeline').get(),
+              future: futTimeline,
               builder: (context, snapshot) {
                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                   return Column(
@@ -144,7 +178,7 @@ class _HomeState extends State<Home> {
                   document = snapshot.data!.docs;
                 }
                 return FutureBuilder(
-                  future: FirebaseFirestore.instance.collection('article').get(),
+                  future: futArticle,
                   builder: (context, snapshot) {
                     if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                       return Column(
@@ -157,11 +191,13 @@ class _HomeState extends State<Home> {
                       );
                     }
                     if (snapshot.connectionState == ConnectionState.done) {
-                      listArticle = snapshot.data!.docs;
-                      listArticle!.shuffle();
+                      if (listArticle == null) { // shuffle once, not on every rebuild
+                        listArticle = snapshot.data!.docs;
+                        listArticle!.shuffle();
+                      }
                     }
                     return FutureBuilder(
-                      future: getBranches(),
+                      future: futBranches,
                       builder: (context, snapshot) {
                         if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                           return Column(
@@ -193,7 +229,7 @@ class _HomeState extends State<Home> {
                           }
                         }
                         return FutureBuilder(
-                          future: getQuestions(),
+                          future: futQuestions,
                           builder: (context, snapshot) {
                             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                               return
@@ -211,7 +247,7 @@ class _HomeState extends State<Home> {
                               dbQuestions = snapshot.data as List?;
                             }
                             return FutureBuilder(
-                              future: getUser(),
+                              future: futUser,
                               builder: (context, snapshot) {
                                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                   return
@@ -287,7 +323,7 @@ class _HomeState extends State<Home> {
                                   }
                                 }
                                 return FutureBuilder(
-                                  future: getNotifications(),
+                                  future: futNotifications,
                                   builder: (context, snapshot) {
                                     if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                       return
@@ -305,7 +341,7 @@ class _HomeState extends State<Home> {
                                       dbNotifications = snapshot.data as List?;
                                     }
                                     return FutureBuilder(
-                                      future: getQuestionNotif(),
+                                      future: futQuestionNotif,
                                       builder: (context, snapshot) {
                                         if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                           return
@@ -933,7 +969,8 @@ class _HomeState extends State<Home> {
                                                                                   ),
                                                                                   const Expanded(child: SizedBox()),
                                                                                   FutureBuilder(
-                                                                                    future: getReply(dbQuestions![index]['id']),
+                                                                                    initialData: knownReplies(dbQuestions![index]),
+                                                                                    future: replyFuture(dbQuestions![index]),
                                                                                     builder: (context, snapshot) {
                                                                                       if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                                                                                         return Column(
@@ -946,9 +983,7 @@ class _HomeState extends State<Home> {
                                                                                           ],
                                                                                         );
                                                                                       }
-                                                                                      if (snapshot.connectionState == ConnectionState.done) {
-                                                                                        dbReply = snapshot.data as List?;
-                                                                                      }
+                                                                                      dbReply = snapshot.data as List?; // this question's replies
                                                                                       return dbReply!.isEmpty ? Container() : Text(
                                                                                         '${dbReply!.length.toString()} Tanggapan',
                                                                                         style: TextStyle(
