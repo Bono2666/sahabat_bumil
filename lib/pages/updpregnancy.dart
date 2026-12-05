@@ -29,6 +29,7 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
   var f = NumberFormat('00');
   List? dbProfile;
   bool firstLoad = true;
+  bool isSaving = false;
 
   Future getProfile() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_profile.php?phone=${prefs.getPhone}');
@@ -36,11 +37,24 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
     return json.decode(response.body);
   }
 
-  Future updPregnancy() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_pregnancy.php?phone=${prefs.getPhone}'
-        '&babys_name=${babyNameText.text}&sex=$sextype&hpl=$hplStr&hpht=$hphtStr&basecount=$basecount');
-    var response = await http.get(url);
-    return json.decode(response.body);
+  /// Saves the pregnancy profile; true when the server confirmed it.
+  /// (The endpoint answers with plain text, not JSON.)
+  Future<bool> updPregnancy() async {
+    try {
+      // queryParameters encodes the values, so names with "&", "#" or spaces arrive intact.
+      var url = Uri.https('sahabataqiqah.co.id', '/sahabat_bumil/api/upd_pregnancy.php', {
+        'phone': prefs.getPhone,
+        'babys_name': babyNameText.text,
+        'sex': '$sextype',
+        'hpl': '$hplStr',
+        'hpht': '$hphtStr',
+        'basecount': '$basecount',
+      });
+      var response = await http.get(url).timeout(const Duration(seconds: 30));
+      return response.statusCode == 200 && response.body.contains('successfully');
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -654,9 +668,18 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
                         ],
                       ),
                       InkWell(
-                        onTap: () {
-                          updPregnancy();
-                          // prefs.setBasecount(basecount);
+                        onTap: isSaving ? null : () async {
+                          setState(() => isSaving = true);
+                          // Wait for the save, otherwise the next page can load the old profile.
+                          final ok = await updPregnancy();
+                          if (!mounted) return;
+                          setState(() => isSaving = false);
+                          if (!ok) {
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                              content: Text('Profil kehamilan gagal disimpan. Silakan coba lagi.'),
+                            ));
+                            return;
+                          }
                           Navigator.pushReplacementNamed(context, prefs.getGoRoute);
                         },
                         child: Container(
@@ -669,7 +692,9 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
                             ),
                           ),
                           child: Center(
-                            child: Text(
+                            child: isSaving
+                                ? SpinKitThreeBounce(color: Colors.white, size: 5.0.w)
+                                : Text(
                               'Simpan',
                               style: TextStyle(
                                 color: Colors.white,

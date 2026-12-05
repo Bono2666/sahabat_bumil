@@ -12,6 +12,7 @@ import 'package:dotted_line/dotted_line.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 
 class Monitoring extends StatefulWidget {
   @override
@@ -26,11 +27,109 @@ class _MonitoringState extends State<Monitoring> {
   List? dbProfile;
   var db = ChecklistDb();
   bool firstBuild = true;
+  // Real days since HPHT, before clamping to the timeline (currentPage is clamped).
+  int daysSinceHpht = 0;
+  DateTime? hplDate;
+
+  /// Pregnancies rarely go past 42 weeks, so 14+ days after HPL (or an HPHT
+  /// that is still in the future) means the profile is probably out of date.
+  bool get needsProfileUpdate => daysSinceHpht < 0 || daysSinceHpht > totalDays + 14;
+
+  /// Day used for "days to / past HPL": the real day while the timeline sits at
+  /// the edge it was clamped to, otherwise the day being viewed.
+  int get hplDay {
+    final lastDay = (document?.length ?? 1) - 1;
+    if (daysSinceHpht > lastDay && currentPage == lastDay) return daysSinceHpht;
+    if (daysSinceHpht < 0 && currentPage == 0) return daysSinceHpht;
+    return currentPage;
+  }
 
   Future getUser() async {
     var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_user.php?phone=${prefs.getPhone}');
     var response = await http.get(url);
     return json.decode(response.body);
+  }
+
+  void openProfileUpdate() {
+    // After saving, the pregnancy profile page returns to prefs.getGoRoute.
+    prefs.setRoute('/monitoring');
+    prefs.setGoRoute('/monitoring');
+    Navigator.pushReplacementNamed(context, '/updpregnancy');
+  }
+
+  Widget buildProfileUpdateBanner(BuildContext context) {
+    final String message;
+    if (daysSinceHpht < 0) {
+      message = 'Tanggal HPHT Bunda belum terlewati. Periksa kembali profil kehamilan '
+          'agar pemantauan sesuai usia kandungan.';
+    } else {
+      final hpl = hplDate == null ? '' : ' (${DateFormat('d MMMM yyyy', 'id_ID').format(hplDate!)})';
+      final days = NumberFormat.decimalPattern('id_ID').format(daysSinceHpht - totalDays);
+      message = 'HPL Bunda$hpl sudah lewat $days hari. Jika Bunda sedang hamil lagi, '
+          'perbarui profil kehamilan agar pemantauan sesuai usia kandungan.';
+    }
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(4.4.w),
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Theme.of(context).primaryColorLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Image.asset('images/ic_info.png', height: 4.4.w),
+              SizedBox(width: 2.2.w),
+              Expanded(
+                child: Text(
+                  'Profil kehamilan perlu diperbarui',
+                  style: TextStyle(
+                    fontSize: 11.0.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.background,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 2.2.w),
+          Text(
+            message,
+            style: TextStyle(
+              fontSize: 10.0.sp,
+              height: 1.4,
+              color: Theme.of(context).primaryColorDark,
+            ),
+          ),
+          SizedBox(height: 3.3.w),
+          Align(
+            alignment: Alignment.centerRight,
+            child: InkWell(
+              onTap: openProfileUpdate,
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 4.4.w, vertical: 2.2.w),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).primaryColor,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'Perbarui Profil',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10.0.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -108,6 +207,8 @@ class _MonitoringState extends State<Monitoring> {
                                 .now()
                                 .difference(hpht)
                                 .inDays);
+                            daysSinceHpht = currentPage;
+                            hplDate = hpl;
                             // The timeline only covers day 0..286; HPL long past or HPHT in the future would overflow.
                             currentPage = currentPage.clamp(0, document!.length - 1);
                             pageController =
@@ -131,6 +232,8 @@ class _MonitoringState extends State<Monitoring> {
                               .now()
                               .difference(hpht)
                               .inDays);
+                          daysSinceHpht = currentPage;
+                          hplDate = hpl;
                           // The timeline only covers day 0..286; HPL long past or HPHT in the future would overflow.
                           currentPage = currentPage.clamp(0, document!.length - 1);
                           pageController =
@@ -311,6 +414,10 @@ class _MonitoringState extends State<Monitoring> {
                                   child: Column(
                                     children: [
                                       SizedBox(height: 4.4.h,),
+                                      if (needsProfileUpdate) ...[
+                                        buildProfileUpdateBanner(context),
+                                        SizedBox(height: 3.0.h,),
+                                      ],
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.start,
                                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -343,9 +450,9 @@ class _MonitoringState extends State<Monitoring> {
                                             ),
                                           ),
                                           Text(
-                                            (totalDays - currentPage) < 0
-                                                ? (currentPage - totalDays).toString() + ' hari melewati HPL'
-                                                : ' Insya Allah ' + (totalDays - currentPage).toString() + ' hari menuju HPL',
+                                            (totalDays - hplDay) < 0
+                                                ? (hplDay - totalDays).toString() + ' hari melewati HPL'
+                                                : ' Insya Allah ' + (totalDays - hplDay).toString() + ' hari menuju HPL',
                                             style: TextStyle(
                                               fontSize: 10.0.sp,
                                               fontWeight: FontWeight.w400,
