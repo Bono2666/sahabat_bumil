@@ -6,6 +6,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Rules extends StatefulWidget {
   const Rules({Key? key}) : super(key: key);
@@ -18,7 +19,7 @@ class _RulesState extends State<Rules> {
   List? dbRules;
 
   Future getRules() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_rules.php');
+    var url = apiUri('get_rules.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }

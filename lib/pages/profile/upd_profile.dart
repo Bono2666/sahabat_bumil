@@ -7,6 +7,7 @@ import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
 import 'package:email_validator/email_validator.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class UpdProfile extends StatefulWidget {
   const UpdProfile({Key? key}) : super(key: key);
@@ -30,21 +31,27 @@ class _UpdProfileState extends State<UpdProfile> {
   int? _verified;
 
   Future getProfile() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_profile.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_profile.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future updProfile() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_profile.php?phone=${prefs.getPhone}&name=${_name.text}&email=${_email.text}');
-    var response = await http.get(url);
-    return response.body; // plain-text reply ("Record updated successfully"), not JSON
+    // Never throws: callers await it before leaving the page.
+    try {
+      var url = apiUri('upd_profile.php', {'phone': prefs.getPhone, 'name': _name.text, 'email': _email.text});
+      var response = await http.get(url);
+      return response.body; // plain-text reply ("Record updated successfully"), not JSON
+    } catch (_) {}
   }
 
   Future updVerified() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_verified.php?phone=${prefs.getPhone}&verified=$_verified');
-    var response = await http.get(url);
-    return response.body; // plain-text reply ("Record updated successfully"), not JSON
+    // Never throws: callers await it before leaving the page.
+    try {
+      var url = apiUri('upd_verified.php', {'phone': prefs.getPhone, 'verified': _verified});
+      var response = await http.get(url);
+      return response.body; // plain-text reply ("Record updated successfully"), not JSON
+    } catch (_) {}
   }
 
   Future<void> checkEmailVerified() async {
@@ -264,9 +271,9 @@ class _UpdProfileState extends State<UpdProfile> {
 
                                     if (auth.currentUser != null) {
                                       auth.signOut();
-                                      updProfile();
+                                      await updProfile();
                                       _verified = 1;
-                                      updVerified();
+                                      await updVerified();
                                       // ignore: use_build_context_synchronously
                                       await Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => UpdProfile(),));
                                     }
@@ -372,17 +379,17 @@ class _UpdProfileState extends State<UpdProfile> {
 
                         if (auth.currentUser != null) {
                             auth.signOut();
-                            updProfile();
+                            await updProfile();
                             _verified = 1;
-                            updVerified();
+                            await updVerified();
                             // ignore: use_build_context_synchronously
                             await Navigator.pushReplacementNamed(context, '/profile');
                         }
                       } else {
                         if (_email.text == '') {
-                          updProfile();
+                          await updProfile();
                           _verified = 0;
-                          updVerified();
+                          await updVerified();
                           // ignore: use_build_context_synchronously
                           await Navigator.pushReplacementNamed(context, '/profile');
                         } else {

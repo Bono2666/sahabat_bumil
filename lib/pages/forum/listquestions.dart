@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:sahabat_bumil_v2/widgets/link_text.dart';
 import '../../main.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class QuestionsList extends StatefulWidget {
   const QuestionsList({Key? key}) : super(key: key);
@@ -34,13 +35,13 @@ class _QuestionsListState extends State<QuestionsList> {
       () => knownReplies(question) != null ? Future.value(knownReplies(question)) : getReply(question['id']));
 
   Future getQuestion() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_questions.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_questions.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getReply(String? id) async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_reply.php?id=$id');
+    var url = apiUri('get_reply.php', {'id': id});
     var response = await http.get(url);
     return json.decode(response.body);
   }

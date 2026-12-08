@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class ToDo extends StatefulWidget {
   const ToDo({Key? key}) : super(key: key);
@@ -18,13 +19,13 @@ class _ToDoState extends State<ToDo> {
   int isDone = 0;
 
   Future getTodo() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_todo.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_todo.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future updTodo() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_check_todo.php?id=$_id&is_done=$isDone');
+    var url = apiUri('upd_check_todo.php', {'id': _id, 'is_done': isDone});
     var response = await http.get(url);
     return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
@@ -130,16 +131,19 @@ class _ToDoState extends State<ToDo> {
                                           ),
                                           SizedBox(width: 4.4.w,),
                                           InkWell(
-                                            onTap: () {
+                                            onTap: () async {
                                               if (dbTodo![index]['is_done'] == '0') {
                                                 isDone = 1;
                                               } else {
                                                 isDone = 0;
                                               }
-                                              setState(() {
-                                                _id = dbTodo![index]['id'];
-                                                updTodo();
-                                              });
+                                              _id = dbTodo![index]['id'];
+                                              // Reload the list only after the server saved the tick,
+                                              // otherwise it can show (and re-toggle) the old state.
+                                              try {
+                                                await updTodo();
+                                              } catch (_) {}
+                                              if (mounted) setState(() {});
                                             },
                                             child: SizedBox(
                                               width: 6.7.w,

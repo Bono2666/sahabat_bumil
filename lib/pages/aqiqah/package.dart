@@ -8,6 +8,7 @@ import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 int prodId = 1;
 String? waNumber;
@@ -24,7 +25,7 @@ class _PackageState extends State<Package> {
   var prodsDb = ProdsDb();
 
   Future getSetup() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_setup.php');
+    var url = apiUri('get_setup.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
@@ -32,9 +33,9 @@ class _PackageState extends State<Package> {
   Future getProdsPackage(int id) async {
     var url;
     if (prefs.getIsSignIn)
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_prods_package.php?id=$id&phone=${prefs.getPhone}');
+      url = apiUri('get_prods_package.php', {'id': id, 'phone': prefs.getPhone});
     else
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_prods_package.php?id=$id');
+      url = apiUri('get_prods_package.php', {'id': id});
     var response = await http.get(url);
     return json.decode(response.body);
   }
@@ -435,9 +436,9 @@ class _ViewProductState extends State<ViewProduct> {
   Future getProdSingle(int id) async {
     var url;
     if (prefs.getIsSignIn)
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_prod_single.php?id=$id&phone=${prefs.getPhone}');
+      url = apiUri('get_prod_single.php', {'id': id, 'phone': prefs.getPhone});
     else
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_prod_single.php?id=$id');
+      url = apiUri('get_prod_single.php', {'id': id});
     var response = await http.get(url);
     return json.decode(response.body);
   }

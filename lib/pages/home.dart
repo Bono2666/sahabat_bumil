@@ -12,6 +12,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Home extends StatefulWidget {
   @override
@@ -41,9 +42,9 @@ class _HomeState extends State<Home> {
     if (isAdmin == '0' && prefs.getPhone.isEmpty) return [];
     var url;
     if (isAdmin == '0') {
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_notifications.php?phone=${prefs.getPhone}');
+      url = apiUri('get_notifications.php', {'phone': prefs.getPhone});
     } else {
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_adm_notif.php');
+      url = apiUri('get_adm_notif.php');
     }
     var response = await http.get(url);
     return json.decode(response.body);
@@ -52,35 +53,35 @@ class _HomeState extends State<Home> {
   Future getQuestionNotif() async {
     var url, response;
     if (isAdmin == '0') {
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_question_notif.php?status=${'2'}');
+      url = apiUri('get_question_notif.php', {'status': '2'});
     } else {
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_question_notif.php?status=${'0'}');
+      url = apiUri('get_question_notif.php', {'status': '0'});
     }
     response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getQuestions() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_all_questions.php');
+    var url = apiUri('get_all_questions.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getReply(String? id) async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_reply.php?id=$id');
+    var url = apiUri('get_reply.php', {'id': id});
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getUser() async {
     if (prefs.getPhone.isEmpty) return [];
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_user.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_user.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getBranches() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_branches.php');
+    var url = apiUri('get_branches.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
@@ -88,7 +89,7 @@ class _HomeState extends State<Home> {
   Future updLatLong() async {
     // Fire-and-forget; the endpoint answers with plain text, not JSON.
     try {
-      await http.get(Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_latlong.php?phone=${prefs.getPhone}&lat=${prefs.getCurrLat}&long=${prefs.getCurrLong}'));
+      await http.get(apiUri('upd_latlong.php', {'phone': prefs.getPhone, 'lat': prefs.getCurrLat, 'long': prefs.getCurrLong}));
     } catch (_) {}
   }
 

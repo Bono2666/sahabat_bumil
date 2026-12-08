@@ -8,6 +8,7 @@ import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:phone_number/phone_number.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Profile extends StatefulWidget {
   const Profile({Key? key}) : super(key: key);
@@ -28,7 +29,7 @@ class _ProfileState extends State<Profile> {
   final picker = ImagePicker();
 
   Future getUser() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_user.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_user.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     phone = await PhoneNumberUtil().format(prefs.getPhone, region.code);
     return json.decode(response.body);
@@ -48,7 +49,7 @@ class _ProfileState extends State<Profile> {
   }
 
   Future upload() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upload_avatar.php');
+    var url = apiUri('upload_avatar.php');
     var req = http.MultipartRequest('POST', url);
     req.fields['phone'] = prefs.getPhone;
     var pic = await http.MultipartFile.fromPath('image', img.path);

@@ -4,6 +4,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class BranchList extends StatefulWidget {
   @override
@@ -14,7 +15,7 @@ class _BranchListState extends State<BranchList> {
   List? dbBranch;
 
   Future getBranches() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_branches.php');
+    var url = apiUri('get_branches.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }

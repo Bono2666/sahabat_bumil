@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:keyboard_dismisser/keyboard_dismisser.dart';
 import 'package:http/http.dart' as http;
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class UpdPregnancy extends StatefulWidget {
   @override
@@ -32,7 +33,7 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
   bool isSaving = false;
 
   Future getProfile() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_profile.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_profile.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class UpdTodo extends StatefulWidget {
   const UpdTodo({Key? key}) : super(key: key);
@@ -15,17 +16,23 @@ class _UpdTodoState extends State<UpdTodo> {
   final _title = TextEditingController();
 
   Future addTodo() async {
-    var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_todo.php';
-    await http.post(Uri.parse(url), body: {
-      'phone' : prefs.getPhone,
-      'title' : _title.text,
-    });
+    // Never throws: callers await it before leaving the page.
+    try {
+      var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_todo.php';
+      await http.post(Uri.parse(url), body: {
+        'phone' : prefs.getPhone,
+        'title' : _title.text,
+      });
+    } catch (_) {}
   }
 
   Future updTodo() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_single_todo.php?id=${prefs.getTodoId}&new_title=${_title.text}');
-    var response = await http.get(url);
-    return response.body; // plain-text reply ("Record updated successfully"), not JSON
+    // Never throws: callers await it before leaving the page.
+    try {
+      var url = apiUri('upd_single_todo.php', {'id': prefs.getTodoId, 'new_title': _title.text});
+      var response = await http.get(url);
+      return response.body; // plain-text reply ("Record updated successfully"), not JSON
+    } catch (_) {}
   }
 
   @override
@@ -140,9 +147,9 @@ class _UpdTodoState extends State<UpdTodo> {
                     InkWell(
                       onTap: () async {
                         if (prefs.getIsUpdTodo) {
-                          updTodo();
+                          await updTodo();
                         } else {
-                          addTodo();
+                          await addTodo();
                         }
                         await Navigator.pushReplacementNamed(context, '/todo');
                       },

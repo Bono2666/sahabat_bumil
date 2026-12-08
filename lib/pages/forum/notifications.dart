@@ -4,6 +4,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Notifications extends StatefulWidget {
   const Notifications({Key? key}) : super(key: key);
@@ -17,7 +18,7 @@ class _NotificationsState extends State<Notifications> {
 
   Future getNotifications() async {
     if (prefs.getPhone.isEmpty) return [];
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_notifications.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_notifications.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }

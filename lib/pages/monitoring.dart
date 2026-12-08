@@ -13,6 +13,7 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Monitoring extends StatefulWidget {
   @override
@@ -68,7 +69,7 @@ class _MonitoringState extends State<Monitoring> {
   }
 
   Future getUser() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_user.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_user.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }

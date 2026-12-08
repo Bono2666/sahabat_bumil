@@ -10,6 +10,7 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_html/flutter_html.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 int? prodId = 1;
 String? waNumber;
@@ -64,19 +65,19 @@ class _AqiqahState extends State<Aqiqah> {
   }
 
   Future getBanner() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_banner.php');
+    var url = apiUri('get_banner.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getPackages() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_packages.php');
+    var url = apiUri('get_packages.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getRecomended() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_recomended.php');
+    var url = apiUri('get_recomended.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
@@ -84,9 +85,9 @@ class _AqiqahState extends State<Aqiqah> {
   Future getRecomendedProds() async {
     var url;
     if (prefs.getIsSignIn)
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_recomended_prods.php?phone=${prefs.getPhone}');
+      url = apiUri('get_recomended_prods.php', {'phone': prefs.getPhone});
     else
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_recomended_prods.php');
+      url = apiUri('get_recomended_prods.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
@@ -94,39 +95,39 @@ class _AqiqahState extends State<Aqiqah> {
   Future getTopProds() async {
     var url;
     if (prefs.getIsSignIn)
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_top_products.php?phone=${prefs.getPhone}');
+      url = apiUri('get_top_products.php', {'phone': prefs.getPhone});
     else
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_top_products.php');
+      url = apiUri('get_top_products.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getSetup() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_setup.php');
+    var url = apiUri('get_setup.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getTestimoni() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_testimoni.php');
+    var url = apiUri('get_testimoni.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getInfo() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_info.php');
+    var url = apiUri('get_info.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getPromo() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_promo.php');
+    var url = apiUri('get_promo.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getBranches() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_branches.php');
+    var url = apiUri('get_branches.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
@@ -1911,9 +1912,9 @@ class _ViewProductState extends State<ViewProduct> {
   Future getProdSingle(int? id) async {
     var url;
     if (prefs.getIsSignIn)
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_prod_single.php?id=$id&phone=${prefs.getPhone}');
+      url = apiUri('get_prod_single.php', {'id': id, 'phone': prefs.getPhone});
     else
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_prod_single.php?id=$id');
+      url = apiUri('get_prod_single.php', {'id': id});
     var response = await http.get(url);
     return json.decode(response.body);
   }
