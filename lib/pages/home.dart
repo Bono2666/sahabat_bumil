@@ -40,24 +40,41 @@ class _HomeState extends State<Home> {
   Future getNotifications() async {
     // Logged-out users have no phone; the endpoint errors on an empty one.
     if (isAdmin == '0' && prefs.getPhone.isEmpty) return [];
-    var url;
-    if (isAdmin == '0') {
-      url = apiUri('get_notifications.php', {'phone': prefs.getPhone});
-    } else {
-      url = apiUri('get_adm_notif.php');
-    }
+    if (isAdmin == '1') return getAdminNotifCount();
+    var url = apiUri('get_notifications.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
-  Future getQuestionNotif() async {
-    var url, response;
-    if (isAdmin == '0') {
-      url = apiUri('get_question_notif.php', {'status': '2'});
-    } else {
-      url = apiUri('get_question_notif.php', {'status': '0'});
+  // Midwives see forum posts they haven't opened yet. Only the count is needed
+  // for the red dot ([] = no dot); the list is shown on the Notifications page.
+  Future<List> getAdminNotifCount() async {
+    try {
+      var response = await http.get(apiUri('adm_notif.php', {'count': '1'}), headers: authHeaders());
+      if (response.statusCode != 200) return [];
+      final total = json.decode(response.body)['total'] ?? 0;
+      return total > 0 ? [total] : [];
+    } catch (_) {
+      return [];
     }
-    response = await http.get(url);
+  }
+
+  // After the Notifications page, update the red dot without reloading Home.
+  void refreshNotifications() {
+    Future.wait([getNotifications(), getQuestionNotif()]).then((r) {
+      if (!mounted) return;
+      setState(() {
+        futNotifications = Future.value(r[0]);
+        futQuestionNotif = Future.value(r[1]);
+      });
+    }, onError: (Object _) {});
+  }
+
+  Future getQuestionNotif() async {
+    // For midwives, new questions are already part of getAdminNotifCount().
+    if (isAdmin == '1') return [];
+    var url = apiUri('get_question_notif.php', {'status': '2'});
+    var response = await http.get(url);
     return json.decode(response.body);
   }
 
@@ -127,6 +144,7 @@ class _HomeState extends State<Home> {
       if (prefs.getIsSignIn && user is List && user.isNotEmpty) {
         isAdmin = user[0]['midwife'];
       }
+      prefs.setIsMidwife(isAdmin == '1');
     });
     futNotifications = adminKnown.then((_) => getNotifications());
     futQuestionNotif = adminKnown.then((_) => getQuestionNotif());
@@ -1069,7 +1087,7 @@ class _HomeState extends State<Home> {
                                                         child: InkWell(
                                                           onTap: () {
                                                             prefs.setBackRoute('/home');
-                                                            Navigator.pushNamed(context, '/notifications');
+                                                            Navigator.pushNamed(context, '/notifications').then((_) => refreshNotifications());
                                                           },
                                                           child: Stack(
                                                             alignment: AlignmentDirectional.center,

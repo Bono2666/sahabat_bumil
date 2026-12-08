@@ -633,6 +633,7 @@ class _ProfileState extends State<Profile> {
                                             final token = prefs.getAuthToken;
                                             prefs.setIsSignIn(false);
                                             prefs.setAuthToken('');
+                                            prefs.setIsMidwife(false);
                                             await AuthApi.logout(token);
                                             // ignore: use_build_context_synchronously
                                             Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
