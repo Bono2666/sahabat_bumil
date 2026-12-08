@@ -15,14 +15,27 @@ class ViewArticle extends StatefulWidget {
 class _ViewArticleState extends State<ViewArticle> {
   List<QueryDocumentSnapshot>? document, related;
 
+  // The article and the related list are requested at the same time.
+  late Future futArticle, futRelated;
+
+  @override
+  void initState() {
+    super.initState();
+    futArticle = FirebaseFirestore.instance
+        .collection('article')
+        .where(FieldPath.documentId, isEqualTo: prefs.getArticleId)
+        .get();
+    futRelated = FirebaseFirestore.instance
+        .collection('article')
+        .where(FieldPath.documentId, isNotEqualTo: prefs.getArticleId)
+        .get();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: FutureBuilder(
-        future: FirebaseFirestore.instance
-            .collection('article')
-            .where(FieldPath.documentId, isEqualTo: prefs.getArticleId)
-            .get(),
+        future: futArticle,
         builder: (context, snapshot) {
           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
             return Column(
@@ -38,10 +51,7 @@ class _ViewArticleState extends State<ViewArticle> {
             document = snapshot.data!.docs;
           }
           return FutureBuilder(
-              future: FirebaseFirestore.instance
-                  .collection('article')
-                  .where(FieldPath.documentId, isNotEqualTo: prefs.getArticleId)
-                  .get(),
+              future: futRelated,
               builder: (context, snapshot) {
                 if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                   return Column(
@@ -54,8 +64,10 @@ class _ViewArticleState extends State<ViewArticle> {
                   );
                 }
                 if (snapshot.connectionState == ConnectionState.done) {
-                  related = snapshot.data!.docs;
-                  related!.shuffle();
+                  if (related == null) { // shuffle once, not on every rebuild
+                    related = snapshot.data!.docs;
+                    related!.shuffle();
+                  }
                 }
                 return Stack(
                   alignment: AlignmentDirectional.bottomStart,

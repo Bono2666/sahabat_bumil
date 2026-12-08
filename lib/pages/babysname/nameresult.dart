@@ -13,22 +13,57 @@ class NameResult extends StatefulWidget {
 class _NameResultState extends State<NameResult> {
   List<QueryDocumentSnapshot>? prefixResult, middleResult, sufixResult;
 
+  // The three name queries run at the same time and are kept, so the
+  // "acak ulang" button only reshuffles the names already loaded (each tap used
+  // to run all three queries again, one after another).
+  late Future futPrefix, futMiddle, futSufix;
+
+  @override
+  void initState() {
+    super.initState();
+    futPrefix = prefs.getPrefix == 'Acak' || prefs.getPrefix.substring(0, 4) == 'Diaw'
+        ? FirebaseFirestore.instance
+        .collection('babysname')
+        .where('sex', isEqualTo: prefs.getSexTypeName)
+        .where('prefix', isEqualTo: true)
+        .get()
+        : FirebaseFirestore.instance
+        .collection('babysname')
+        .where('sex', isEqualTo: prefs.getSexTypeName)
+        .where('prefix', isEqualTo: true)
+        .where('category', isEqualTo: prefs.getPrefix)
+        .get();
+    futMiddle = prefs.getMiddle == 'Acak' || prefs.getMiddle.substring(0, 4) == 'Diaw'
+        ? FirebaseFirestore.instance
+        .collection('babysname')
+        .where('sex', isEqualTo: prefs.getSexTypeName)
+        .where('middle', isEqualTo: true)
+        .get()
+        : FirebaseFirestore.instance
+        .collection('babysname')
+        .where('sex', isEqualTo: prefs.getSexTypeName)
+        .where('middle', isEqualTo: true)
+        .where('category', isEqualTo: prefs.getMiddle)
+        .get();
+    futSufix = prefs.getSufix == 'Acak' || prefs.getSufix.substring(0, 4) == 'Diaw'
+        ? FirebaseFirestore.instance
+        .collection('babysname')
+        .where('sex', isEqualTo: prefs.getSexTypeName)
+        .where('sufix', isEqualTo: true)
+        .get()
+        : FirebaseFirestore.instance
+        .collection('babysname')
+        .where('sex', isEqualTo: prefs.getSexTypeName)
+        .where('sufix', isEqualTo: true)
+        .where('category', isEqualTo: prefs.getSufix)
+        .get();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: FutureBuilder(
-        future: prefs.getPrefix == 'Acak' || prefs.getPrefix.substring(0, 4) == 'Diaw'
-            ? FirebaseFirestore.instance
-            .collection('babysname')
-            .where('sex', isEqualTo: prefs.getSexTypeName)
-            .where('prefix', isEqualTo: true)
-            .get()
-            : FirebaseFirestore.instance
-            .collection('babysname')
-            .where('sex', isEqualTo: prefs.getSexTypeName)
-            .where('prefix', isEqualTo: true)
-            .where('category', isEqualTo: prefs.getPrefix)
-            .get(),
+        future: futPrefix,
         builder: (context, snapshot) {
           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
             return Column(
@@ -70,18 +105,7 @@ class _NameResultState extends State<NameResult> {
             }
           }
           return FutureBuilder(
-            future: prefs.getMiddle == 'Acak' || prefs.getMiddle.substring(0, 4) == 'Diaw'
-                ? FirebaseFirestore.instance
-                .collection('babysname')
-                .where('sex', isEqualTo: prefs.getSexTypeName)
-                .where('middle', isEqualTo: true)
-                .get()
-                : FirebaseFirestore.instance
-                .collection('babysname')
-                .where('sex', isEqualTo: prefs.getSexTypeName)
-                .where('middle', isEqualTo: true)
-                .where('category', isEqualTo: prefs.getMiddle)
-                .get(),
+            future: futMiddle,
             builder: (context, snapshot) {
               if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                 return Column(
@@ -125,18 +149,7 @@ class _NameResultState extends State<NameResult> {
                 }
               }
               return FutureBuilder(
-                future: prefs.getSufix == 'Acak' || prefs.getSufix.substring(0, 4) == 'Diaw'
-                    ? FirebaseFirestore.instance
-                    .collection('babysname')
-                    .where('sex', isEqualTo: prefs.getSexTypeName)
-                    .where('sufix', isEqualTo: true)
-                    .get()
-                    : FirebaseFirestore.instance
-                    .collection('babysname')
-                    .where('sex', isEqualTo: prefs.getSexTypeName)
-                    .where('sufix', isEqualTo: true)
-                    .where('category', isEqualTo: prefs.getSufix)
-                    .get(),
+                future: futSufix,
                 builder: (context, snapshot) {
                   if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                     return Column(

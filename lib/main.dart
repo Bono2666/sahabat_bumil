@@ -123,20 +123,93 @@ class _MyThemeState extends State<MyTheme> {
     return json.decode(response.body);
   }
 
+  // Startup work, done once. The names check and the branches request run at
+  // the same time. After the first launch the name list is already on the
+  // phone, so updates from Firestore are applied in the background instead of
+  // holding the splash screen.
+  late final Future<void> startup = loadStartup();
+
+  Future<void> loadStartup() async {
+    await Future.wait([syncNames(), syncBranches()]);
+    checkPermission();
+  }
+
+  Future<void> syncNames() async {
+    var favDb = FavDb();
+    bool dbListEmpty = await favDb.isEmpty();
+    Future<QuerySnapshot> query = dbListEmpty
+        ? FirebaseFirestore.instance.collection('babysname').get()
+        : FirebaseFirestore.instance.collection('babysname')
+        .where('stamp', isGreaterThan: DateTime.parse(prefs.getLastNameUpd))
+        .get();
+
+    void apply(QuerySnapshot snap) {
+      List<QueryDocumentSnapshot> nameupdate = snap.docs;
+      for (int i=0; i < nameupdate.length; i++) {
+        var name = new Fav(
+          favId: nameupdate[i].id,
+          favName: nameupdate[i].get('name'),
+          favSex: nameupdate[i].get('sex'),
+          favDesc: nameupdate[i].get('desc'),
+          favNoCat: nameupdate[i].get('no_cat'),
+          favCat: nameupdate[i].get('category'),
+          favFilter: nameupdate[i].get('filter'),
+          favPrefix: nameupdate[i].get('prefix') == true ? 1 : 0,
+          favMiddle: nameupdate[i].get('middle') == true ? 1 : 0,
+          favSuffix: nameupdate[i].get('sufix') == true ? 1 : 0,
+          favStatus: nameupdate[i].get('status'),
+        );
+        favDb.insert(nameupdate[i].id, nameupdate[i].get('name'),
+            nameupdate[i].get('desc'), nameupdate[i].get('sex'),
+            nameupdate[i].get('no_cat'),
+            nameupdate[i].get('category'),
+            nameupdate[i].get('filter'),
+            nameupdate[i].get('prefix') == true ? 1 : 0,
+            nameupdate[i].get('middle') == true ? 1 : 0,
+            nameupdate[i].get('sufix') == true ? 1 : 0,
+            nameupdate[i].get('status'));
+        if (!dbListEmpty) favDb.update(name);
+      }
+      prefs.setLastNameUpd(DateTime.now().toIso8601String());
+    }
+
+    if (dbListEmpty) {
+      apply(await query); // first launch: the name pages need the full list
+    } else {
+      query.then(apply, onError: (Object _) {}); // only updates; retried next launch
+    }
+  }
+
+  Future<void> syncBranches() async {
+    var branchDb = BranchDb();
+    List dbBranch = await getBranches();
+    branchDb.delete();
+    for (int i=0; i < dbBranch.length; i++) {
+      branchDb.insert(
+          int.parse(dbBranch[i]['id']),
+          dbBranch[i]['name'],
+          dbBranch[i]['description'],
+          dbBranch[i]['address_1'],
+          dbBranch[i]['address_2'],
+          dbBranch[i]['phone_1'],
+          dbBranch[i]['phone_2'],
+          dbBranch[i]['email_1'],
+          dbBranch[i]['email_2'],
+          dbBranch[i]['image'],
+          dbBranch[i]['latitude'],
+          dbBranch[i]['longitude'],
+          dbBranch[i]['direction']);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final appName = 'Sahabat Bumil';
-    List<QueryDocumentSnapshot>? nameupdate;
-    AsyncSnapshot<dynamic> dbListAll;
-    List? dbBranch;
-    bool dbListEmpty = true;
-    var favDb = FavDb();
-    var branchDb = BranchDb();
 
     return FutureBuilder(
-      future: favDb.listAll(),
+      future: startup,
       builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
+        if (snapshot.connectionState != ConnectionState.done || snapshot.hasError) {
           return Container(
             color: Color(0xffFF8C42),
             child: Column(
@@ -149,232 +222,137 @@ class _MyThemeState extends State<MyTheme> {
             ),
           );
         }
-        if (snapshot.connectionState == ConnectionState.done) {
-          dbListAll = snapshot;
-          if (dbListAll.data.length == 0) dbListEmpty = true;
-          else dbListEmpty = false;
-        }
-        return FutureBuilder(
-          future: dbListEmpty
-              ? FirebaseFirestore.instance.collection('babysname').get()
-              : FirebaseFirestore.instance.collection('babysname')
-              .where('stamp', isGreaterThan: DateTime.parse(prefs.getLastNameUpd))
-              .get(),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
-              return Container(
-                color: Color(0xffFF8C42),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SpinKitPulse(
-                      color: Colors.white,
-                    ),
-                  ],
+        return Sizer(
+          builder: (context, orientation, deviceType) {
+            return MaterialApp(
+              title: appName,
+              theme: ThemeData(
+                // Keep the original Material 2 look; Flutter 3.16+ defaults to Material 3.
+                useMaterial3: false,
+                fontFamily: 'Ubuntu',
+
+                highlightColor: Color(0xffFDDCC7),
+                secondaryHeaderColor: Color(0xffFFC5A0),
+                primaryColorLight: Color(0xffFFA971),
+                primaryColor: Color(0xffFF8C42),
+                dividerColor: Color(0xffD1D3D4),
+                hintColor: Color(0xffCDCDCD),
+                disabledColor: Color(0xffA7A7A7),
+                shadowColor: Color(0x32000000),
+                dialogBackgroundColor: Color(0x30000000),
+                unselectedWidgetColor: Color(0xff757575),
+                primaryColorDark: Color(0xff484848),
+
+                textSelectionTheme: TextSelectionThemeData(
+                  cursorColor: Colors.black,
+                  selectionColor: Color(0xffFFC5A0),
+                  selectionHandleColor: Color(0xff410B13),
                 ),
-              );
-            }
-            if (snapshot.connectionState == ConnectionState.done) {
-              nameupdate = snapshot.data!.docs;
-              for (int i=0; i < nameupdate!.length; i++) {
-                var name = new Fav(
-                  favId: nameupdate![i].id,
-                  favName: nameupdate![i].get('name'),
-                  favSex: nameupdate![i].get('sex'),
-                  favDesc: nameupdate![i].get('desc'),
-                  favNoCat: nameupdate![i].get('no_cat'),
-                  favCat: nameupdate![i].get('category'),
-                  favFilter: nameupdate![i].get('filter'),
-                  favPrefix: nameupdate![i].get('prefix') == true ? 1 : 0,
-                  favMiddle: nameupdate![i].get('middle') == true ? 1 : 0,
-                  favSuffix: nameupdate![i].get('sufix') == true ? 1 : 0,
-                  favStatus: nameupdate![i].get('status'),
-                );
-                favDb.insert(nameupdate![i].id, nameupdate![i].get('name'),
-                    nameupdate![i].get('desc'), nameupdate![i].get('sex'),
-                    nameupdate![i].get('no_cat'),
-                    nameupdate![i].get('category'),
-                    nameupdate![i].get('filter'),
-                    nameupdate![i].get('prefix') == true ? 1 : 0,
-                    nameupdate![i].get('middle') == true ? 1 : 0,
-                    nameupdate![i].get('sufix') == true ? 1 : 0,
-                    nameupdate![i].get('status'));
-                if (!dbListEmpty) favDb.update(name);
-              }
-              prefs.setLastNameUpd(DateTime.now().toIso8601String());
-            }
-            return FutureBuilder(
-              future: getBranches(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
-                  return Container(
-                    color: Color(0xffFF8C42),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SpinKitPulse(
-                          color: Colors.white,
-                        ),
-                      ],
+
+                inputDecorationTheme: InputDecorationTheme(
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(
+                      color: Theme.of(context).dividerColor,
                     ),
-                  );
+                  ),
+                  border: UnderlineInputBorder(
+                    borderSide: BorderSide(
+                      color: Theme.of(context).dividerColor,
+                    ),
+                  ),
+                  focusedBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(
+                      color: Color(0xffFF8C42),
+                      width: 3,
+                    ),
+                  ),
+                ),
+
+                colorScheme: ColorScheme.fromSwatch().copyWith(
+                  background: Color(0xff410B13),
+                  error: const Color(0xffE4572E),
+                ),
+              ),
+
+              initialRoute: prefs.getFirstlaunch == false ? '/home' : '/',
+              onGenerateRoute: (RouteSettings settings) {
+                switch (settings.name) {
+                  case '/':
+                    return SlideLeftRoute(page: Onboarding());
+                  case '/updpregnancy':
+                    return SlideUpRoute(page: UpdPregnancy());
+                  case '/monitoring':
+                    return SlideUpRoute(page: Monitoring());
+                  case '/viewarticle':
+                    return SlideLeftRoute(page: ViewArticle());
+                  case '/babysname':
+                    return SlideUpRoute(page: BabysName());
+                  case '/nameresult':
+                    return SlideLeftRoute(page: NameResult());
+                  case '/namecollection':
+                    return SlideLeftRoute(page: NameCollection());
+                  case '/favname':
+                    return SlideLeftRoute(page: FavName());
+                  case '/home':
+                    return SlideUpRoute(page: Home());
+                  case '/features':
+                    return SlideDownRoute(page: Features());
+                  case '/search':
+                    return NoSlideRoute(page: Search());
+                  case '/aqiqah':
+                    return SlideUpRoute(page: Aqiqah());
+                  case '/checkout':
+                    return SlideLeftRoute(page: Checkout());
+                  case '/package':
+                    return SlideLeftRoute(page: Package());
+                  case '/closetopackage':
+                    return SlideDownRoute(page: Package());
+                  case '/favorites':
+                    return SlideLeftRoute(page: Favorites());
+                  case '/closetofavorites':
+                    return SlideDownRoute(page: Favorites());
+                  case '/history':
+                    return SlideLeftRoute(page: History());
+                  case '/testimoni':
+                    return SlideLeftRoute(page: Testimoni());
+                  case '/branch':
+                    return SlideLeftRoute(page: Branch());
+                  case '/branchlist':
+                    return SlideLeftRoute(page: BranchList());
+                  case '/articles':
+                    return SlideUpRoute(page: Articles());
+                  case '/register':
+                    return SlideUpRoute(page: const Register());
+                  case '/verification':
+                    return SlideLeftRoute(page: Verify());
+                  case '/profile':
+                    return SlideUpRoute(page: const Profile());
+                  case '/schedule':
+                    return SlideLeftRoute(page: const Schedule());
+                  case '/updSchedule':
+                    return SlideLeftRoute(page: const UpdSched());
+                  case '/todo':
+                    return SlideLeftRoute(page: const ToDo());
+                  case '/updTodo':
+                    return SlideLeftRoute(page: const UpdTodo());
+                  case '/updProfile':
+                    return SlideLeftRoute(page: const UpdProfile());
+                  case '/privacy':
+                    return SlideLeftRoute(page: const Privacy());
+                  case '/rules':
+                    return SlideLeftRoute(page: const Rules());
+                  case '/about':
+                    return SlideLeftRoute(page: const About());
+                  case '/newquestion':
+                    return SlideUpRoute(page: NewQuestion());
+                  case '/questionsList':
+                    return SlideUpRoute(page: QuestionsList());
+                  case '/questionView':
+                    return SlideLeftRoute(page: QuestionView());
+                  case '/notifications':
+                    return SlideDownRoute(page: const Notifications());
                 }
-                if (snapshot.connectionState == ConnectionState.done) {
-                  dbBranch = snapshot.data;
-                  branchDb.delete();
-                  for (int i=0; i < dbBranch!.length; i++) {
-                    branchDb.insert(
-                        int.parse(dbBranch![i]['id']),
-                        dbBranch![i]['name'],
-                        dbBranch![i]['description'],
-                        dbBranch![i]['address_1'],
-                        dbBranch![i]['address_2'],
-                        dbBranch![i]['phone_1'],
-                        dbBranch![i]['phone_2'],
-                        dbBranch![i]['email_1'],
-                        dbBranch![i]['email_2'],
-                        dbBranch![i]['image'],
-                        dbBranch![i]['latitude'],
-                        dbBranch![i]['longitude'],
-                        dbBranch![i]['direction']);
-                  }
-                  checkPermission();
-                }
-                return Sizer(
-                  builder: (context, orientation, deviceType) {
-                    return MaterialApp(
-                      title: appName,
-                      theme: ThemeData(
-                        // Keep the original Material 2 look; Flutter 3.16+ defaults to Material 3.
-                        useMaterial3: false,
-                        fontFamily: 'Ubuntu',
-
-                        highlightColor: Color(0xffFDDCC7),
-                        secondaryHeaderColor: Color(0xffFFC5A0),
-                        primaryColorLight: Color(0xffFFA971),
-                        primaryColor: Color(0xffFF8C42),
-                        dividerColor: Color(0xffD1D3D4),
-                        hintColor: Color(0xffCDCDCD),
-                        disabledColor: Color(0xffA7A7A7),
-                        shadowColor: Color(0x32000000),
-                        dialogBackgroundColor: Color(0x30000000),
-                        unselectedWidgetColor: Color(0xff757575),
-                        primaryColorDark: Color(0xff484848),
-
-                        textSelectionTheme: TextSelectionThemeData(
-                          cursorColor: Colors.black,
-                          selectionColor: Color(0xffFFC5A0),
-                          selectionHandleColor: Color(0xff410B13),
-                        ),
-
-                        inputDecorationTheme: InputDecorationTheme(
-                          enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Theme.of(context).dividerColor,
-                            ),
-                          ),
-                          border: UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Theme.of(context).dividerColor,
-                            ),
-                          ),
-                          focusedBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Color(0xffFF8C42),
-                              width: 3,
-                            ),
-                          ),
-                        ),
-
-                        colorScheme: ColorScheme.fromSwatch().copyWith(
-                          background: Color(0xff410B13),
-                          error: const Color(0xffE4572E),
-                        ),
-                      ),
-
-                      initialRoute: prefs.getFirstlaunch == false ? '/home' : '/',
-                      onGenerateRoute: (RouteSettings settings) {
-                        switch (settings.name) {
-                          case '/':
-                            return SlideLeftRoute(page: Onboarding());
-                          case '/updpregnancy':
-                            return SlideUpRoute(page: UpdPregnancy());
-                          case '/monitoring':
-                            return SlideUpRoute(page: Monitoring());
-                          case '/viewarticle':
-                            return SlideLeftRoute(page: ViewArticle());
-                          case '/babysname':
-                            return SlideUpRoute(page: BabysName());
-                          case '/nameresult':
-                            return SlideLeftRoute(page: NameResult());
-                          case '/namecollection':
-                            return SlideLeftRoute(page: NameCollection());
-                          case '/favname':
-                            return SlideLeftRoute(page: FavName());
-                          case '/home':
-                            return SlideUpRoute(page: Home());
-                          case '/features':
-                            return SlideDownRoute(page: Features());
-                          case '/search':
-                            return NoSlideRoute(page: Search());
-                          case '/aqiqah':
-                            return SlideUpRoute(page: Aqiqah());
-                          case '/checkout':
-                            return SlideLeftRoute(page: Checkout());
-                          case '/package':
-                            return SlideLeftRoute(page: Package());
-                          case '/closetopackage':
-                            return SlideDownRoute(page: Package());
-                          case '/favorites':
-                            return SlideLeftRoute(page: Favorites());
-                          case '/closetofavorites':
-                            return SlideDownRoute(page: Favorites());
-                          case '/history':
-                            return SlideLeftRoute(page: History());
-                          case '/testimoni':
-                            return SlideLeftRoute(page: Testimoni());
-                          case '/branch':
-                            return SlideLeftRoute(page: Branch());
-                          case '/branchlist':
-                            return SlideLeftRoute(page: BranchList());
-                          case '/articles':
-                            return SlideUpRoute(page: Articles());
-                          case '/register':
-                            return SlideUpRoute(page: const Register());
-                          case '/verification':
-                            return SlideLeftRoute(page: Verify());
-                          case '/profile':
-                            return SlideUpRoute(page: const Profile());
-                          case '/schedule':
-                            return SlideLeftRoute(page: const Schedule());
-                          case '/updSchedule':
-                            return SlideLeftRoute(page: const UpdSched());
-                          case '/todo':
-                            return SlideLeftRoute(page: const ToDo());
-                          case '/updTodo':
-                            return SlideLeftRoute(page: const UpdTodo());
-                          case '/updProfile':
-                            return SlideLeftRoute(page: const UpdProfile());
-                          case '/privacy':
-                            return SlideLeftRoute(page: const Privacy());
-                          case '/rules':
-                            return SlideLeftRoute(page: const Rules());
-                          case '/about':
-                            return SlideLeftRoute(page: const About());
-                          case '/newquestion':
-                            return SlideUpRoute(page: NewQuestion());
-                          case '/questionsList':
-                            return SlideUpRoute(page: QuestionsList());
-                          case '/questionView':
-                            return SlideLeftRoute(page: QuestionView());
-                          case '/notifications':
-                            return SlideDownRoute(page: const Notifications());
-                        }
-                        return null;
-                      },
-                    );
-                  },
-                );
+                return null;
               },
             );
           },

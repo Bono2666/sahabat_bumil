@@ -32,6 +32,8 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
   bool firstLoad = true;
   bool isSaving = false;
 
+  late final Future futProfile = getProfile();
+
   Future getProfile() async {
     var url = apiUri('get_profile.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
@@ -66,7 +68,7 @@ class _UpdPregnancyState extends State<UpdPregnancy> {
     ],
     child: Scaffold(
       body: FutureBuilder(
-        future: getProfile(),
+        future: futProfile, // once, not on every keystroke or date pick
         builder: (context, snapshot) {
           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
             return

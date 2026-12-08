@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -23,9 +24,35 @@ class _SearchState extends State<Search> {
   int forumNotEmpty = 0;
 
   Future getForum() async {
+    // Forum results are only shown for a keyword; an empty one would download
+    // every question (~350 KB) for nothing.
+    if (keySearch.trim().isEmpty) return [];
     var url = apiUri('get_search_forum.php', {'keyword': keySearch});
     var response = await http.get(url);
     return json.decode(response.body);
+  }
+
+  // Articles are loaded once and filtered on the phone while typing.
+  late final Future futArticles = FirebaseFirestore.instance.collection('article').get();
+  // Forum search runs once typing pauses, not for every letter.
+  Future futForum = Future.value([]);
+  Timer? searchDebounce;
+
+  void searchForum() {
+    searchDebounce?.cancel();
+    searchDebounce = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      setState(() {
+        futForum = getForum();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    searchDebounce?.cancel();
+    keyText.dispose();
+    super.dispose();
   }
 
   @override
@@ -36,7 +63,7 @@ class _SearchState extends State<Search> {
     ],
     child: Scaffold(
       body: FutureBuilder(
-        future: FirebaseFirestore.instance.collection('article').get(),
+        future: futArticles,
         builder: (context, snapshot) {
           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
             return Column(
@@ -59,7 +86,7 @@ class _SearchState extends State<Search> {
                 articleCount = 1;
           }
           return FutureBuilder(
-            future: getForum(),
+            future: futForum,
             builder: (context, snapshot) {
               if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                 return Column(
@@ -358,6 +385,7 @@ class _SearchState extends State<Search> {
                                         keySearch = str;
                                         articleCount = 0;
                                       });
+                                      searchForum();
                                     },
                                     autofocus: true,
                                     cursorColor: Colors.black,
@@ -405,6 +433,7 @@ class _SearchState extends State<Search> {
                                           keySearch = '';
                                           articleCount = 0;
                                         });
+                                        searchForum();
                                       },
                                       child: Image.asset(
                                         'images/ic_clear.png',
