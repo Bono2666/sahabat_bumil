@@ -11,12 +11,11 @@ import 'package:sahabat_bumil_v2/main.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
 import '../../db/history_db.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Checkout extends StatefulWidget {
   Future updTotalOrder(int total) async {
-    var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/post_total_order.php?id=' +
-        prefs.getIdProduct + '&order=' + total.toString();
-    await http.post(Uri.parse(url));
+    await http.post(apiUri('post_total_order.php', {'id': prefs.getIdProduct, 'order': total}));
   }
 
   Future addOrder(String date, String product, String qty, String customer) async {
@@ -53,14 +52,13 @@ class _CheckoutState extends State<Checkout> {
   }
 
   Future getSetup() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_setup.php');
+    var url = apiUri('get_setup.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getTotalOrder() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_total_order.php?id=' +
-        prefs.getIdProduct);
+    var url = apiUri('get_total_order.php', {'id': prefs.getIdProduct});
     var response = await http.get(url);
     return json.decode(response.body);
   }
@@ -68,9 +66,9 @@ class _CheckoutState extends State<Checkout> {
   Future getProdSingle(int id) async {
     var url;
     if (prefs.getIsSignIn)
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_prod_single.php?id=$id&phone=${prefs.getPhone}');
+      url = apiUri('get_prod_single.php', {'id': id, 'phone': prefs.getPhone});
     else
-      url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_prod_single.php?id=$id');
+      url = apiUri('get_prod_single.php', {'id': id});
     var response = await http.get(url);
     return json.decode(response.body);
   }

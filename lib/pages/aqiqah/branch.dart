@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../main.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Branch extends StatefulWidget {
   @override
@@ -21,8 +22,7 @@ class _BranchState extends State<Branch> {
   final Set<Marker> marker = {};
 
   Future getSingleBranch() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_single_branch.php?id=' +
-        prefs.getBranchId);
+    var url = apiUri('get_single_branch.php', {'id': prefs.getBranchId});
     var response = await http.get(url);
     return json.decode(response.body);
   }

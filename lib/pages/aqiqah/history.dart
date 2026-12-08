@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
 import '../../db/prods_db.dart';
 import '../../model/prods_model.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 int prodId = 1;
 String? waNumber;
@@ -36,13 +37,13 @@ class _HistoryState extends State<History> {
   }
 
   Future getSetup() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_setup.php');
+    var url = apiUri('get_setup.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getHistory() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_history.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_history.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }

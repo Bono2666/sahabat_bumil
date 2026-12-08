@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:http/http.dart' as http;
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Schedule extends StatefulWidget {
   const Schedule({Key? key}) : super(key: key);
@@ -23,13 +24,13 @@ class _ScheduleState extends State<Schedule> {
   int isDone = 0;
 
   Future getSchedule() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_schedule.php?phone=${prefs.getPhone}&date=${DateFormat('yyyy-MM-dd').format(_focusedDay)}');
+    var url = apiUri('get_schedule.php', {'phone': prefs.getPhone, 'date': DateFormat('yyyy-MM-dd').format(_focusedDay)});
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future updSchedule() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_check_sched.php?phone=${prefs.getPhone}&time=$_time&title=$_title&is_done=$isDone&date=${DateFormat('yyyy-MM-dd').format(_focusedDay)}');
+    var url = apiUri('upd_check_sched.php', {'phone': prefs.getPhone, 'time': _time, 'title': _title, 'is_done': isDone, 'date': DateFormat('yyyy-MM-dd').format(_focusedDay)});
     var response = await http.get(url);
     return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
@@ -234,7 +235,7 @@ class _ScheduleState extends State<Schedule> {
                                           ),
                                           SizedBox(width: 4.4.w,),
                                           InkWell(
-                                            onTap: () {
+                                            onTap: () async {
                                               _title = dbSchedule![index]['title'];
                                               _time = dbSchedule![index]['time'];
                                               if (dbSchedule![index]['is_done'] == '0') {
@@ -242,9 +243,12 @@ class _ScheduleState extends State<Schedule> {
                                               } else {
                                                 isDone = 0;
                                               }
-                                              setState(() {
-                                                updSchedule();
-                                              });
+                                              // Reload the list only after the server saved the tick,
+                                              // otherwise it can show (and re-toggle) the old state.
+                                              try {
+                                                await updSchedule();
+                                              } catch (_) {}
+                                              if (mounted) setState(() {});
                                             },
                                             child: SizedBox(
                                               width: 6.7.w,

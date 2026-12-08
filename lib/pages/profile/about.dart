@@ -6,6 +6,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class About extends StatefulWidget {
   const About({Key? key}) : super(key: key);
@@ -18,7 +19,7 @@ class _AboutState extends State<About> {
   List? dbAbout;
 
   Future getAbout() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_about.php');
+    var url = apiUri('get_about.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }

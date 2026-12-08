@@ -6,6 +6,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Privacy extends StatefulWidget {
   const Privacy({Key? key}) : super(key: key);
@@ -18,7 +19,7 @@ class _PrivacyState extends State<Privacy> {
   List? dbPrivacy;
 
   Future getPrivacy() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_privacy.php');
+    var url = apiUri('get_privacy.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }

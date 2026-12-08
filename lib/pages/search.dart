@@ -7,6 +7,7 @@ import 'package:sahabat_bumil_v2/main.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:keyboard_dismisser/keyboard_dismisser.dart';
 import 'package:http/http.dart' as http;
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Search extends StatefulWidget {
   @override
@@ -22,7 +23,7 @@ class _SearchState extends State<Search> {
   int forumNotEmpty = 0;
 
   Future getForum() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_search_forum.php?keyword=$keySearch');
+    var url = apiUri('get_search_forum.php', {'keyword': keySearch});
     var response = await http.get(url);
     return json.decode(response.body);
   }

@@ -48,6 +48,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'pages/forum/listquestions.dart';
 import 'pages/forum/questionview.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class PostHttpOverrides extends HttpOverrides{
   @override
@@ -99,25 +100,25 @@ class _MyThemeState extends State<MyTheme> {
   }
 
   Future getProducts() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_products.php');
+    var url = apiUri('get_products.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getPackages() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_packages.php');
+    var url = apiUri('get_packages.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getPromo() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_promo.php');
+    var url = apiUri('get_promo.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getBranches() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_branches.php');
+    var url = apiUri('get_branches.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }

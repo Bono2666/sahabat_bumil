@@ -9,6 +9,7 @@ import 'package:sahabat_bumil_v2/widgets/photo_preview.dart';
 import 'package:sahabat_bumil_v2/widgets/link_text.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class QuestionView extends StatefulWidget {
   const QuestionView({Key? key}) : super(key: key);
@@ -30,13 +31,13 @@ class _QuestionViewState extends State<QuestionView> {
   }
 
   Future getQuestion() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_single_question.php?id=${prefs.getQuestionId}');
+    var url = apiUri('get_single_question.php', {'id': prefs.getQuestionId});
     var response = await http.get(url);
     return json.decode(response.body);
   }
 
   Future getReply(String? id) async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_reply.php?id=$id');
+    var url = apiUri('get_reply.php', {'id': id});
     var response = await http.get(url);
     return json.decode(response.body);
   }
@@ -60,7 +61,7 @@ class _QuestionViewState extends State<QuestionView> {
     setState(() => isSending = true);
     String? error;
     try {
-      var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/add_reply.php');
+      var url = apiUri('add_reply.php');
       var req = http.MultipartRequest('POST', url);
       req.fields['phone'] = prefs.getPhone;
       req.fields['question'] = prefs.getQuestionId;
@@ -95,7 +96,7 @@ class _QuestionViewState extends State<QuestionView> {
   }
 
   Future updRead() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_read_notification.php?id=${prefs.getQuestionId}&phone=${prefs.getPhone}');
+    var url = apiUri('upd_read_notification.php', {'id': prefs.getQuestionId, 'phone': prefs.getPhone});
     var response = await http.get(url);
     return response.body; // plain-text reply ("Record updated successfully"), not JSON
   }
@@ -104,7 +105,7 @@ class _QuestionViewState extends State<QuestionView> {
   /// (The endpoint answers with plain text, not JSON.)
   Future<bool> updDeletedReply(String? id) async {
     try {
-      var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_deleted_reply.php?id=$id');
+      var url = apiUri('upd_deleted_reply.php', {'id': id});
       var response = await http.get(url).timeout(const Duration(seconds: 30));
       return response.statusCode == 200 && response.body.contains('successfully');
     } catch (_) {

@@ -8,6 +8,7 @@ import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:sahabat_bumil_v2/widgets/photo_preview.dart';
 import '../../main.dart';
 import 'package:http/http.dart' as http;
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class NewQuestion extends StatefulWidget {
   const NewQuestion({Key? key}) : super(key: key);
@@ -27,7 +28,7 @@ class _NewQuestionState extends State<NewQuestion> {
 
   Future getNotifications() async {
     if (prefs.getPhone.isEmpty) return [];
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_notifications.php?phone=${prefs.getPhone}');
+    var url = apiUri('get_notifications.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
     return json.decode(response.body);
   }
@@ -51,7 +52,7 @@ class _NewQuestionState extends State<NewQuestion> {
     setState(() => isSending = true);
     String? error;
     try {
-      var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/add_question.php');
+      var url = apiUri('add_question.php');
       var req = http.MultipartRequest('POST', url);
       req.fields['phone'] = prefs.getPhone;
       req.fields['title'] = title;

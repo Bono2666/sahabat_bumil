@@ -5,6 +5,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class Testimoni extends StatefulWidget {
   @override
@@ -15,7 +16,7 @@ class _TestimoniState extends State<Testimoni> {
   List? dbTestimoni;
 
   Future getTestimoni() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/get_testimoni.php');
+    var url = apiUri('get_testimoni.php');
     var response = await http.get(url);
     return json.decode(response.body);
   }

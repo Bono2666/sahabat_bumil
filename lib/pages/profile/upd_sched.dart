@@ -4,6 +4,7 @@ import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 import 'package:http/http.dart' as http;
 import '../../main.dart';
+import 'package:sahabat_bumil_v2/utils/api.dart';
 
 class UpdSched extends StatefulWidget {
   const UpdSched({Key? key}) : super(key: key);
@@ -22,21 +23,27 @@ class _UpdSchedState extends State<UpdSched> {
   final int _reminderInMin = 0;
 
   Future addSchedule() async {
-    var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_schedule.php';
-    await http.post(Uri.parse(url), body: {
-      'phone' : prefs.getPhone,
-      'date' : _scheduleDate,
-      'time' : _time.text,
-      'title' : _title.text,
-      'notes' : _notes.text,
-      'reminder' : _reminderInMin.toString(),
-    });
+    // Never throws: callers await it before leaving the page.
+    try {
+      var url = 'https://sahabataqiqah.co.id/sahabat_bumil/api/add_schedule.php';
+      await http.post(Uri.parse(url), body: {
+        'phone' : prefs.getPhone,
+        'date' : _scheduleDate,
+        'time' : _time.text,
+        'title' : _title.text,
+        'notes' : _notes.text,
+        'reminder' : _reminderInMin.toString(),
+      });
+    } catch (_) {}
   }
 
   Future updSchedule() async {
-    var url = Uri.parse('https://sahabataqiqah.co.id/sahabat_bumil/api/upd_single_sched.php?phone=${prefs.getPhone}&time=${prefs.getSchedTime}&title=${prefs.getSchedTitle}&date=${prefs.getSchedDate}&new_title=${_title.text}&new_date=$_scheduleDate&new_time=${_time.text}&new_notes=${_notes.text}');
-    var response = await http.get(url);
-    return response.body; // plain-text reply ("Record updated successfully"), not JSON
+    // Never throws: callers await it before leaving the page.
+    try {
+      var url = apiUri('upd_single_sched.php', {'phone': prefs.getPhone, 'time': prefs.getSchedTime, 'title': prefs.getSchedTitle, 'date': prefs.getSchedDate, 'new_title': _title.text, 'new_date': _scheduleDate, 'new_time': _time.text, 'new_notes': _notes.text});
+      var response = await http.get(url);
+      return response.body; // plain-text reply ("Record updated successfully"), not JSON
+    } catch (_) {}
   }
 
   @override
@@ -461,9 +468,9 @@ class _UpdSchedState extends State<UpdSched> {
                     InkWell(
                       onTap: () async {
                         if (prefs.getIsUpdSched) {
-                          updSchedule();
+                          await updSchedule();
                         } else {
-                          addSchedule();
+                          await addSchedule();
                         }
                         await Navigator.pushReplacementNamed(context, '/schedule');
                       },
