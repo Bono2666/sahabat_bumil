@@ -72,6 +72,13 @@ class FavDb {
     return result.toList();
   }
 
+  /// True when no names are stored yet (reads one row instead of the whole table).
+  Future<bool> isEmpty() async {
+    var dbClient = await db;
+    var result = await dbClient.rawQuery('SELECT 1 FROM $tableName LIMIT 1');
+    return result.isEmpty;
+  }
+
   Future<List> listAll() async {
     var dbClient = await db;
     var result = await dbClient.rawQuery('SELECT * FROM $tableName');

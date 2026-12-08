@@ -26,6 +26,8 @@ class _NewQuestionState extends State<NewQuestion> {
   bool isError = false;
   bool isSending = false;
 
+  late final Future futNotifications = getNotifications();
+
   Future getNotifications() async {
     if (prefs.getPhone.isEmpty) return [];
     var url = apiUri('get_notifications.php', {'phone': prefs.getPhone});
@@ -92,7 +94,7 @@ class _NewQuestionState extends State<NewQuestion> {
           }
         },
         child: FutureBuilder(
-          future: getNotifications(),
+          future: futNotifications, // once, not on every keystroke
           builder: (context, snapshot) {
             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
               return

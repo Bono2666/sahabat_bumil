@@ -30,6 +30,8 @@ class _UpdProfileState extends State<UpdProfile> {
   late Timer timer;
   int? _verified;
 
+  late final Future futProfile = getProfile();
+
   Future getProfile() async {
     var url = apiUri('get_profile.php', {'phone': prefs.getPhone});
     var response = await http.get(url);
@@ -70,7 +72,7 @@ class _UpdProfileState extends State<UpdProfile> {
       body: Stack(
         children: [
           FutureBuilder(
-            future: getProfile(),
+            future: futProfile, // once, not on every keystroke
             builder: (context, snapshot) {
               if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
                 return
