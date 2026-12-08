@@ -294,7 +294,8 @@ class _MyThemeState extends State<MyTheme> {
                   case '/favname':
                     return SlideLeftRoute(page: FavName());
                   case '/home':
-                    return SlideUpRoute(page: Home());
+                    // Named, so pages can return to Home with popUntil.
+                    return SlideUpRoute(page: Home(), settings: settings);
                   case '/features':
                     return SlideDownRoute(page: Features());
                   case '/search':
@@ -425,6 +426,7 @@ class SharedPrefs {
   String get getBackRoute => _prefs!.getString('backRoute') ?? '';
   String get getQuestionId => _prefs!.getString('questionid') ?? '';
   String get getAuthToken => _prefs!.getString('authToken') ?? '';
+  bool get getIsMidwife => _prefs!.getBool('isMidwife') ?? false;
 
   setFirstlaunch(bool value) => _prefs!.setBool('firstlaunch', value);
   setName(String value) => _prefs!.setString('name', value);
@@ -478,12 +480,14 @@ class SharedPrefs {
   setBackRoute(String value) => _prefs!.setString('backRoute', value);
   setQuestionId(String value) => _prefs!.setString('questionid', value);
   setAuthToken(String value) => _prefs!.setString('authToken', value);
+  setIsMidwife(bool value) => _prefs!.setBool('isMidwife', value);
 }
 
 class SlideUpRoute extends PageRouteBuilder {
   final Widget? page;
 
-  SlideUpRoute({this.page}) :super(
+  SlideUpRoute({this.page, RouteSettings? settings}) :super(
+        settings: settings,
         transitionDuration: Duration(seconds: 1),
         transitionsBuilder: (BuildContext context, Animation<double> animation, Animation<double> secAnimation, Widget child) {
           animation = CurvedAnimation(parent: animation, curve: Curves.elasticInOut);

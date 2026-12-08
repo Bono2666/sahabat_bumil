@@ -15,6 +15,60 @@ class Notifications extends StatefulWidget {
 
 class _NotificationsState extends State<Notifications> {
   List? dbNotifications;
+  // Midwives (admins) get the forum posts they haven't opened yet instead.
+  bool adminMode = false;
+  int adminTotal = 0;
+  bool markingAll = false;
+  late Future futNotifications = loadNotifications();
+
+  Future loadNotifications() async {
+    if (prefs.getIsMidwife) {
+      final admin = await getAdminNotifications();
+      if (admin != null) return admin;
+    }
+    return getNotifications();
+  }
+
+  /// null when the server doesn't accept this account as admin (or no login token).
+  Future<List?> getAdminNotifications() async {
+    try {
+      final response = await http.get(apiUri('adm_notif.php'), headers: authHeaders());
+      if (response.statusCode != 200) return null;
+      final data = json.decode(response.body);
+      adminMode = true;
+      adminTotal = data['total'] ?? 0;
+      return data['items'] as List;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> markAdminRead(Map<String, String> fields) async {
+    try {
+      await http.post(apiUri('adm_notif.php'), headers: authHeaders(), body: fields);
+    } catch (_) {}
+  }
+
+  Future<void> markAllRead() async {
+    setState(() => markingAll = true);
+    await markAdminRead({'all': '1'});
+    if (!mounted) return;
+    setState(() {
+      markingAll = false;
+      futNotifications = loadNotifications();
+    });
+  }
+
+  String notificationText(Map item) {
+    if (!adminMode) return 'Menanggapi pertanyaan Anda: "${item['title']}"';
+    final replies = item['new_replies'] ?? 0;
+    if (item['new_question'] == true) {
+      return replies > 0
+          ? 'Pertanyaan baru dengan $replies tanggapan: "${item['title']}"'
+          : 'Pertanyaan baru: "${item['title']}"';
+    }
+    return '$replies tanggapan baru: "${item['title']}"';
+  }
 
   Future getNotifications() async {
     if (prefs.getPhone.isEmpty) return [];
@@ -23,11 +77,27 @@ class _NotificationsState extends State<Notifications> {
     return json.decode(response.body);
   }
 
+  // The question view's back button opens this page again on top of itself, so a
+  // plain pop here went back to the question, which opened this page again, and
+  // so on. Go straight back to Home instead.
+  void backToHome() {
+    if (!Navigator.canPop(context)) {
+      Navigator.pushReplacementNamed(context, '/home');
+      return;
+    }
+    Navigator.popUntil(context, (route) => route.settings.name == '/home' || route.isFirst);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) backToHome();
+      },
+      child: Scaffold(
       body: FutureBuilder(
-        future: getNotifications(),
+        future: futNotifications,
         builder: (context, snapshot) {
           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
             return Column(
@@ -64,7 +134,40 @@ class _NotificationsState extends State<Notifications> {
                               color: Colors.black,
                             ),
                           ),
-                          SizedBox(height: 3.1.h,),
+                          SizedBox(height: adminMode && dbNotifications!.isNotEmpty ? 1.0.h : 3.1.h,),
+                          if (adminMode && dbNotifications!.isNotEmpty)
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 2.0.h),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      adminTotal > dbNotifications!.length
+                                          ? '${dbNotifications!.length} dari $adminTotal belum dibaca'
+                                          : '$adminTotal belum dibaca',
+                                      style: TextStyle(
+                                        color: Theme.of(context).unselectedWidgetColor,
+                                        fontSize: 10.0.sp,
+                                      ),
+                                    ),
+                                  ),
+                                  InkWell(
+                                    onTap: markingAll ? null : markAllRead,
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 1.0.h),
+                                      child: Text(
+                                        markingAll ? 'Menandai...' : 'Tandai semua dibaca',
+                                        style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
+                                          fontSize: 11.0.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -80,7 +183,10 @@ class _NotificationsState extends State<Notifications> {
                             child: Column(
                               children: [
                                 InkWell(
-                                  onTap: () {
+                                  onTap: () async {
+                                    // Admins: opening a post marks it (and its replies) read.
+                                    if (adminMode) await markAdminRead({'question': '${dbNotifications![index]['question']}'});
+                                    if (!context.mounted) return;
                                     prefs.setQuestionId(dbNotifications![index]['question']);
                                     prefs.setBackRoute('/notifications');
                                     Navigator.pushReplacementNamed(context, '/questionView');
@@ -161,7 +267,7 @@ class _NotificationsState extends State<Notifications> {
                                               ),
                                               SizedBox(height: 3.3.w,),
                                               Text(
-                                                'Menanggapi pertanyaan Anda: "${dbNotifications![index]['title']}"',
+                                                notificationText(dbNotifications![index]),
                                                 style: TextStyle(
                                                   color: Colors.black,
                                                   fontSize: 13.0.sp,
@@ -245,7 +351,7 @@ class _NotificationsState extends State<Notifications> {
                       ),
                       InkWell(
                         onTap: () {
-                          Navigator.pop(context);
+                          backToHome();
                         },
                         child: Container(
                           width: 19.0.w,
@@ -280,6 +386,7 @@ class _NotificationsState extends State<Notifications> {
           );
         },
       ),
+    ),
     );
   }
 }
