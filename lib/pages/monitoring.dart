@@ -14,6 +14,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/utils/api.dart';
+import 'package:sahabat_bumil_v2/utils/articles.dart';
 
 class Monitoring extends StatefulWidget {
   @override
@@ -24,13 +25,14 @@ class _MonitoringState extends State<Monitoring> {
   int currentPage = 0, totalDays = 0;
   String imageUrl = '', imgChecklist = '';
   PageController? pageController;
-  List<QueryDocumentSnapshot>? document, checkListData, listArticle;
+  List<QueryDocumentSnapshot>? document, checkListData;
+  List<Article>? listArticle;
   List? dbProfile;
   var db = ChecklistDb();
   // Loaded once per visit, all at the same time, not again on every rebuild
   // (each week swipe used to fetch the timeline, articles and profile again).
   late final Future futTimeline = FirebaseFirestore.instance.collection('timeline').get();
-  late final Future futArticle = FirebaseFirestore.instance.collection('article').get();
+  late final Future futArticle = ArticleRepo.all();
   late final Future futUser = getUser();
   late final Future<QuerySnapshot<Map<String, dynamic>>> checklistFuture = loadChecklist();
 
@@ -203,8 +205,7 @@ class _MonitoringState extends State<Monitoring> {
                 }
                 if (snapshot.connectionState == ConnectionState.done) {
                   if (listArticle == null) { // shuffle once, not on every week swipe
-                    listArticle = snapshot.data!.docs;
-                    listArticle!.shuffle();
+                    listArticle = List.of(snapshot.data as List<Article>)..shuffle();
                   }
                 }
                 return FutureBuilder(
@@ -964,7 +965,7 @@ class _MonitoringState extends State<Monitoring> {
                                                   ),
                                                   child: Container(
                                                     child: Image.network(
-                                                      listArticle![index].get('image'),
+                                                      listArticle![index].image,
                                                       height: 43.0.w,
                                                       width: 86.6.w,
                                                       fit: BoxFit.cover,
@@ -986,7 +987,7 @@ class _MonitoringState extends State<Monitoring> {
                                                 Padding(
                                                   padding: EdgeInsets.fromLTRB(3.8.w,5.0.w,3.8.w,5.6.w),
                                                   child: Text(
-                                                    listArticle![index].get('title'),
+                                                    listArticle![index].title,
                                                     style: TextStyle(
                                                       color: Theme.of(context).colorScheme.background,
                                                       fontSize: 13.0.sp,

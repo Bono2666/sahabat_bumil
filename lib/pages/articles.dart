@@ -1,7 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/main.dart';
+import 'package:sahabat_bumil_v2/utils/articles.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 
 class Articles extends StatefulWidget {
@@ -10,15 +10,13 @@ class Articles extends StatefulWidget {
 }
 
 class _ArticlesState extends State<Articles> {
-  List<QueryDocumentSnapshot>? document;
+  List<Article>? document;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: FutureBuilder(
-        future: FirebaseFirestore.instance
-            .collection('article')
-            .get(),
+        future: ArticleRepo.all(),
         builder: (context, snapshot) {
           if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
             return Column(
@@ -31,8 +29,8 @@ class _ArticlesState extends State<Articles> {
             );
           }
           if (snapshot.connectionState == ConnectionState.done) {
-            document = snapshot.data!.docs;
-            document!.shuffle();
+            // Shuffle a copy once; the loaded list is shared with other pages.
+            document ??= List.of(snapshot.data!)..shuffle();
           }
           return Stack(
             children: [
@@ -101,8 +99,7 @@ class _ArticlesState extends State<Articles> {
                                           ),
                                           child: Container(
                                             child: Image.network(
-                                              document![index]
-                                                  .get('image'),
+                                              document![index].image,
                                               height: 43.0.w,
                                               width: 86.6.w,
                                               fit: BoxFit.cover,
@@ -136,8 +133,7 @@ class _ArticlesState extends State<Articles> {
                                               3.8.w,
                                               5.6.w),
                                           child: Text(
-                                            document![index]
-                                                .get('title'),
+                                            document![index].title,
                                             style: TextStyle(
                                               color: Theme.of(
                                                   context)

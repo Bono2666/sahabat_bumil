@@ -1,8 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/main.dart';
+import 'package:sahabat_bumil_v2/utils/articles.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -13,7 +13,7 @@ class ViewArticle extends StatefulWidget {
 }
 
 class _ViewArticleState extends State<ViewArticle> {
-  List<QueryDocumentSnapshot>? document, related;
+  List<Article>? document, related;
 
   // The article and the related list are requested at the same time.
   late Future futArticle, futRelated;
@@ -21,14 +21,9 @@ class _ViewArticleState extends State<ViewArticle> {
   @override
   void initState() {
     super.initState();
-    futArticle = FirebaseFirestore.instance
-        .collection('article')
-        .where(FieldPath.documentId, isEqualTo: prefs.getArticleId)
-        .get();
-    futRelated = FirebaseFirestore.instance
-        .collection('article')
-        .where(FieldPath.documentId, isNotEqualTo: prefs.getArticleId)
-        .get();
+    final id = prefs.getArticleId;
+    futArticle = ArticleRepo.all().then((all) => all.where((a) => a.id == id).toList());
+    futRelated = ArticleRepo.all().then((all) => all.where((a) => a.id != id).toList());
   }
 
   @override
@@ -48,7 +43,22 @@ class _ViewArticleState extends State<ViewArticle> {
             );
           }
           if (snapshot.connectionState == ConnectionState.done) {
-            document = snapshot.data!.docs;
+            document = snapshot.data as List<Article>;
+          }
+          if (document!.isEmpty) {
+            // Removed or hidden in the admin since the list was loaded.
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10.0.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Artikel ini sudah tidak tersedia.', textAlign: TextAlign.center),
+                    TextButton(onPressed: () => Navigator.pop(context), child: Text('Kembali')),
+                  ],
+                ),
+              ),
+            );
           }
           return FutureBuilder(
               future: futRelated,
@@ -65,8 +75,7 @@ class _ViewArticleState extends State<ViewArticle> {
                 }
                 if (snapshot.connectionState == ConnectionState.done) {
                   if (related == null) { // shuffle once, not on every rebuild
-                    related = snapshot.data!.docs;
-                    related!.shuffle();
+                    related = List.of(snapshot.data as List<Article>)..shuffle();
                   }
                 }
                 return Stack(
@@ -93,7 +102,7 @@ class _ViewArticleState extends State<ViewArticle> {
                                   bottomLeft: Radius.circular(60),
                                 ),
                                 child: Image.network(
-                                  document![0].get('image'),
+                                  document![0].image,
                                   height: 74.0.h,
                                   fit: BoxFit.cover,
                                   loadingBuilder: (context, child, loadingProgress) {
@@ -118,7 +127,7 @@ class _ViewArticleState extends State<ViewArticle> {
                               padding:
                               EdgeInsets.symmetric(horizontal: 6.6.w),
                               child: Text(
-                                document![0].get('title'),
+                                document![0].title,
                                 style: TextStyle(
                                   fontSize: 20.0.sp,
                                   fontWeight: FontWeight.w700,
@@ -132,7 +141,7 @@ class _ViewArticleState extends State<ViewArticle> {
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 5.0.w),
                               child: Html(
-                                data: document![0].get('content'),
+                                data: document![0].content,
                                 style: {
                                   'body': Style(
                                     fontSize: FontSize(1, Unit.rem),
@@ -249,8 +258,7 @@ class _ViewArticleState extends State<ViewArticle> {
                                                   ),
                                                   child: Container(
                                                     child: Image.network(
-                                                      related![index]
-                                                          .get('image'),
+                                                      related![index].image,
                                                       height: 43.0.w,
                                                       width: 86.6.w,
                                                       fit: BoxFit.cover,
@@ -284,8 +292,7 @@ class _ViewArticleState extends State<ViewArticle> {
                                                       3.8.w,
                                                       5.6.w),
                                                   child: Text(
-                                                    related![index]
-                                                        .get('title'),
+                                                    related![index].title,
                                                     // The card has a fixed height: room for two lines.
                                                     maxLines: 2,
                                                     overflow: TextOverflow.ellipsis,
@@ -374,7 +381,7 @@ class _ViewArticleState extends State<ViewArticle> {
                                             final box = context.findRenderObject() as RenderBox;
                                             SharePlus.instance.share(
                                               ShareParams(
-                                                text: document![0].get('share'),
+                                                text: document![0].share.isNotEmpty ? document![0].share : document![0].title,
                                                 sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
                                               ),
                                             );

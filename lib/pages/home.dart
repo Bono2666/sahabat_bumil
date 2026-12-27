@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:sahabat_bumil_v2/utils/api.dart';
+import 'package:sahabat_bumil_v2/utils/articles.dart';
 
 class Home extends StatefulWidget {
   @override
@@ -23,7 +24,8 @@ class _HomeState extends State<Home> {
   int currentPage = 0, totalDays = 0;
   String? imageUrl = '', imgChecklist = '', basecount = '', isAdmin = '0';
   PageController? pageController;
-  List<QueryDocumentSnapshot>? document, checkListData, listArticle, homeImage;
+  List<QueryDocumentSnapshot>? document, checkListData, homeImage;
+  List<Article>? listArticle;
   List? dbBranch, dbNotifications, dbQuestionNotif, dbQuestions, dbReply, dbProfile;
   List<_MenuItem> item = [
     _MenuItem('Pemantau', 'images/ic_bumil.png'),
@@ -135,7 +137,7 @@ class _HomeState extends State<Home> {
 
     futHome = FirebaseFirestore.instance.collection('home').get();
     futTimeline = FirebaseFirestore.instance.collection('timeline').get();
-    futArticle = FirebaseFirestore.instance.collection('article').get();
+    futArticle = ArticleRepo.all();
     futBranches = getBranches();
     futQuestions = getQuestions();
     futUser = getUser();
@@ -211,8 +213,7 @@ class _HomeState extends State<Home> {
                     }
                     if (snapshot.connectionState == ConnectionState.done) {
                       if (listArticle == null) { // shuffle once, not on every rebuild
-                        listArticle = snapshot.data!.docs;
-                        listArticle!.shuffle();
+                        listArticle = List.of(snapshot.data as List<Article>)..shuffle();
                       }
                     }
                     return FutureBuilder(
@@ -781,7 +782,7 @@ class _HomeState extends State<Home> {
                                                                         ),
                                                                         child: Container(
                                                                           child: Image.network(
-                                                                            listArticle![index].get('image'),
+                                                                            listArticle![index].image,
                                                                             height: 43.0.w,
                                                                             width: 86.6.w,
                                                                             fit: BoxFit.cover,
@@ -803,7 +804,7 @@ class _HomeState extends State<Home> {
                                                                       Padding(
                                                                         padding: EdgeInsets.fromLTRB(3.8.w,5.0.w,3.8.w,5.6.w),
                                                                         child: Text(
-                                                                          listArticle![index].get('title'),
+                                                                          listArticle![index].title,
                                                                           // The card has a fixed height: room for two lines.
                                                                           maxLines: 2,
                                                                           overflow: TextOverflow.ellipsis,
