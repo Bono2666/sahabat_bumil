@@ -1,0 +1,63 @@
+# Server: artikel Sahabat Bumil
+
+Artikel aplikasi disimpan di MySQL pada server API (`sahabataqiqah.co.id`), bukan
+lagi di Firestore. Folder ini berisi salinan kode yang terpasang di server, dengan
+susunan folder yang sama seperti di hosting (`~` = home akun hosting).
+
+| Di repo | Di server | Fungsi |
+|---|---|---|
+| `private/articles.php` | `~/sahabat_bumil_private/articles.php` | Sesi admin, CSRF, pembersih HTML, simpan gambar |
+| `private/articles_schema.sql` | `~/sahabat_bumil_private/articles_schema.sql` | Tabel `articles` |
+| `public_html/sahabat_bumil/api/get_articles.php` | `~/public_html/sahabat_bumil/api/` | Endpoint publik untuk aplikasi |
+| `public_html/sahabat_bumil/admin/` | `~/public_html/sahabat_bumil/admin/` | Web admin artikel |
+| `tools/import_firestore_articles.php` | (sekali jalan) | Impor koleksi `article` dari Firestore |
+
+`articles.php` memakai `auth.php` dan `config.php` yang sudah ada di
+`~/sahabat_bumil_private/`. Kedua berkas itu berisi kredensial, jadi **tidak**
+disimpan di repo.
+
+## Web admin
+
+- Alamat: https://sahabataqiqah.co.id/sahabat_bumil/admin/
+- Login dengan kode WhatsApp lewat `send_otp.php` / `verify_otp.php` milik aplikasi.
+  Token aplikasi yang didapat ditukar menjadi sesi admin (`login.php`), lalu
+  langsung dicabut. Perangkat Fonnte harus tersambung agar kode terkirim.
+- Hanya akun dengan `profile.midwife = 1` yang boleh masuk. Akses dicek ulang di
+  setiap halaman, jadi mengosongkan kolom itu langsung mencabut akses.
+- Sesi berlaku 8 jam, disimpan di `~/sahabat_bumil_private/sessions` (0700).
+- Isi artikel dibersihkan saat disimpan: hanya `b/strong, i/em, u, br, p, h1–h4,
+  ul/ol/li, blockquote` dan `a href` (http/https/mailto/tel) yang dipertahankan.
+- Gambar: JPG/PNG/WEBP maks. 5 MB, diperkecil ke lebar 1200 px. PNG disimpan
+  sebagai WEBP (sekitar 10x lebih kecil, transparansi tetap). Gambar hasil unggahan
+  admin (`article_YYYYMMDD_*.ext`) dihapus otomatis jika diganti atau artikelnya
+  dihapus. Gambar artikel lama tidak pernah disentuh.
+
+## Endpoint aplikasi
+
+`GET /sahabat_bumil/api/get_articles.php` mengembalikan artikel berstatus tayang,
+terbaru dulu: `[{id, title, image, content, week, share, updated_at}]`.
+`?id=N` mengembalikan satu artikel. Respons di-cache 5 menit
+(`Cache-Control: max-age=300`).
+
+## Memasang perubahan
+
+PHP di hosting tidak bisa menjalankan `exec`, jadi berkas diunggah lewat SSH:
+
+```sh
+ssh aqiqahon 'cat > ~/public_html/sahabat_bumil/admin/edit.php' < backend/public_html/sahabat_bumil/admin/edit.php
+ssh aqiqahon 'php -l ~/public_html/sahabat_bumil/admin/edit.php'
+```
+
+Setelah mengubah CSS/JS, naikkan angka `?v=` di `sb_admin_page_start()` /
+`sb_admin_page_end()` agar browser memuat versi baru.
+
+## Impor dari Firestore (sudah dijalankan 27 Des 2026, 54 artikel)
+
+Isi artikel lama disimpan apa adanya; `legacy_id` menyimpan ID dokumen Firestore,
+jadi menjalankan ulang tidak menggandakan data.
+
+```sh
+curl -s "https://firestore.googleapis.com/v1/projects/<project>/databases/(default)/documents/article?pageSize=300&key=<api key>" > articles.json
+ssh aqiqahon 'cat > /tmp/imp.php' < backend/tools/import_firestore_articles.php
+ssh aqiqahon 'php /tmp/imp.php; rm /tmp/imp.php' < articles.json
+```
