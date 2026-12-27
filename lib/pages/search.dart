@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/main.dart';
@@ -9,6 +8,7 @@ import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:keyboard_dismisser/keyboard_dismisser.dart';
 import 'package:http/http.dart' as http;
 import 'package:sahabat_bumil_v2/utils/api.dart';
+import 'package:sahabat_bumil_v2/utils/articles.dart';
 
 class Search extends StatefulWidget {
   @override
@@ -18,7 +18,7 @@ class Search extends StatefulWidget {
 class _SearchState extends State<Search> {
   var keyText = TextEditingController();
   String keySearch = '';
-  List<QueryDocumentSnapshot>? listArticle;
+  List<Article>? listArticle;
   List? dbForum;
   int articleCount = 0;
   int forumNotEmpty = 0;
@@ -33,7 +33,7 @@ class _SearchState extends State<Search> {
   }
 
   // Articles are loaded once and filtered on the phone while typing.
-  late final Future futArticles = FirebaseFirestore.instance.collection('article').get();
+  late final Future futArticles = ArticleRepo.all();
   // Forum search runs once typing pauses, not for every letter.
   Future futForum = Future.value([]);
   Timer? searchDebounce;
@@ -76,12 +76,12 @@ class _SearchState extends State<Search> {
             );
           }
           if (snapshot.connectionState == ConnectionState.done)
-            listArticle = snapshot.data!.docs;
+            listArticle = snapshot.data as List<Article>;
           if (articleCount == 0) {
             for (int i = 0; i < listArticle!.length; i++)
-              if ((listArticle![i].get('title').toString().toLowerCase()
+              if ((listArticle![i].title.toLowerCase()
                   .contains(keySearch.toLowerCase()) ||
-                  listArticle![i].get('content').toString().toLowerCase()
+                  listArticle![i].content.toLowerCase()
                       .contains(keySearch.toLowerCase())) && keySearch != '')
                 articleCount = 1;
           }
@@ -228,9 +228,9 @@ class _SearchState extends State<Search> {
                           physics: NeverScrollableScrollPhysics(),
                           padding: EdgeInsets.only(top: 0),
                           itemBuilder: (context, index) {
-                            if ((listArticle![index].get('title').toString().toLowerCase()
+                            if ((listArticle![index].title.toLowerCase()
                                 .contains(keySearch.toLowerCase()) ||
-                                listArticle![index].get('content').toString().toLowerCase()
+                                listArticle![index].content.toLowerCase()
                                     .contains(keySearch.toLowerCase())) && keySearch != '') {
                               return Column(
                                 children: [
@@ -244,7 +244,7 @@ class _SearchState extends State<Search> {
                                             borderRadius: BorderRadius.all(Radius.circular(12)),
                                             child: Container(
                                               child: Image.network(
-                                                listArticle![index].get('image'),
+                                                listArticle![index].image,
                                                 height: 13.3.w,
                                                 width: 13.3.w,
                                                 fit: BoxFit.cover,
@@ -266,7 +266,7 @@ class _SearchState extends State<Search> {
                                           SizedBox(width: 4.4.w,),
                                           Flexible(
                                             child: Text(
-                                              listArticle![index].get('title'),
+                                              listArticle![index].title,
                                               overflow: TextOverflow.ellipsis,
                                               maxLines: 2,
                                               style: TextStyle(
