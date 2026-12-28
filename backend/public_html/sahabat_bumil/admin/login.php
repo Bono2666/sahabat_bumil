@@ -44,7 +44,8 @@ if (!empty($_SESSION['admin_phone'])) {
 sb_admin_page_start('Masuk');
 ?>
 <section class="login card">
-  <div class="brand big"><span class="dot"></span>Sahabat Bumil</div>
+  <div class="app-icon"><img src="assets/logo.png" alt=""></div>
+  <div class="brand big">Sahabat Bumil</div>
   <h1>Admin Artikel</h1>
   <p class="muted">Masuk dengan nomor WhatsApp akun bidan/admin Sahabat Bumil. Kode verifikasi dikirim lewat WhatsApp.</p>
   <?php if (isset($_GET['denied'])): ?>

@@ -53,25 +53,19 @@ sb_admin_page_start('Daftar Artikel', $phone);
   <?php if (!$drafts): ?>
     <p class="muted">Tidak ada draf. Draf baru ditulis otomatis setiap Senin dan Kamis pagi.</p>
   <?php else: ?>
-    <div class="list">
+    <div class="cards">
       <?php foreach ($drafts as $d):
           $thumb = (string) (get_the_post_thumbnail_url($d, 'medium') ?: '');
           [$cls, $label] = sb_wp_state($d); ?>
-        <a class="row card" href="review.php?id=<?= (int) $d->ID ?>">
-          <?php if ($thumb !== ''): ?>
-            <img src="<?= sb_h($thumb) ?>" alt="" loading="lazy">
-          <?php else: ?>
-            <span class="noimg">Tanpa gambar</span>
-          <?php endif; ?>
-          <span class="info">
-            <span class="title"><?= sb_h(sb_wp_title($d)) ?></span>
-            <span class="meta">
-              <?= get_post_meta($d->ID, '_sb_drafted_by', true) === 'claude' ? 'Ditulis Claude' : 'Draf website' ?> ·
-              <?= number_format(str_word_count(wp_strip_all_tags($d->post_content)), 0, ',', '.') ?> kata ·
-              dibuat <?= sb_h(get_the_date('d/m/Y H:i', $d)) ?>
-            </span>
+        <a class="acard" href="review.php?id=<?= (int) $d->ID ?>">
+          <span class="img"><?php if ($thumb !== ''): ?><img src="<?= sb_h($thumb) ?>" alt="" loading="lazy"><?php endif; ?>
+            <span class="badge <?= sb_h($cls) ?>"><?= sb_h($label) ?></span></span>
+          <span class="title"><?= sb_h(sb_wp_title($d)) ?></span>
+          <span class="meta">
+            <?= get_post_meta($d->ID, '_sb_drafted_by', true) === 'claude' ? 'Ditulis Claude' : 'Draf website' ?> ·
+            <?= number_format(str_word_count(wp_strip_all_tags($d->post_content)), 0, ',', '.') ?> kata ·
+            <?= sb_h(get_the_date('d/m/Y', $d)) ?>
           </span>
-          <span class="badge <?= sb_h($cls) ?>"><?= sb_h($label) ?></span>
         </a>
       <?php endforeach; ?>
     </div>
@@ -93,23 +87,17 @@ sb_admin_page_start('Daftar Artikel', $phone);
 <?php if (!$rows): ?>
   <div class="card empty">Belum ada artikel yang cocok.</div>
 <?php else: ?>
-<div class="list">
+<div class="cards">
   <?php foreach ($rows as $r): ?>
-    <a class="row card" href="<?= $r['wp_post_id'] ? 'review.php?id=' . (int) $r['wp_post_id'] : 'edit.php?id=' . (int) $r['id'] ?>">
-      <?php if ($r['image'] !== ''): ?>
-        <img src="<?= sb_h($r['image']) ?>" alt="" loading="lazy">
-      <?php else: ?>
-        <span class="noimg">Tanpa gambar</span>
-      <?php endif; ?>
-      <span class="info">
-        <span class="title"><?= sb_h($r['title']) ?></span>
-        <span class="meta">
-          <?= $r['week'] !== null ? 'Pekan ' . (int) $r['week'] . ' · ' : '' ?>
-          <?= number_format((int) $r['len'] / 1000, 1, ',', '.') ?> rb karakter ·
-          diubah <?= sb_h(date('d/m/Y H:i', strtotime((string) $r['updated_at']))) ?><?= $r['wp_post_id'] ? ' · dari website' : '' ?>
-        </span>
+    <a class="acard" href="<?= $r['wp_post_id'] ? 'review.php?id=' . (int) $r['wp_post_id'] : 'edit.php?id=' . (int) $r['id'] ?>">
+      <span class="img"><?php if ($r['image'] !== ''): ?><img src="<?= sb_h($r['image']) ?>" alt="" loading="lazy"><?php endif; ?>
+        <span class="badge <?= (int) $r['published'] ? 'on' : 'off' ?>"><?= (int) $r['published'] ? 'Tayang' : 'Draf' ?></span></span>
+      <span class="title"><?= sb_h($r['title']) ?></span>
+      <span class="meta">
+        <?= $r['week'] !== null ? 'Pekan ' . (int) $r['week'] . ' · ' : '' ?>
+        <?= number_format((int) $r['len'] / 1000, 1, ',', '.') ?> rb karakter ·
+        <?= sb_h(date('d/m/Y', strtotime((string) $r['updated_at']))) ?><?= $r['wp_post_id'] ? ' · dari website' : '' ?>
       </span>
-      <span class="badge <?= (int) $r['published'] ? 'on' : 'off' ?>"><?= (int) $r['published'] ? 'Tayang' : 'Draf' ?></span>
     </a>
   <?php endforeach; ?>
 </div>

@@ -37,6 +37,11 @@ disimpan di repo.
   Sampah WordPress), atau **Simpan & minta gambar baru** (Mac membuatnya ulang
   dalam 30 menit). Artikel aplikasi yang berasal dari website dibuka di halaman
   ini juga, karena perubahan di `edit.php` akan tertimpa saat sinkron berikutnya.
+- Tampilan mengikuti aplikasi: font Ubuntu, warna tema `lib/main.dart`, logo dan ikon
+  dari `images/`. Pratinjau di `edit.php`/`review.php` (`sb_admin_preview()`) meniru
+  `lib/pages/viewarticle.dart` pada layar 360 dp. Di aplikasi `<h3>` adalah **teks
+  Arab** (rata kanan, huruf Utsmani), jadi editor memakai tombol "Arab" untuk itu dan
+  H2/H4 untuk subjudul.
 - Isi artikel dibersihkan saat disimpan: hanya `b/strong, i/em, u, br, p, h1–h4,
   ul/ol/li, blockquote` dan `a href` (http/https/mailto/tel) yang dipertahankan.
 - Gambar: JPG/PNG/WEBP maks. 5 MB, diperkecil ke lebar 1200 px. PNG disimpan
