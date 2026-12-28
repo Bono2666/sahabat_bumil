@@ -311,3 +311,47 @@ function sb_article_drop_image(string $url): void
         @unlink(SB_ARTICLE_IMG_DIR . '/' . $name);
     }
 }
+
+/**
+ * Mirrors a published post from the WordPress site (category "Tips Ibu
+ * Hamil") into the app. Called by the WordPress mu-plugin
+ * sahabat-bumil-articles.php, which runs on the same server.
+ *
+ * @param array{wp_post_id:int,title:string,content:string,image:string,share:string,week:?int} $post
+ */
+function sb_article_upsert_from_wp(array $post): int
+{
+    $title = mb_substr(trim($post['title']), 0, 255);
+    $content = sb_article_sanitize($post['content']);
+    $week = $post['week'];
+    $db = sb_db();
+    $st = $db->prepare(
+        'INSERT INTO articles (wp_post_id, title, image, content, week, share, published, updated_by)
+         VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+         ON DUPLICATE KEY UPDATE title = VALUES(title), image = VALUES(image), content = VALUES(content),
+           week = VALUES(week), share = VALUES(share), published = 1, updated_by = VALUES(updated_by)'
+    );
+    $by = 'wordpress';
+    $st->bind_param('isssiss', $post['wp_post_id'], $title, $post['image'], $content, $week, $post['share'], $by);
+    $st->execute();
+    $st = $db->prepare('SELECT id FROM articles WHERE wp_post_id = ?');
+    $st->bind_param('i', $post['wp_post_id']);
+    $st->execute();
+    return (int) ($st->get_result()->fetch_assoc()['id'] ?? 0);
+}
+
+/** Hides the app copy of a WordPress post that was unpublished, moved or deleted. */
+function sb_article_unpublish_wp(int $wpPostId): void
+{
+    $by = 'wordpress';
+    $st = sb_db()->prepare('UPDATE articles SET published = 0, updated_by = ? WHERE wp_post_id = ? AND published = 1');
+    $st->bind_param('si', $by, $wpPostId);
+    $st->execute();
+}
+
+/** Titles already in the app, so new drafts do not repeat a topic. */
+function sb_article_titles(): array
+{
+    $res = sb_db()->query('SELECT title FROM articles ORDER BY created_at DESC');
+    return array_column($res->fetch_all(MYSQLI_ASSOC), 'title');
+}

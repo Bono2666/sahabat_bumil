@@ -61,3 +61,13 @@ curl -s "https://firestore.googleapis.com/v1/projects/<project>/databases/(defau
 ssh aqiqahon 'cat > /tmp/imp.php' < backend/tools/import_firestore_articles.php
 ssh aqiqahon 'php /tmp/imp.php; rm /tmp/imp.php' < articles.json
 ```
+
+## WordPress bridge (artikel terjadwal)
+
+- `wordpress/plugins/sahabat-bumil-articles/` → `~/public_html/wp-content/plugins/` (mu-plugins is write-locked by the host; the Novamira sandbox is in safe mode).
+  - Novamira abilities: `sahabat-bumil/list-articles`, `sahabat-bumil/create-draft`, `sahabat-bumil/set-draft-image`.
+  - Posts in category Tips Ibu Hamil (id 88) that are published with a featured image are copied into `articles` (`wp_post_id`), and hidden again when unpublished or trashed. `share` is the post permalink.
+  - Week field `sb_week` via ACF on the post edit screen.
+- `tools/migrate_wp_post_id.php` adds `articles.wp_post_id` (backs up to `articles_bak_20261228` first).
+- `wordpress/article-routine-prompt.md`: the scheduled drafting task (Mon & Thu 05:00 WIB).
+- The host forbids `eval`, so Novamira's execute-php ability does not work here; code goes in as files.
