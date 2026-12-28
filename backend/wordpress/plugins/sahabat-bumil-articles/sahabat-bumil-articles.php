@@ -201,6 +201,20 @@ function sba_attach_image(int $post_id, array $input)
     } else {
         return new WP_Error('no_image', 'Kirim image_url atau image_base64.');
     }
+    return sba_attach_file($post_id, $tmp, (string) ($input['image_alt'] ?? ''));
+}
+
+/**
+ * Moves an image file into the Media Library and makes it the post's featured
+ * image. Used by the abilities and by tools/wp_article_images.php (CLI).
+ *
+ * @return int|WP_Error attachment id
+ */
+function sba_attach_file(int $post_id, string $tmp, string $alt = '', string $source = '')
+{
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
 
     $mime = wp_get_image_mime($tmp);
     $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime] ?? null;
@@ -215,9 +229,12 @@ function sba_attach_image(int $post_id, array $input)
         @unlink($tmp);
         return $att_id;
     }
-    $alt = sanitize_text_field((string) ($input['image_alt'] ?? '')) ?: get_the_title($post_id);
+    $alt = sanitize_text_field($alt) ?: get_the_title($post_id);
     update_post_meta($att_id, '_wp_attachment_image_alt', $alt);
     update_post_meta($att_id, '_sb_generated', 1);
+    if ($source !== '') {
+        update_post_meta($att_id, '_sb_image_source', sanitize_text_field($source));
+    }
     set_post_thumbnail($post_id, $att_id);
     return $att_id;
 }
@@ -302,6 +319,9 @@ function sba_ability_create(array $input)
         update_post_meta($post_id, 'rank_math_focus_keyword', sanitize_text_field((string) $input['focus_keyword']));
     }
     update_post_meta($post_id, '_sb_drafted_by', 'claude');
+    if (!empty($input['image_prompt'])) {
+        update_post_meta($post_id, '_sb_image_prompt', sanitize_textarea_field((string) $input['image_prompt']));
+    }
 
     $image = null;
     if (!empty($input['image_url']) || !empty($input['image_base64'])) {
@@ -377,6 +397,7 @@ add_action('wp_abilities_api_init', static function (): void {
                 'week' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 42, 'description' => 'Minggu kehamilan 1-42 bila spesifik; hilangkan untuk artikel umum.'],
                 'meta_description' => ['type' => 'string', 'description' => 'Ringkasan SEO, maks 160 karakter.'],
                 'focus_keyword' => ['type' => 'string', 'description' => 'Kata kunci utama untuk Rank Math.'],
+                'image_prompt' => ['type' => 'string', 'description' => 'Adegan ilustrasi untuk Gambar Unggulan, Bahasa Inggris, 1-3 kalimat: siapa, sedang apa, di mana. Gaya dan aturan busana syar\'i ditambahkan otomatis oleh pembuat gambar di Mac admin.'],
             ], $image_props),
             'required' => ['title', 'content'],
         ],
