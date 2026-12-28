@@ -53,6 +53,7 @@ $imageFailed = (int) get_post_meta($id, '_sb_image_attempts', true) >= 2;
 $sync = get_post_meta($id, '_sb_app_sync', true);
 $reviewedBy = (string) get_post_meta($id, '_sb_reviewed_by', true);
 [$stateClass, $stateLabel] = sb_wp_state($p);
+$appId = (int) get_post_meta($id, '_sb_app_article_id', true);
 
 sb_admin_page_start($published ? 'Ubah Artikel Website' : 'Tinjau Draf', $phone);
 ?>
@@ -133,8 +134,9 @@ sb_admin_page_start($published ? 'Ubah Artikel Website' : 'Tinjau Draf', $phone)
         <button type="button" data-cmd="italic" title="Miring (Ctrl+I)"><i>I</i></button>
         <span class="sep"></span>
         <button type="button" data-block="h2" title="Subjudul">H2</button>
-        <button type="button" data-block="h3" title="Subjudul kecil">H3</button>
+        <button type="button" data-block="h4" title="Subjudul kecil">H4</button>
         <button type="button" data-block="p" title="Paragraf biasa">¶</button>
+        <button type="button" data-block="h3" title="Teks Arab (ayat atau hadis): rata kanan dengan huruf Utsmani, seperti di aplikasi">Arab</button>
         <span class="sep"></span>
         <button type="button" data-cmd="insertUnorderedList" title="Daftar berpoin">• Daftar</button>
         <button type="button" data-cmd="insertOrderedList" title="Daftar bernomor">1. Daftar</button>
@@ -161,18 +163,7 @@ sb_admin_page_start($published ? 'Ubah Artikel Website' : 'Tinjau Draf', $phone)
     </div>
   </form>
 
-  <aside class="preview">
-    <div class="phone">
-      <div class="screen">
-        <img id="pv-img" src="<?= sb_h($image) ?>" alt="" <?= $image === '' ? 'hidden' : '' ?>>
-        <div class="pv-body">
-          <h2 id="pv-title"><?= sb_h($title) ?></h2>
-          <div id="pv-content"><?= wp_kses_post($content) ?></div>
-        </div>
-      </div>
-    </div>
-    <p class="hint center">Pratinjau tampilan di aplikasi</p>
-  </aside>
+  <?php sb_admin_preview($image, (string) $title, wp_kses_post($content), sb_admin_related((int) ($appId ?? 0))); ?>
 </div>
 
 <?php if (!$published): ?>

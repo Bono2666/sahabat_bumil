@@ -285,10 +285,14 @@ function sb_admin_page_start(string $title, ?string $phone = null): void
     echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow">'
+        . '<meta name="theme-color" content="#FF8C42">'
         . '<title>' . sb_h($title) . ' · Admin Artikel Sahabat Bumil</title>'
-        . '<link rel="stylesheet" href="assets/admin.css?v=5"></head><body>';
+        . '<link rel="icon" type="image/png" href="assets/icon.png">'
+        . '<link rel="preload" href="assets/fonts/Ubuntu-R.woff" as="font" type="font/woff" crossorigin>'
+        . '<link rel="stylesheet" href="assets/admin.css?v=6"></head><body' . ($phone === null ? ' class="bare"' : '') . '>';
     if ($phone !== null) {
-        echo '<header class="top"><a class="brand" href="index.php"><span class="dot"></span>Sahabat Bumil <small>Admin Artikel</small></a>'
+        echo '<header class="top"><a class="brand" href="index.php"><img class="logo" src="assets/logo.png" alt="">'
+            . '<span>Sahabat Bumil <small>Admin Artikel</small></span></a>'
             . '<div class="who"><span>' . sb_h(sb_admin_name($phone)) . '</span>'
             . '<form method="post" action="logout.php"><input type="hidden" name="csrf" value="' . sb_h(sb_csrf_token()) . '">'
             . '<button class="link" type="submit">Keluar</button></form></div></header>';
@@ -304,9 +308,52 @@ function sb_admin_page_end(string $script = ''): void
 {
     echo '</main>';
     if ($script !== '') {
-        echo '<script src="assets/' . sb_h($script) . '?v=5"></script>';
+        echo '<script src="assets/' . sb_h($script) . '?v=6"></script>';
     }
     echo '</body></html>';
+}
+
+/** Up to 3 random published app articles, for the "Artikel lainnya" row of the preview. */
+function sb_admin_related(int $excludeAppId = 0): array
+{
+    $st = sb_db()->prepare("SELECT title, image FROM articles WHERE published = 1 AND id <> ? AND image <> '' ORDER BY RAND() LIMIT 3");
+    $st->bind_param('i', $excludeAppId);
+    $st->execute();
+    return $st->get_result()->fetch_all(MYSQLI_ASSOC);
+}
+
+/**
+ * Phone preview that mirrors the app's article screen (lib/pages/viewarticle.dart).
+ * $contentHtml must already be sanitized. editor.js updates #pv-img, #pv-title
+ * and #pv-content while typing.
+ */
+function sb_admin_preview(string $image, string $title, string $contentHtml, array $related): void
+{
+    ?>
+  <aside class="preview">
+    <div class="phone">
+      <div class="app-screen">
+        <div class="app-scroll">
+          <div class="app-hero"><img id="pv-img" src="<?= sb_h($image) ?>" alt="" <?= $image === '' ? 'hidden' : '' ?>></div>
+          <h1 class="app-title" id="pv-title"><?= sb_h($title) ?></h1>
+          <div class="app-body" id="pv-content"><?= $contentHtml ?></div>
+          <?php if ($related): ?>
+            <div class="app-more"><img src="assets/ic_article.png" alt="">Artikel lainnya</div>
+            <div class="app-related">
+              <?php foreach ($related as $r): ?>
+                <div class="app-card"><div class="img"><img src="<?= sb_h($r['image']) ?>" alt="" loading="lazy"></div><p><?= sb_h($r['title']) ?></p></div>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
+          <div class="app-end"></div>
+        </div>
+        <div class="app-back" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="app-share" aria-hidden="true"><span></span><img src="assets/ic_share.png" alt=""></div>
+      </div>
+    </div>
+    <p class="hint center">Pratinjau persis seperti di aplikasi</p>
+  </aside>
+<?php
 }
 
 /**

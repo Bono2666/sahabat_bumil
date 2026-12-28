@@ -157,6 +157,7 @@ sb_admin_page_start($isNew ? 'Artikel Baru' : 'Ubah Artikel', $phone);
         <button type="button" data-block="h2" title="Subjudul">H2</button>
         <button type="button" data-block="h4" title="Subjudul kecil">H4</button>
         <button type="button" data-block="p" title="Paragraf biasa">¶</button>
+        <button type="button" data-block="h3" title="Teks Arab (ayat atau hadis): rata kanan dengan huruf Utsmani, seperti di aplikasi">Arab</button>
         <span class="sep"></span>
         <button type="button" data-cmd="insertUnorderedList" title="Daftar berpoin">• Daftar</button>
         <button type="button" data-cmd="insertOrderedList" title="Daftar bernomor">1. Daftar</button>
@@ -178,18 +179,7 @@ sb_admin_page_start($isNew ? 'Artikel Baru' : 'Ubah Artikel', $phone);
     </div>
   </form>
 
-  <aside class="preview">
-    <div class="phone">
-      <div class="screen">
-        <img id="pv-img" src="<?= sb_h($article['image']) ?>" alt="" <?= $article['image'] === '' ? 'hidden' : '' ?>>
-        <div class="pv-body">
-          <h2 id="pv-title"><?= sb_h($article['title']) ?></h2>
-          <div id="pv-content"><?= $article['content'] ?></div>
-        </div>
-      </div>
-    </div>
-    <p class="hint center">Pratinjau tampilan di aplikasi</p>
-  </aside>
+  <?php sb_admin_preview((string) $article['image'], (string) $article['title'], (string) $article['content'], sb_admin_related((int) $article['id'])); ?>
 </div>
 
 <?php if (!$isNew): ?>

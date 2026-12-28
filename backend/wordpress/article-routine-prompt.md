@@ -26,8 +26,11 @@ mengubah apa pun selain itu di WordPress. Jangan pernah menerbitkan artikel.
 3. Tulis artikel:
    - Bahasa Indonesia yang hangat, sederhana, Islami secukupnya (boleh satu ayat
      atau hadis yang relevan dan sahih, sebutkan sumbernya; jangan mengarang).
-   - 700-1.100 kata. HTML: `<p>`, `<h2>`, `<h3>`, `<ul>`, `<ol>`, `<li>`,
-     `<strong>`, `<em>`, `<blockquote>`. Tanpa gambar, tabel, atau `<h1>`.
+   - 700-1.100 kata. HTML: `<p>`, `<h2>` (subjudul), `<h4>` (subjudul kecil),
+     `<ul>`, `<ol>`, `<li>`, `<strong>`, `<em>`, `<blockquote>`. Tanpa gambar,
+     tabel, atau `<h1>`. `<h3>` HANYA untuk teks Arab ayat/hadis (aplikasi
+     menampilkannya rata kanan dengan huruf Utsmani), diikuti terjemahannya
+     dalam `<p>` atau `<blockquote>`; jangan pakai `<h3>` sebagai subjudul.
    - Informasi medis mengikuti pedoman umum (Kemenkes RI, WHO, POGI, IDAI). Tanpa
      dosis obat atau suplemen spesifik, tanpa klaim menyembuhkan.
    - Selalu ada bagian "Kapan Bunda perlu ke bidan atau dokter?" dengan tanda
