@@ -69,5 +69,9 @@ ssh aqiqahon 'php /tmp/imp.php; rm /tmp/imp.php' < articles.json
   - Posts in category Tips Ibu Hamil (id 88) that are published with a featured image are copied into `articles` (`wp_post_id`), and hidden again when unpublished or trashed. `share` is the post permalink.
   - Week field `sb_week` via ACF on the post edit screen.
 - `tools/migrate_wp_post_id.php` adds `articles.wp_post_id` (backs up to `articles_bak_20261228` first).
-- `wordpress/article-routine-prompt.md`: the scheduled drafting task (Mon & Thu 05:00 WIB).
+- `wordpress/article-routine-prompt.md`: the scheduled drafting task (Mon & Thu 05:00 WIB). It stores an `image_prompt` scene on each draft.
+- Featured images (Mon & Thu 06:00 WIB, on the admin's Mac, because the Dreamina sign-in lives in its Keychain):
+  - `tools/article_images.py` finds Tips Ibu Hamil drafts without a featured image (`tools/wp_article_images.php` over SSH), generates one 16:9 image with Dreamina (Seedream 5.5) on the "Sahabat Bumil - Gambar Artikel" canvas, adds the house style and the fixed modesty rules (wide syar'i khimar covering the chest, loose abaya, no text), converts it to JPEG and sets it as the featured image.
+  - Install or update: `tools/macos/install_article_images.sh` (copies the scripts to `~/Library/Application Support/SahabatBumil/` and loads the launchd agent). Log: `~/Library/Logs/SahabatBumil/article-images.log`. Run now: `launchctl kickstart gui/$(id -u)/id.co.sahabataqiqah.article-images`.
+  - A missed run (Mac asleep) runs on wake; a Mac that is switched off skips it until the next run. A submitted generation is resumed, not resubmitted. After two failed generations a draft is skipped.
 - The host forbids `eval`, so Novamira's execute-php ability does not work here; code goes in as files.
