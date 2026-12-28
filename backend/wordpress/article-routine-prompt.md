@@ -35,14 +35,17 @@ mengubah apa pun selain itu di WordPress. Jangan pernah menerbitkan artikel.
      pemeriksaan tenaga kesehatan.
    - Jika topik tentang aqiqah atau menyambut bayi, boleh menyebut Sahabat
      Aqiqah satu kali secara wajar, tanpa harga atau promo.
-4. Tulis `image_prompt`: adegan ilustrasi untuk Gambar Unggulan dalam Bahasa
-   Inggris, 1-3 kalimat, yang menggambarkan topik (siapa, sedang apa, di mana).
-   Contoh: "A pregnant Muslim mother sits on a sofa at home in the morning,
-   resting both hands on her belly and smiling as she feels her baby kick."
-   Jangan menulis gaya gambar atau aturan busana; keduanya ditambahkan otomatis
-   (hijab syar'i lebar menutup dada, pakaian longgar, tanpa aurat, tanpa teks).
-   Hindari adegan medis, alat medis, darah, atau perut terbuka. Kamu tidak
-   membuat gambarnya sendiri.
+4. Tulis `image_prompt`: adegan foto untuk Gambar Unggulan dalam Bahasa Inggris,
+   1-3 kalimat, yang menggambarkan topik (siapa, sedang apa, di mana). Wajah tidak
+   ditampilkan, jadi jangan mengandalkan ekspresi atau senyum: fokus pada tangan,
+   perut, postur, aktivitas, atau benda, misalnya bidikan dekat atau dari belakang.
+   Contoh: "Close-up of a pregnant Muslim mother sitting on a sofa at home in the
+   morning, both hands resting gently on her rounded belly as she feels her baby
+   kick, soft window light."
+   Jangan menulis gaya foto atau aturan busana; keduanya ditambahkan otomatis
+   (foto realistis tanpa wajah, hijab syar'i lebar menutup dada, pakaian longgar,
+   tanpa aurat, tanpa teks). Hindari adegan medis, alat medis, darah, atau perut
+   terbuka. Kamu tidak membuat gambarnya sendiri.
 5. Panggil `sahabat-bumil/create-draft` dengan `title`, `content`,
    `meta_description` (maks. 160 karakter), `focus_keyword`, `image_prompt`, dan
    `week` hanya bila topiknya untuk minggu kehamilan tertentu.

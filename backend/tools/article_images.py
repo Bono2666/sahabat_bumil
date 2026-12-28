@@ -12,7 +12,11 @@ in the Tips Ibu Hamil category that has no featured image yet:
      (tools/wp_article_images.php).
 
 The admin still reviews the image before publishing. Nothing is published here.
+
+Regenerate one draft's image (replaces its featured image):
+  python3 article_images.py --post 17123 [--scene "..."]
 """
+import argparse
 import fcntl
 import json
 import os
@@ -33,16 +37,19 @@ REMOTE_DIR = "/home/sahaba89/sahabat_bumil_private/tmp"
 STATE_DIR = HOME / "Library/Application Support/SahabatBumil"
 STATE_FILE = STATE_DIR / "article-images-state.json"
 
-STYLE = ("Warm, gentle semi-realistic digital illustration in soft pastel colors, "
-         "soft natural light, clean composition with space around the subject.")
+STYLE = ("Photorealistic lifestyle photograph, natural soft daylight, shallow depth of field, warm and calm "
+         "atmosphere, realistic skin and fabric textures, shot on a professional camera. Not an illustration, "
+         "not a cartoon, not a 3D render.")
+NO_FACE = ("No face is shown: frame the person from the shoulders or chest down, from behind, or with the head "
+           "out of frame, and focus on hands, belly, posture and the activity. No identifiable face.")
 MODESTY = ("Modest Islamic dress is mandatory: every woman or girl wears a long, wide syar'i khimar in a soft "
-           "muted colour, a large cape-like veil that covers her hair, ears, neck and both shoulders, drapes "
+           "muted colour, a large cape-like veil that covers her hair, neck and both shoulders, drapes "
            "symmetrically down the front and fully covers her entire chest and upper arms; it is not a "
            "side-draped shawl. Under it she wears a loose, long-sleeved, ankle-length, non-transparent abaya. "
-           "No skin is visible except face and hands, and clothing does not show body contours. Any man is "
+           "No skin is visible except hands, and clothing does not show body contours. Any man is "
            "fully and loosely dressed. Babies are dressed or wrapped. No nudity, no exposed belly, no medical "
            "procedures, no blood. No text, no letters, no logos.")
-FALLBACK_SCENE = "A pregnant Muslim mother in a calm, cozy home setting, illustrating the topic: {title}."
+FALLBACK_SCENE = "A pregnant Muslim mother in a calm, cozy home setting, in a scene about: {title}."
 
 
 def log(msg):
@@ -91,7 +98,7 @@ def save_state(state):
 
 def submit(item):
     scene = item["prompt"].strip() or FALLBACK_SCENE.format(title=item["title"])
-    prompt = f"{STYLE} {scene} {MODESTY}"
+    prompt = f"{STYLE} {scene} {NO_FACE} {MODESTY}"
     res = dreamina("node", "create", "image", "--project-id", PROJECT_ID, "--mode", "t2i", "--model", MODEL,
                    "--ratio", "16:9", "--resolution", "1.5K", "--count", "1",
                    "--title", f"{item['title'][:70]} (#{item['id']})", "--prompt", prompt, "--run")
@@ -106,7 +113,7 @@ def submit(item):
     return {"submitId": sub["submitId"], "nodeId": (data.get("node") or {}).get("nodeId")}, None
 
 
-def process(item, state, workdir):
+def process(item, state, workdir, replace=False):
     key = str(item["id"])
     job = state.get(key)
     if not job:
@@ -142,7 +149,7 @@ def process(item, state, workdir):
                              f"umask 077; mkdir -p {REMOTE_DIR} && cat > {remote_file}"], stdin=f, capture_output=True)
     if up.returncode != 0:
         return f"upload failed: {up.stderr.decode()[-300:]}"
-    att = remote("attach", key, remote_file, item["title"])
+    att = remote("attach", key, remote_file, item["title"], *(["replace"] if replace else []))
     if not att.get("ok"):
         return f"attach failed: {att.get('error')}"
     state.pop(key, None)
@@ -152,6 +159,11 @@ def process(item, state, workdir):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--post", type=int, help="regenerate the image of this draft, replacing its current one")
+    parser.add_argument("--scene", help="with --post: scene to use instead of the draft's image_prompt")
+    args = parser.parse_args()
+
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     lock = open(STATE_DIR / "article-images.lock", "w")
     try:
@@ -160,12 +172,15 @@ def main():
         log("another run is in progress")
         return 0
 
-    listing = remote("list")
+    listing = remote("get", args.post) if args.post else remote("list")
     if not listing.get("ok"):
         log(f"cannot list drafts: {listing.get('error')}")
-        notify("Gambar artikel gagal: server tidak terjangkau.")
+        notify("Gambar artikel gagal: server tidak terjangkau atau draf tidak ditemukan.")
         return 1
     items = listing["items"]
+    if args.scene:
+        for item in items:
+            item["prompt"] = args.scene
     if not items:
         log("no drafts without a featured image")
         return 0
@@ -174,7 +189,7 @@ def main():
     done, failed = 0, 0
     with tempfile.TemporaryDirectory() as tmp:
         for item in items:
-            err = process(item, state, pathlib.Path(tmp))
+            err = process(item, state, pathlib.Path(tmp), replace=bool(args.post))
             if err:
                 failed += 1
                 log(f"#{item['id']} {err}")
