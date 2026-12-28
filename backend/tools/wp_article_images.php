@@ -3,7 +3,8 @@
  * Server-side helper for tools/article_images.py (runs on the admin's Mac).
  * Usage, script piped over SSH:
  *   ssh aqiqahon php -- list                         < wp_article_images.php
- *   ssh aqiqahon php -- attach <post_id> <file> <alt> < wp_article_images.php
+ *   ssh aqiqahon php -- get <post_id>                < wp_article_images.php
+ *   ssh aqiqahon php -- attach <post_id> <file> <alt> [replace] < wp_article_images.php
  *   ssh aqiqahon php -- fail <post_id>               < wp_article_images.php
  * Prints one JSON object.
  */
@@ -55,6 +56,17 @@ switch ($cmd) {
         }
         sbi_out(['ok' => true, 'items' => $items]);
 
+    case 'get':
+        $p = sbi_draft((int) ($argv[2] ?? 0));
+        if (!$p) {
+            sbi_out(['ok' => false, 'error' => 'post is not a Tips Ibu Hamil draft'], 1);
+        }
+        sbi_out(['ok' => true, 'items' => [[
+            'id' => $p->ID,
+            'title' => html_entity_decode($p->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            'prompt' => (string) get_post_meta($p->ID, '_sb_image_prompt', true),
+        ]]]);
+
     case 'attach':
         $id = (int) ($argv[2] ?? 0);
         $file = (string) ($argv[3] ?? '');
@@ -67,7 +79,9 @@ switch ($cmd) {
             @unlink($file);
             sbi_out(['ok' => false, 'error' => 'post is not a Tips Ibu Hamil draft'], 1);
         }
-        if (get_post_thumbnail_id($post)) {
+        $replace = ($argv[5] ?? '') === 'replace';
+        $old = (int) get_post_thumbnail_id($post);
+        if ($old && !$replace) {
             @unlink($file);
             sbi_out(['ok' => false, 'error' => 'post already has a featured image'], 1);
         }
@@ -78,6 +92,15 @@ switch ($cmd) {
             sbi_out(['ok' => false, 'error' => $att->get_error_message()], 1);
         }
         delete_post_meta($id, '_sb_image_attempts');
+        // Remove the replaced image only if this pipeline made it and nothing else uses it.
+        if ($old && $old !== $att && get_post_meta($old, '_sb_generated', true)) {
+            global $wpdb;
+            $used = (int) $wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_thumbnail_id' AND meta_value = %d", $old));
+            if ($used === 0) {
+                wp_delete_attachment($old, true);
+            }
+        }
         sbi_out(['ok' => true, 'post_id' => $id, 'attachment_id' => $att, 'url' => wp_get_attachment_image_url($att, 'large')]);
 
     case 'fail':
@@ -90,5 +113,5 @@ switch ($cmd) {
         sbi_out(['ok' => true, 'attempts' => $n]);
 
     default:
-        sbi_out(['ok' => false, 'error' => 'usage: list | attach <id> <file> <alt> | fail <id>'], 2);
+        sbi_out(['ok' => false, 'error' => 'usage: list | get <id> | attach <id> <file> <alt> [replace] | fail <id>'], 2);
 }
