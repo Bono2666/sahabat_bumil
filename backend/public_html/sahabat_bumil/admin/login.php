@@ -32,7 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         sb_json(['success' => false, 'message' => 'Nomor ini tidak punya akses ke admin artikel.'], 403);
     }
     session_regenerate_id(true);
-    $_SESSION = ['admin_phone' => $phone, 'login_at' => time()];
+    $_SESSION = ['admin_phone' => $phone, 'login_at' => time(), 'seen_at' => time()];
     sb_json(['success' => true]);
 }
 

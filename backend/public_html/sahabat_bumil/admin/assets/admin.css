@@ -71,6 +71,19 @@ input:focus, select:focus, textarea:focus, .editor:focus { outline: 2px solid va
 .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; flex: none; }
 .badge.on { background: #E8F5EE; color: var(--ok); }
 .badge.off { background: #EEE; color: var(--muted); }
+.badge.wait { background: var(--orange-soft); color: #B4530F; }
+h1 .badge { vertical-align: middle; margin-left: 6px; }
+
+/* Website drafts */
+.review { margin-bottom: 32px; }
+.review h2, h2.section { font-size: 18px; margin: 0 0 12px; }
+.review .count { display: inline-block; min-width: 24px; padding: 1px 8px; border-radius: 99px; background: var(--orange); color: #fff; font-size: 13px; text-align: center; }
+.note { padding: 12px 16px; margin-bottom: 18px; }
+.hint.warn { color: #B4530F; font-weight: 600; }
+.regen { margin-top: 12px; }
+.regen summary { cursor: pointer; font-weight: 600; color: var(--maroon); }
+.regen label { margin-top: 10px; }
+.regen textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
 .empty { padding: 40px; text-align: center; color: var(--muted); }
 
 /* Editor */

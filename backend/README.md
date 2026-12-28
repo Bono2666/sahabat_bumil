@@ -24,7 +24,19 @@ disimpan di repo.
   langsung dicabut. Perangkat Fonnte harus tersambung agar kode terkirim.
 - Hanya akun dengan `profile.midwife = 1` yang boleh masuk. Akses dicek ulang di
   setiap halaman, jadi mengosongkan kolom itu langsung mencabut akses.
-- Sesi berlaku 8 jam, disimpan di `~/sahabat_bumil_private/sessions` (0700).
+- Sesi tetap login 30 hari sejak kunjungan terakhir (diperpanjang setiap kali
+  dibuka), dan paling lama 90 hari sebelum harus memasukkan kode WhatsApp lagi.
+  Disimpan di `~/sahabat_bumil_private/sessions` (0700). Cookie `SameSite=Lax`
+  supaya tautan dari Kalender atau WhatsApp langsung terbuka dalam keadaan login;
+  semua formulir tetap memakai token CSRF.
+- **Tinjau draf website** (`review.php`, logika di `private/wp_review.php`):
+  halaman utama menampilkan draf kategori Tips Ibu Hamil yang menunggu tinjauan.
+  Halaman ini memuat WordPress di server yang sama (dengan `DONOTCACHEPAGE`), jadi
+  bisa mengubah judul, isi, pekan, ringkasan, dan gambar, lalu **Setujui &
+  Terbitkan** (tayang di website dan aplikasi sekaligus), **Tolak** (ke Tong
+  Sampah WordPress), atau **Simpan & minta gambar baru** (Mac membuatnya ulang
+  dalam 30 menit). Artikel aplikasi yang berasal dari website dibuka di halaman
+  ini juga, karena perubahan di `edit.php` akan tertimpa saat sinkron berikutnya.
 - Isi artikel dibersihkan saat disimpan: hanya `b/strong, i/em, u, br, p, h1–h4,
   ul/ol/li, blockquote` dan `a href` (http/https/mailto/tel) yang dipertahankan.
 - Gambar: JPG/PNG/WEBP maks. 5 MB, diperkecil ke lebar 1200 px. PNG disimpan
@@ -70,9 +82,9 @@ ssh aqiqahon 'php /tmp/imp.php; rm /tmp/imp.php' < articles.json
   - Week field `sb_week` via ACF on the post edit screen.
 - `tools/migrate_wp_post_id.php` adds `articles.wp_post_id` (backs up to `articles_bak_20261228` first).
 - `wordpress/article-routine-prompt.md`: the scheduled drafting task (Mon & Thu 05:00 WIB). It stores an `image_prompt` scene on each draft.
-- Featured images (Mon & Thu 06:00 WIB, on the admin's Mac, because the Dreamina sign-in lives in its Keychain):
-  - `tools/article_images.py` finds Tips Ibu Hamil drafts without a featured image (`tools/wp_article_images.php` over SSH), generates one 16:9 photo with Dreamina (Seedream 5.5) on the "Sahabat Bumil - Gambar Artikel" canvas, adds the house style (photorealistic, no face shown) and the fixed modesty rules (wide syar'i khimar covering the chest, loose abaya, no text), converts it to JPEG and sets it as the featured image.
+- Featured images (checked every 30 minutes on the admin's Mac, because the Dreamina sign-in lives in its Keychain):
+  - `tools/article_images.py` finds Tips Ibu Hamil drafts without a featured image, or with a "new image" request from the web admin (`_sb_image_regen`) (`tools/wp_article_images.php` over SSH), generates one 16:9 photo with Dreamina (Seedream 5.5) on the "Sahabat Bumil - Gambar Artikel" canvas, adds the house style (photorealistic, no face shown) and the fixed modesty rules (wide syar'i khimar covering the chest, loose abaya, no text), converts it to JPEG and sets it as the featured image.
   - Install or update: `tools/macos/install_article_images.sh` (copies the scripts to `~/Library/Application Support/SahabatBumil/` and loads the launchd agent). Log: `~/Library/Logs/SahabatBumil/article-images.log`. Run now: `launchctl kickstart gui/$(id -u)/id.co.sahabataqiqah.article-images`.
   - Regenerate one draft's image: `python3 ~/Library/Application\ Support/SahabatBumil/article_images.py --post <id> [--scene "..."]`.
-  - A missed run (Mac asleep) runs on wake; a Mac that is switched off skips it until the next run. A submitted generation is resumed, not resubmitted. After two failed generations a draft is skipped.
+  - While the Mac is asleep or off nothing runs; it catches up at the next check after it wakes. A submitted generation is resumed, not resubmitted. After two failed generations a draft is skipped.
 - The host forbids `eval`, so Novamira's execute-php ability does not work here; code goes in as files.

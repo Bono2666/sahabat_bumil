@@ -8,7 +8,10 @@ const SB_ARTICLE_IMG_DIR = '/home/sahaba89/public_html/sahabat_bumil/article';
 const SB_ARTICLE_IMG_URL = 'https://sahabataqiqah.co.id/sahabat_bumil/article';
 const SB_ARTICLE_IMG_MAX_BYTES = 5 * 1024 * 1024;
 const SB_ARTICLE_IMG_MAX_WIDTH = 1200;
-const SB_ADMIN_SESSION_HOURS = 8;
+// Admins stay signed in on a device for 30 days after their last visit (each
+// visit extends it), and must enter a new WhatsApp code at least every 90 days.
+const SB_ADMIN_SESSION_IDLE_DAYS = 30;
+const SB_ADMIN_SESSION_MAX_DAYS = 90;
 
 function sb_h(?string $s): string
 {
@@ -27,20 +30,33 @@ function sb_admin_session(): void
     }
     session_save_path($dir);
     session_name('sb_admin');
-    ini_set('session.gc_maxlifetime', (string) (SB_ADMIN_SESSION_HOURS * 3600));
+    $idle = SB_ADMIN_SESSION_IDLE_DAYS * 86400;
+    ini_set('session.gc_maxlifetime', (string) $idle);
     ini_set('session.use_strict_mode', '1');
     session_set_cookie_params([
-        'lifetime' => 0,
+        'lifetime' => $idle,
         'path' => '/sahabat_bumil/admin/',
         'secure' => true,
         'httponly' => true,
-        'samesite' => 'Strict',
+        'samesite' => 'Lax', // Lax so links from Calendar or WhatsApp open signed in; forms carry a CSRF token.
     ]);
     session_start();
-    if (isset($_SESSION['admin_phone']) && time() - (int) ($_SESSION['login_at'] ?? 0) > SB_ADMIN_SESSION_HOURS * 3600) {
+    if (!isset($_SESSION['admin_phone'])) {
+        return;
+    }
+    $now = time();
+    $seen = (int) ($_SESSION['seen_at'] ?? $_SESSION['login_at'] ?? 0);
+    if ($now - $seen > $idle || $now - (int) ($_SESSION['login_at'] ?? 0) > SB_ADMIN_SESSION_MAX_DAYS * 86400) {
         $_SESSION = [];
         session_regenerate_id(true);
+        return;
     }
+    // Once a day (and for sessions made before seen_at existed): new session
+    // id and a fresh 30-day cookie; PHP does not resend the cookie otherwise.
+    if ($now - $seen > 86400 || !isset($_SESSION['seen_at'])) {
+        session_regenerate_id(true);
+    }
+    $_SESSION['seen_at'] = $now;
 }
 
 function sb_admin_headers(): void
@@ -270,7 +286,7 @@ function sb_admin_page_start(string $title, ?string $phone = null): void
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow">'
         . '<title>' . sb_h($title) . ' · Admin Artikel Sahabat Bumil</title>'
-        . '<link rel="stylesheet" href="assets/admin.css?v=4"></head><body>';
+        . '<link rel="stylesheet" href="assets/admin.css?v=5"></head><body>';
     if ($phone !== null) {
         echo '<header class="top"><a class="brand" href="index.php"><span class="dot"></span>Sahabat Bumil <small>Admin Artikel</small></a>'
             . '<div class="who"><span>' . sb_h(sb_admin_name($phone)) . '</span>'
@@ -288,7 +304,7 @@ function sb_admin_page_end(string $script = ''): void
 {
     echo '</main>';
     if ($script !== '') {
-        echo '<script src="assets/' . sb_h($script) . '?v=4"></script>';
+        echo '<script src="assets/' . sb_h($script) . '?v=5"></script>';
     }
     echo '</body></html>';
 }

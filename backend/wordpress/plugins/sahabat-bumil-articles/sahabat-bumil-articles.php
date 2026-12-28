@@ -224,6 +224,7 @@ function sba_attach_file(int $post_id, string $tmp, string $alt = '', string $so
     }
     $slug = sanitize_title(get_the_title($post_id)) ?: 'artikel';
     $file = ['name' => 'sahabat-bumil-' . mb_substr($slug, 0, 60) . '.' . $ext, 'tmp_name' => $tmp];
+    $old = (int) get_post_thumbnail_id($post_id);
     $att_id = media_handle_sideload($file, $post_id, get_the_title($post_id));
     if (is_wp_error($att_id)) {
         @unlink($tmp);
@@ -236,7 +237,24 @@ function sba_attach_file(int $post_id, string $tmp, string $alt = '', string $so
         update_post_meta($att_id, '_sb_image_source', sanitize_text_field($source));
     }
     set_post_thumbnail($post_id, $att_id);
+    sba_drop_replaced_image($old, $att_id);
     return $att_id;
+}
+
+/** Deletes a featured image this plugin added once it is replaced and no post uses it. */
+function sba_drop_replaced_image(int $old, int $new): void
+{
+    global $wpdb;
+    if (!$old || $old === $new || !get_post_meta($old, '_sb_generated', true)) {
+        return;
+    }
+    $used = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_thumbnail_id' AND meta_value = %d",
+        $old
+    ));
+    if ($used === 0) {
+        wp_delete_attachment($old, true);
+    }
 }
 
 function sba_ability_list(array $input = []): array
@@ -295,7 +313,7 @@ function sba_ability_create(array $input)
         return new WP_Error('duplicate', 'Judul ini sudah ada. Pilih topik lain.');
     }
 
-    $post_id = wp_insert_post([
+    $post_id = wp_insert_post(wp_slash([
         'post_type' => 'post',
         'post_status' => 'pending',
         'post_title' => $title,
@@ -303,7 +321,7 @@ function sba_ability_create(array $input)
         'post_excerpt' => sanitize_text_field((string) ($input['meta_description'] ?? '')),
         'post_category' => [SBA_CATEGORY_ID],
         'post_author' => get_current_user_id(),
-    ], true);
+    ]), true);
     if (is_wp_error($post_id)) {
         return $post_id;
     }

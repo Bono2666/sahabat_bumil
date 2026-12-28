@@ -175,28 +175,29 @@ def main():
     listing = remote("get", args.post) if args.post else remote("list")
     if not listing.get("ok"):
         log(f"cannot list drafts: {listing.get('error')}")
-        notify("Gambar artikel gagal: server tidak terjangkau atau draf tidak ditemukan.")
+        # Runs every 30 minutes; a laptop offline now and then is not worth a notification.
+        if args.post:
+            notify("Gambar artikel gagal: server tidak terjangkau atau draf tidak ditemukan.")
         return 1
     items = listing["items"]
     if args.scene:
         for item in items:
             item["prompt"] = args.scene
     if not items:
-        log("no drafts without a featured image")
         return 0
 
     state = load_state()
     done, failed = 0, 0
     with tempfile.TemporaryDirectory() as tmp:
         for item in items:
-            err = process(item, state, pathlib.Path(tmp), replace=bool(args.post))
+            err = process(item, state, pathlib.Path(tmp), replace=bool(args.post) or bool(item.get("replace")))
             if err:
                 failed += 1
                 log(f"#{item['id']} {err}")
             else:
                 done += 1
     if done:
-        notify(f"{done} gambar artikel siap ditinjau di WordPress.")
+        notify(f"{done} gambar artikel siap ditinjau di web admin Sahabat Bumil.")
     if failed:
         notify(f"{failed} gambar artikel belum berhasil. Lihat log.")
     return 1 if failed and not done else 0

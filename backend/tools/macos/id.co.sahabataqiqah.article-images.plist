@@ -10,11 +10,9 @@
     <string>/usr/bin/python3</string>
     <string>HOME_DIR/Library/Application Support/SahabatBumil/article_images.py</string>
   </array>
-  <key>StartCalendarInterval</key>
-  <array>
-    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>0</integer></dict>
-    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>0</integer></dict>
-  </array>
+  <!-- Every 30 minutes: picks up new drafts and "new image" requests from the web admin. -->
+  <key>StartInterval</key>
+  <integer>1800</integer>
   <key>StandardOutPath</key>
   <string>HOME_DIR/Library/Logs/SahabatBumil/article-images.log</string>
   <key>StandardErrorPath</key>
