@@ -45,13 +45,16 @@ switch ($cmd) {
             'order' => 'ASC',
             'suppress_filters' => true,
         ]) as $p) {
-            if (get_post_thumbnail_id($p) || (int) get_post_meta($p->ID, '_sb_image_attempts', true) >= SBI_MAX_ATTEMPTS) {
+            // Drafts without a featured image, and drafts whose image an admin asked to redo.
+            $regen = (bool) get_post_meta($p->ID, '_sb_image_regen', true);
+            if ((get_post_thumbnail_id($p) && !$regen) || (int) get_post_meta($p->ID, '_sb_image_attempts', true) >= SBI_MAX_ATTEMPTS) {
                 continue;
             }
             $items[] = [
                 'id' => $p->ID,
                 'title' => html_entity_decode($p->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                 'prompt' => (string) get_post_meta($p->ID, '_sb_image_prompt', true),
+                'replace' => $regen,
             ];
         }
         sbi_out(['ok' => true, 'items' => $items]);
@@ -92,15 +95,7 @@ switch ($cmd) {
             sbi_out(['ok' => false, 'error' => $att->get_error_message()], 1);
         }
         delete_post_meta($id, '_sb_image_attempts');
-        // Remove the replaced image only if this pipeline made it and nothing else uses it.
-        if ($old && $old !== $att && get_post_meta($old, '_sb_generated', true)) {
-            global $wpdb;
-            $used = (int) $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_thumbnail_id' AND meta_value = %d", $old));
-            if ($used === 0) {
-                wp_delete_attachment($old, true);
-            }
-        }
+        delete_post_meta($id, '_sb_image_regen');
         sbi_out(['ok' => true, 'post_id' => $id, 'attachment_id' => $att, 'url' => wp_get_attachment_image_url($att, 'large')]);
 
     case 'fail':
