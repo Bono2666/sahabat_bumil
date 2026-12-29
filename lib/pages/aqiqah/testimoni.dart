@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
-import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 import 'package:sahabat_bumil_v2/utils/api.dart';
 
@@ -67,7 +66,6 @@ class _TestimoniState extends State<Testimoni> {
                             physics: NeverScrollableScrollPhysics(),
                             padding: EdgeInsets.only(top: 0),
                             itemBuilder: (context, index) {
-                              DateTime _date = DateTime.parse(dbTestimoni![index]['time']);
                               String _nm = '<b>' + dbTestimoni![index]['name'] + '</b>';
                               String _desc = ' | ' + dbTestimoni![index]['description'];
                               return Column(
@@ -164,15 +162,7 @@ class _TestimoniState extends State<Testimoni> {
                                                   ),
                                                 ],
                                               ),
-                                              SizedBox(height: 2.2.w,),
-                                              Text(
-                                                '${DateFormat('d MMM yyyy', 'id_ID').format(_date)} ${' '} ${DateFormat.Hm().format(_date)}',
-                                                style: TextStyle(
-                                                  color: Theme.of(context).unselectedWidgetColor,
-                                                  fontSize: 7.0.sp,
-                                                ),
-                                              ),
-                                              SizedBox(height: 2.2.w,),
+                                              SizedBox(height: 3.1.w,),
                                               Html(
                                                 data: dbTestimoni![index]['message'],
                                                 style: {

@@ -278,3 +278,21 @@ label.check input { width: 18px; height: 18px; accent-color: var(--orange); }
   .settings, .product-wrap, .readonly { grid-template-columns: 1fr; }
   .tabs a { padding: 6px 10px; }
 }
+
+/* Testimonials: cards like "Apa kata mereka?" in the app */
+.tcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; align-items: start; }
+.tcards.off .tcard { opacity: .6; }
+.tcard { display: flex; flex-direction: column; background: #fff; border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; color: inherit; text-decoration: none; }
+.tcard:hover { box-shadow: 0 6px 14px rgba(0, 0, 0, .2); }
+.tcard .timg { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; display: block; background: var(--orange); }
+.tcard .tbody { display: flex; flex-direction: column; gap: 10px; padding: 20px 16px; }
+.tcard .twho { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.tcard .tavatar { width: 24px; height: 24px; border-radius: 50%; background: var(--orange); display: grid; place-items: center; flex: none; }
+.tcard .tavatar img { width: 11px; height: 11px; }
+.tcard .tname { color: var(--maroon); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcard .tmsg { color: #484848; font-size: 15px; line-height: 1.35; }
+.tcards .tcard .tmsg { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.tcard.big { width: 312px; margin: 0 auto; }
+.testi-wrap { grid-template-columns: minmax(0, 1fr) 340px; }
+.image-pick img.wide { width: 200px; aspect-ratio: 2 / 1; border-radius: 12px; }
+.hidden-list .tcards { margin-top: 14px; }

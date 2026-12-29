@@ -1,4 +1,4 @@
-// Live preview for the product, package and promo forms.
+// Live preview for the product, package, promo and testimonial forms.
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -21,6 +21,15 @@
         case 'desc':
           if ($('pv-desc')) $('pv-desc').innerHTML = v.split(/\r?\n/).filter(function (l) { return l.trim(); }).map(esc).join('<br>');
           break;
+        case 'tname': if ($('pv-tname')) $('pv-tname').textContent = v.trim() || 'Nama'; break;
+        case 'tdesc': if ($('pv-tdesc')) $('pv-tdesc').textContent = v.trim() ? ' | ' + v.trim() : ''; break;
+        case 'tmsg':
+          if ($('pv-tmsg')) $('pv-tmsg').innerHTML = v.trim() ? esc(v.trim()).replace(/\r?\n/g, '<br>') : 'Isi testimoni…';
+          break;
+        case 'tnoimg':
+          if ($('pv-timg')) $('pv-timg').hidden = el.checked;
+          if ($('img-preview')) $('img-preview').hidden = el.checked;
+          break;
         case 'label':
           if ($('pv-label')) { $('pv-label').textContent = v; $('pv-label').hidden = !v.trim(); }
           break;
@@ -29,7 +38,7 @@
           if (t) t.textContent = v;
       }
     };
-    el.addEventListener('input', update);
+    el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', update);
   });
 
   // Price field: show thousands separators while typing.

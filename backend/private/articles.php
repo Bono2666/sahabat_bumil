@@ -299,7 +299,7 @@ function sb_admin_page_start(string $title, ?string $phone = null): void
         . '<title>' . sb_h($title) . ' · Admin Sahabat Bumil</title>'
         . '<link rel="icon" type="image/png" href="assets/icon.png">'
         . '<link rel="preload" href="assets/fonts/Ubuntu-R.woff" as="font" type="font/woff" crossorigin>'
-        . '<link rel="stylesheet" href="assets/admin.css?v=10"></head><body' . ($phone === null ? ' class="bare"' : '') . '>';
+        . '<link rel="stylesheet" href="assets/admin.css?v=11"></head><body' . ($phone === null ? ' class="bare"' : '') . '>';
     if ($phone !== null) {
         echo '<header class="top"><a class="brand" href="index.php"><img class="logo" src="assets/logo.png" alt="">'
             . '<span>Sahabat Bumil <small>Admin</small></span></a>'
@@ -315,20 +315,27 @@ function sb_admin_page_start(string $title, ?string $phone = null): void
     }
 }
 
-/** Header tabs: Artikel / Produk. */
+/** Header tabs: Artikel / Produk / Testimoni. */
 function sb_admin_tabs(): string
 {
     $page = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '.php');
-    $products = in_array($page, ['produk', 'produk_edit', 'paket_edit', 'sinkron', 'promo_edit'], true);
-    return '<nav class="tabs"><a href="index.php"' . ($products ? '' : ' class="on"') . '>Artikel</a>'
-        . '<a href="produk.php"' . ($products ? ' class="on"' : '') . '>Produk</a></nav>';
+    $tab = match (true) {
+        in_array($page, ['produk', 'produk_edit', 'paket_edit', 'sinkron', 'promo_edit'], true) => 'produk',
+        in_array($page, ['testimoni', 'testimoni_edit'], true) => 'testimoni',
+        default => 'artikel',
+    };
+    $out = '<nav class="tabs">';
+    foreach (['artikel' => ['index.php', 'Artikel'], 'produk' => ['produk.php', 'Produk'], 'testimoni' => ['testimoni.php', 'Testimoni']] as $k => [$href, $label]) {
+        $out .= '<a href="' . $href . '"' . ($tab === $k ? ' class="on"' : '') . '>' . $label . '</a>';
+    }
+    return $out . '</nav>';
 }
 
 function sb_admin_page_end(string $script = ''): void
 {
     echo '</main>';
     if ($script !== '') {
-        echo '<script src="assets/' . sb_h($script) . '?v=7"></script>';
+        echo '<script src="assets/' . sb_h($script) . '?v=8"></script>';
     }
     echo '</body></html>';
 }
