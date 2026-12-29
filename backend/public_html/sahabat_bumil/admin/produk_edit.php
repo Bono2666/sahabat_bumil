@@ -145,7 +145,7 @@ sb_admin_page_start($isNew ? 'Produk Baru' : 'Ubah Produk', $phone);
 <?php if ($synced): ?>
   <div class="card note">Nama, harga, dan isi produk ini diambil dari
     <a href="<?= sb_h($product['link']) ?>" target="_blank" rel="noopener">halaman paket di website</a>.
-    Untuk mengubahnya, ubah di website lalu tekan <b>Sinkronkan dari website</b>. Di sini Bunda bisa mengganti gambar, label, dan menampilkan atau menyembunyikannya.</div>
+    Untuk mengubahnya, ubah di website lalu tekan <b>Sinkronkan dari website</b>. Fotonya mengikuti foto paket di website, kecuali Bunda mengunggah gambar sendiri di sini. Label dan status tampil juga bisa diatur di sini.</div>
 <?php endif; ?>
 
 <div class="editor-wrap product-wrap">

@@ -70,8 +70,12 @@ di tab **Produk** web admin (`produk.php`, `produk_edit.php`, `paket_edit.php`,
   dikenali dari id widget Elementor (`products.source = halaman#id`); jika widget
   dibuat ulang, dicocokkan lewat nama. Promo yang teks harganya "Mulai dari Rp …"
   ikut diperbarui.
-- Dari website: nama, harga, deskripsi, tautan, urutan. Dari admin: gambar, label
-  (pita oranye), tampil/sembunyi, ikon paket, gambar bawaan produk baru, urutan
+- **Foto** mengikuti foto kartu paket di beranda website ("Menu Masakan Lainnya":
+  container berlatar foto dengan satu tautan ke halaman paket). Foto disalin ke
+  `sahabat_bumil/products/site_<id lampiran>.webp` dan dipakai semua produk paket
+  itu serta produk baru, kecuali produk yang gambarnya diunggah dari admin (`up_*`).
+- Dari website: nama, harga, deskripsi, tautan, urutan, foto. Dari admin: gambar
+  unggahan sendiri, label (pita oranye), tampil/sembunyi, ikon paket, gambar bawaan produk baru, urutan
   paket, Rekomendasi, nomor WhatsApp pemesanan (`setup`).
 - Produk **tidak pernah dihapus** oleh sinkron: yang hilang dari website diberi
   `on_site = 0`. `history` punya foreign key `ON DELETE CASCADE` ke `products`,
