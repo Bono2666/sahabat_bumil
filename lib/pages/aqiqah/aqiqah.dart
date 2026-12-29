@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/db/prods_db.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
+import 'package:sahabat_bumil_v2/widgets/promo_label.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_html/flutter_html.dart';
@@ -788,21 +789,8 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                 ),
                                                                               ),
                                                                               Padding(
-                                                                                padding: EdgeInsets.only(bottom: 54.9.w,),
-                                                                                child: Image.asset(
-                                                                                  'images/bg_label.png',
-                                                                                  height: 7.9.w,
-                                                                                ),
-                                                                              ),
-                                                                              Padding(
-                                                                                padding: EdgeInsets.fromLTRB(3.4.w, 0, 0, 58.1.w),
-                                                                                child: Text(
-                                                                                  dbPromo![index]['label'],
-                                                                                  style: TextStyle(
-                                                                                    color: Colors.white,
-                                                                                    fontSize: 9.0.sp,
-                                                                                  ),
-                                                                                ),
+                                                                                padding: EdgeInsets.only(bottom: 54.9.w),
+                                                                                child: PromoLabel(dbPromo![index]['label']),
                                                                               ),
                                                                             ],
                                                                           ),
@@ -959,26 +947,9 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                   ),
                                                                                 ),
                                                                               ),
-                                                                              dbRecomendedList![index]['promo'] == ''
-                                                                                  ? Container()
-                                                                                  : Padding(
-                                                                                padding: EdgeInsets.only(top: 3.3.w,),
-                                                                                child: Image.asset(
-                                                                                  'images/bg_label.png',
-                                                                                  height: 7.9.w,
-                                                                                ),
-                                                                              ),
-                                                                              dbRecomendedList![index]['promo'] == ''
-                                                                                  ? Container()
-                                                                                  : Padding(
-                                                                                padding: EdgeInsets.fromLTRB(3.4.w, 4.7.w, 0, 0),
-                                                                                child: Text(
-                                                                                  dbRecomendedList![index]['promo'],
-                                                                                  style: TextStyle(
-                                                                                    color: Colors.white,
-                                                                                    fontSize: 9.0.sp,
-                                                                                  ),
-                                                                                ),
+                                                                              dbRecomendedList![index]['promo'] == '' ? Container() : Padding(
+                                                                                padding: EdgeInsets.only(top: 3.3.w),
+                                                                                child: PromoLabel(dbRecomendedList![index]['promo']),
                                                                               ),
                                                                               InkWell(
                                                                                 child: Padding(
@@ -1198,21 +1169,8 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                 ),
                                                                               ),
                                                                               dbTopProducts![index]['promo'] == '' ? Container() : Padding(
-                                                                                padding: EdgeInsets.only(bottom: 54.9.w,),
-                                                                                child: Image.asset(
-                                                                                  'images/bg_label.png',
-                                                                                  height: 7.9.w,
-                                                                                ),
-                                                                              ),
-                                                                              dbTopProducts![index]['promo'] == '' ? Container() : Padding(
-                                                                                padding: EdgeInsets.fromLTRB(3.4.w, 0, 0, 58.1.w),
-                                                                                child: Text(
-                                                                                  dbTopProducts![index]['promo'],
-                                                                                  style: TextStyle(
-                                                                                    color: Colors.white,
-                                                                                    fontSize: 9.0.sp,
-                                                                                  ),
-                                                                                ),
+                                                                                padding: EdgeInsets.only(bottom: 54.9.w),
+                                                                                child: PromoLabel(dbTopProducts![index]['promo']),
                                                                               ),
                                                                               Padding(
                                                                                 padding: EdgeInsets.only(left: 53.9.w, bottom: 57.5.w),

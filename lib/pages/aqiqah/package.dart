@@ -5,6 +5,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:intl/intl.dart';
 import 'package:sahabat_bumil_v2/db/prods_db.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
+import 'package:sahabat_bumil_v2/widgets/promo_label.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -265,21 +266,8 @@ class _PackageState extends State<Package> {
                                       ),
                                     ),
                                     dbPackage![index]['promo'] == '' ? Container() : Padding(
-                                      padding: EdgeInsets.only(top: 3.9.w,),
-                                      child: Image.asset(
-                                        'images/bg_label_light.png',
-                                        height: 7.9.w,
-                                      ),
-                                    ),
-                                    dbPackage![index]['promo'] == '' ? Container() : Padding(
-                                      padding: EdgeInsets.fromLTRB(3.6.w, 5.3.w, 0, 0),
-                                      child: Text(
-                                        dbPackage![index]['promo'],
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 9.0.sp,
-                                        ),
-                                      ),
+                                      padding: EdgeInsets.only(top: 3.9.w),
+                                      child: PromoLabel(dbPackage![index]['promo'], color: PromoLabel.light),
                                     ),
                                     Padding(
                                       padding: EdgeInsets.only(left: 33.2.w, top: 4.4.w),
