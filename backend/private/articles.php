@@ -299,7 +299,7 @@ function sb_admin_page_start(string $title, ?string $phone = null): void
         . '<title>' . sb_h($title) . ' · Admin Sahabat Bumil</title>'
         . '<link rel="icon" type="image/png" href="assets/icon.png">'
         . '<link rel="preload" href="assets/fonts/Ubuntu-R.woff" as="font" type="font/woff" crossorigin>'
-        . '<link rel="stylesheet" href="assets/admin.css?v=9"></head><body' . ($phone === null ? ' class="bare"' : '') . '>';
+        . '<link rel="stylesheet" href="assets/admin.css?v=10"></head><body' . ($phone === null ? ' class="bare"' : '') . '>';
     if ($phone !== null) {
         echo '<header class="top"><a class="brand" href="index.php"><img class="logo" src="assets/logo.png" alt="">'
             . '<span>Sahabat Bumil <small>Admin</small></span></a>'

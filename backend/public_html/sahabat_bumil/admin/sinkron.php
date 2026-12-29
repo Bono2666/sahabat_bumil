@@ -12,12 +12,15 @@ if ($apply) {
 require sb_wp_boot();
 $plan = sb_catalog_plan();
 $c = sb_catalog_plan_counts($plan);
+$hero = sb_hero_plan();
 
 if ($apply) {
     $done = sb_catalog_apply($plan, $phone);
-    sb_flash($done['add'] + $done['update'] + $done['hide'] + $done['photo'] === 0
+    $heroDone = sb_hero_apply($hero);
+    $products = $done['add'] + $done['update'] + $done['hide'] + $done['photo'] === 0
         ? 'Produk di aplikasi sudah sama dengan website.'
-        : "Sinkron selesai: {$done['add']} produk baru, {$done['update']} diperbarui, {$done['hide']} disembunyikan, {$done['photo']} foto diganti.");
+        : "Sinkron selesai: {$done['add']} produk baru, {$done['update']} diperbarui, {$done['hide']} disembunyikan, {$done['photo']} foto diganti.";
+    sb_flash($heroDone ? 'Hero halaman Aqiqah diperbarui. ' . $products : $products);
     header('Location: produk.php');
     exit;
 }
@@ -33,12 +36,12 @@ sb_admin_page_start('Sinkronkan Produk', $phone);
   </div>
 </div>
 
-<?php $total = $c['add'] + $c['update'] + $c['hide'] + $c['photo']; ?>
+<?php $total = $c['add'] + $c['update'] + $c['hide'] + $c['photo'] + ($hero['changed'] ? 1 : 0); ?>
 <div class="card note">
   <?php if ($total === 0): ?>
     Produk di aplikasi <b>sudah sama</b> dengan website.
   <?php else: ?>
-    Ada <b><?= $c['add'] ?></b> produk baru, <b><?= $c['update'] ?></b> produk berubah, <b><?= $c['hide'] ?></b> produk yang sudah tidak ada di website (akan disembunyikan, tidak dihapus), dan <b><?= $c['photo'] ?></b> foto produk yang mengikuti foto paket di website.
+    Ada <b><?= $c['add'] ?></b> produk baru, <b><?= $c['update'] ?></b> produk berubah, <b><?= $c['hide'] ?></b> produk yang sudah tidak ada di website (akan disembunyikan, tidak dihapus), dan <b><?= $c['photo'] ?></b> foto produk yang mengikuti foto paket di website<?= $hero['changed'] ? ', serta hero halaman Aqiqah' : '' ?>.
     Gambar yang Bunda unggah sendiri dan label tidak berubah.
   <?php endif; ?>
   <?php if ($c['errors']): ?><br><b class="err-text"><?= $c['errors'] ?> halaman bermasalah</b>, lihat di bawah; paket itu tidak diubah.<?php endif; ?>
@@ -50,6 +53,19 @@ sb_admin_page_start('Sinkronkan Produk', $phone);
     <button class="btn primary" type="submit">Terapkan <?= $total ?> perubahan ke aplikasi</button>
   </form>
 <?php endif; ?>
+
+<section class="card sync-pkg<?= $hero['changed'] || !$hero['site'] ? '' : ' same' ?>">
+  <h2>Hero halaman Aqiqah <a class="muted small" href="<?= sb_h(SB_SITE_URL) ?>" target="_blank" rel="noopener">beranda website</a>
+    <span class="muted small"><?= $hero['changed'] ? '1 perubahan' : ($hero['site'] ? 'sama' : '') ?></span></h2>
+  <?php if (!$hero['site'] || !$hero['images']): ?>
+    <p class="err-text">Hero di beranda website tidak terbaca; hero di aplikasi tidak diubah.</p>
+  <?php elseif ($hero['changed']): ?>
+    <table class="diff">
+      <tr class="upd"><td>Foto</td><td colspan="3"><span class="hero-photos"><?php foreach ($hero['site']['ids'] as $id): ?><img class="diff-photo" src="<?= sb_h((string) wp_get_attachment_image_url((int) $id, 'thumbnail')) ?>" alt=""><?php endforeach; ?></span></td></tr>
+      <tr class="upd"><td>Judul</td><td colspan="3"><?= nl2br(sb_h($hero['site']['title'])) ?></td></tr>
+    </table>
+  <?php endif; ?>
+</section>
 
 <?php foreach ($plan as $e):
     $k = $e['package'];

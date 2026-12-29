@@ -6,11 +6,11 @@ import 'package:sahabat_bumil_v2/db/prods_db.dart';
 import 'package:sahabat_bumil_v2/main.dart';
 import 'package:sahabat_bumil_v2/utils/sizer.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_html/flutter_html.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:sahabat_bumil_v2/utils/api.dart';
+import 'package:sahabat_bumil_v2/widgets/aqiqah_hero.dart';
 
 int? prodId = 1;
 String? waNumber;
@@ -21,18 +21,16 @@ class Aqiqah extends StatefulWidget {
 }
 
 class _AqiqahState extends State<Aqiqah> {
-  int currentPage = 0, prevPage = 0;
-  PageController pageController = new PageController();
   late AsyncSnapshot<dynamic> dbPackages, dbRecomended;
-  List? lsRecomended, dbSetup, dbTopProducts, dbRecomendedList, dbPromo, dbBanner,
+  List? lsRecomended, dbSetup, dbTopProducts, dbRecomendedList, dbPromo,
       dbTestimoni, dbInfo, dbBranch;
+  Map? dbHero;
   bool onOpen = true;
-  Timer? bannerTimer;
 
   // Started together in initState, so the page waits for the slowest request
-  // instead of all of them one after another, and rebuilds (banner slides,
-  // favourite taps) don't fetch everything again.
-  late Future futBanner, futPackages, futPromo, futRecomended, futRecomendedProds,
+  // instead of all of them one after another, and rebuilds (favourite taps)
+  // don't fetch everything again.
+  late Future futHero, futPackages, futPromo, futRecomended, futRecomendedProds,
       futTopProds, futSetup, futTestimoni, futInfo, futBranches;
 
   /// Reloads only the product lists, whose "fav" field changes.
@@ -64,10 +62,29 @@ class _AqiqahState extends State<Aqiqah> {
     refreshFavs();
   }
 
-  Future getBanner() async {
-    var url = apiUri('get_banner.php');
-    var response = await http.get(url);
-    return json.decode(response.body);
+  /// The website's home-page hero (photos and heading), copied to the app's
+  /// server by the admin's sync. Until that has run, or if it fails, the
+  /// photos of the old banners are shown without a heading.
+  Future<Map> getHero() async {
+    try {
+      var response = await http.get(apiUri('get_hero.php'));
+      var hero = json.decode(response.body);
+      if (hero is Map && hero['images'] is List && (hero['images'] as List).isNotEmpty) {
+        return {
+          'images': [for (final i in hero['images']) i.toString()],
+          'title': (hero['title'] ?? '').toString(),
+        };
+      }
+    } catch (_) {}
+    try {
+      var response = await http.get(apiUri('get_banner.php'));
+      return {
+        'images': [for (final b in json.decode(response.body)) b['image'].toString()],
+        'title': '',
+      };
+    } catch (_) {
+      return {'images': <String>[], 'title': ''};
+    }
   }
 
   Future getPackages() async {
@@ -157,7 +174,7 @@ class _AqiqahState extends State<Aqiqah> {
   void initState() {
     super.initState();
 
-    futBanner = getBanner();
+    futHero = getHero();
     futPackages = getPackages();
     futPromo = getPromo();
     futRecomended = getRecomended();
@@ -167,31 +184,6 @@ class _AqiqahState extends State<Aqiqah> {
     futTestimoni = getTestimoni();
     futInfo = getInfo();
     futBranches = getBranches();
-
-    bannerTimer = Timer.periodic(Duration(seconds: 5), (Timer timer) {
-      // Banners still loading, or the page is gone.
-      if (dbBanner == null || dbBanner!.isEmpty || !pageController.hasClients) return;
-      prevPage = currentPage;
-
-      if (currentPage < (dbBanner!.length - 1)) {
-        currentPage++;
-      } else {
-        currentPage = 0;
-      }
-
-      pageController.animateToPage(
-        currentPage,
-        duration: Duration(milliseconds: 400),
-        curve: Curves.easeInSine,
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    bannerTimer?.cancel();
-    pageController.dispose();
-    super.dispose();
   }
 
   @override
@@ -204,7 +196,7 @@ class _AqiqahState extends State<Aqiqah> {
           Navigator.pushReplacementNamed(context, '/home');
         },
         child: FutureBuilder(
-          future: futBanner,
+          future: futHero,
           builder: (context, snapshot) {
             if (!snapshot.hasData || snapshot.data == null || snapshot.hasError) {
               return Column(
@@ -217,7 +209,7 @@ class _AqiqahState extends State<Aqiqah> {
               );
             }
             if (snapshot.connectionState == ConnectionState.done) {
-              dbBanner = snapshot.data;
+              dbHero = snapshot.data as Map;
             }
             return FutureBuilder(
               future: futPackages,
@@ -379,109 +371,12 @@ class _AqiqahState extends State<Aqiqah> {
                                                         child: Column(
                                                           crossAxisAlignment: CrossAxisAlignment.start,
                                                           children: [
-                                                            Stack(
-                                                              children: [
-                                                                Container(
-                                                                  height: 88.9.w,
-                                                                  decoration: BoxDecoration(
-                                                                    color: Theme.of(context).primaryColor,
-                                                                    borderRadius: BorderRadius.only(
-                                                                      bottomLeft: Radius.circular(60),
-                                                                    ),
-                                                                  ),
-                                                                  child: ClipRRect(
-                                                                    borderRadius: BorderRadius.only(
-                                                                      bottomLeft: Radius.circular(60),
-                                                                    ),
-                                                                    child: PageView.builder(
-                                                                      itemCount: dbBanner!.length,
-                                                                      controller: pageController,
-                                                                      onPageChanged: (index) {
-                                                                        setState(() {
-                                                                          currentPage = index;
-                                                                        });
-                                                                      },
-                                                                      itemBuilder: (context, index) {
-                                                                        return InkWell(
-                                                                          onTap: () {
-                                                                            if (int.parse(dbBanner![index]['product']) > 0) {
-                                                                              prodId = dbBanner![index]['product'];
-                                                                              waNumber = dbSetup![0]['wa_number'];
-                                                                              showProductSheet(
-                                                                                shape: RoundedRectangleBorder(
-                                                                                  borderRadius: BorderRadius.only(
-                                                                                    topLeft: Radius.circular(40),
-                                                                                    topRight: Radius.circular(40),
-                                                                                  ),
-                                                                                ),
-                                                                                backgroundColor: Colors.white,
-                                                                                constraints: BoxConstraints(
-                                                                                  minHeight: 165.0.w,
-                                                                                  maxHeight: 165.0.w,
-                                                                                ),
-                                                                                isScrollControlled: true,
-                                                                                context: context,
-                                                                                builder: (context) => ViewProduct(),
-                                                                              );
-                                                                            }
-                                                                            if (int.parse(dbBanner![index]['package']) > 0) {
-                                                                              prefs.setIdPackage(dbBanner![index]['package'].toString());
-                                                                              Navigator.pushNamed(context, '/package');
-                                                                            }
-                                                                            if (dbBanner![index]['link'] != '') {
-                                                                              launchUrl(dbBanner![index]['link']);
-                                                                            }
-                                                                          },
-                                                                          child: Image.network(
-                                                                            dbBanner![currentPage]['image'],
-                                                                            fit: BoxFit.fitWidth,
-                                                                            loadingBuilder: (context, child, loadingProgress) {
-                                                                              if (loadingProgress == null) return child;
-                                                                              return Column(
-                                                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                                                children: [
-                                                                                  Padding(
-                                                                                    padding: EdgeInsets.only(top: 22.8.h),
-                                                                                    child: SpinKitPulse(
-                                                                                      color: Colors.white,
-                                                                                    ),
-                                                                                  ),
-                                                                                ],
-                                                                              );
-                                                                            },
-                                                                          ),
-                                                                        );
-                                                                      },
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                Container(
-                                                                  height: 85.6.w,
-                                                                  child: Row(
-                                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                                    children: [
-                                                                      Column(
-                                                                        mainAxisAlignment: MainAxisAlignment.end,
-                                                                        children: [
-                                                                          Padding(
-                                                                            padding: EdgeInsets.only(bottom: 1.9.h),
-                                                                            child: SmoothPageIndicator(
-                                                                              controller: pageController,
-                                                                              count: dbBanner!.length,
-                                                                              effect: WormEffect(
-                                                                                dotWidth: 1.5.w,
-                                                                                dotHeight: 1.5.w,
-                                                                                spacing: 3.0.w,
-                                                                                activeDotColor: Theme.of(context).primaryColor,
-                                                                                dotColor: Colors.white,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ),
+                                                            AqiqahHero(
+                                                              height: 88.9.w,
+                                                              title: dbHero!['title'],
+                                                              images: [
+                                                                for (final url in dbHero!['images'])
+                                                                  NetworkImage(url),
                                                               ],
                                                             ),
                                                             SizedBox(height: 4.4.h,),
