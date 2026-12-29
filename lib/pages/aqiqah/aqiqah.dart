@@ -501,6 +501,9 @@ class _AqiqahState extends State<Aqiqah> {
                                                                                     'body': Style(
                                                                                       color: Theme.of(context).primaryColorDark,
                                                                                       fontSize: FontSize(13.0.sp),
+                                                                                      // Long reviews: the full text is on the Testimoni page.
+                                                                                      maxLines: 6,
+                                                                                      textOverflow: TextOverflow.ellipsis,
                                                                                       margin: Margins.zero,
                                                                                     ),
                                                                                   },
