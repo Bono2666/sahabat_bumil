@@ -4,7 +4,8 @@ import 'package:sahabat_bumil_v2/utils/sizer.dart';
 
 /// Hero at the top of the Aqiqah page, like the hero on the home page of
 /// sahabataqiqah.co.id: photos that fade into each other while slowly zooming
-/// in, a dark gradient from the top and a large white heading.
+/// in, a dark gradient and a large white heading at the bottom, above the
+/// page dots.
 ///
 /// [images] are image providers so the page passes network images and tests
 /// can pass local ones.
@@ -70,7 +71,6 @@ class _AqiqahHeroState extends State<AqiqahHero> {
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
     return Container(
       height: widget.height,
       decoration: BoxDecoration(
@@ -98,17 +98,19 @@ class _AqiqahHeroState extends State<AqiqahHero> {
                   ),
                 ),
               ),
-            // Same overlay as the website: black at the top, 40% further down.
+            // Darker at the top (status bar and the page's buttons) and at the
+            // bottom, under the heading.
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0.0, 0.6, 1.0],
+                  stops: [0.0, 0.3, 0.55, 1.0],
                   colors: [
-                    Colors.black.withValues(alpha: 0.9),
-                    Colors.black.withValues(alpha: 0.38),
+                    Colors.black.withValues(alpha: 0.55),
+                    Colors.black.withValues(alpha: 0.2),
                     Colors.black.withValues(alpha: 0.3),
+                    Colors.black.withValues(alpha: 0.85),
                   ],
                 ),
               ),
@@ -117,7 +119,8 @@ class _AqiqahHeroState extends State<AqiqahHero> {
               Positioned(
                 left: 6.6.w,
                 right: 6.6.w,
-                top: top + 9.0.w,
+                // Above the dots, with room between them.
+                bottom: widget.images.length > 1 ? 14.0.w : 8.0.w,
                 child: Text(
                   widget.title,
                   style: TextStyle(
