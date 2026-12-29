@@ -16,6 +16,8 @@ susunan folder yang sama seperti di hosting (`~` = home akun hosting).
 | `public_html/sahabat_bumil/api/get_hero.php` | `~/public_html/sahabat_bumil/api/` | Hero halaman Aqiqah (foto + judul dari beranda website) |
 | `private/testimoni.php` | `~/sahabat_bumil_private/testimoni.php` | Testimoni (tabel `testimoni`) untuk admin |
 | `public_html/sahabat_bumil/api/get_testimoni.php` | `~/public_html/sahabat_bumil/api/` | Testimoni yang tampil (`active = 1`) |
+| `private/promo.php` | `~/sahabat_bumil_private/promo.php` | "Promo hari ini": 3 paket promo acak dari aqiqahon |
+| `public_html/sahabat_bumil/api/get_promo.php` | `~/public_html/sahabat_bumil/api/` | Promo hari ini (cadangan: tabel `promo`) |
 | `tools/products_migrate.php` | (sekali jalan) | Kolom baru + pemetaan paket ke halaman website |
 
 `articles.php` memakai `auth.php` dan `config.php` yang sudah ada di
@@ -113,6 +115,26 @@ di tab **Produk** web admin (`produk.php`, `produk_edit.php`, `paket_edit.php`,
   `testimoni_bak_20261229`): kolom `active`, `name` 60, `description` 80.
 - Aplikasi tidak lagi menampilkan tanggal testimoni; kolom `time` hanya untuk
   urutan (terbaru di atas).
+- `tools/testimoni_import_site.php` (sudah dijalankan 29 Des 2026): 4 ulasan
+  Google dari halaman Testimoni website.
+
+## Promo hari ini
+
+- `api/get_promo.php` memberi 3 paket acak (dari 3 paket aplikasi berbeda) di
+  setiap permintaan (`Cache-Control: no-store`), diambil dari **aqiqahon**
+  (Django, database `sahaba89_aqiqahon`, tabel `apps_package` +
+  `apps_category`): `promo = 1`, paket dan kategori aktif. Harga dari aqiqahon
+  (harga terendah jantan/betina; "Mulai dari" bila keduanya beda).
+- Dicocokkan ke katalog aplikasi lewat nama (`sb_promo_match_product()`):
+  kategori aqiqahon = paket aplikasi, paket aqiqahon = produk ("Berkah" ~
+  "Paket Berkah", "VIP Laki-Laki" ~ "Paket VIP", "Nasi Box A" ~ "Nasi Putih -
+  Paket A" lewat huruf + harga). Yang tidak ada produknya di aplikasi (Qurban,
+  kambing Mentah, ...) dilewati. Kartu membuka produknya.
+- Foto: foto produk dipotong ke bentuk kartu 400×262 (`promo/card_*.jpg`,
+  dibuat sekali), karena aplikasi menampilkannya dengan tinggi tetap.
+- User database aplikasi hanya punya `SELECT` di `sahaba89_aqiqahon`
+  (diberikan 29 Des 2026 lewat `uapi Mysql set_privileges_on_database`). Bila
+  aqiqahon tidak terbaca, endpoint kembali ke tabel `promo` yang lama.
 
 ## Endpoint aplikasi
 
