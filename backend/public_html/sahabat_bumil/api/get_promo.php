@@ -1,7 +1,7 @@
 <?php
     // "Promo hari ini" on the app's Aqiqah page: three random promo packages
-    // from aqiqahon (private/promo.php), different on every request. Falls back
-    // to the old hand-made `promo` table when aqiqahon can't be read.
+    // from aqiqahon (private/promo.php), a new pick every day. Falls back to the
+    // old hand-made `promo` table when aqiqahon can't be read.
     // [{"id","title","description","price","label","image","package","product"}]
     require_once dirname(__DIR__, 3) . '/sahabat_bumil_private/legacy.php';
     require_once dirname(__DIR__, 3) . '/sahabat_bumil_private/promo.php';

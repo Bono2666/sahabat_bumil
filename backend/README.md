@@ -120,11 +120,16 @@ di tab **Produk** web admin (`produk.php`, `produk_edit.php`, `paket_edit.php`,
 
 ## Promo hari ini
 
-- `api/get_promo.php` memberi 3 paket acak (dari 3 paket aplikasi berbeda) di
-  setiap permintaan (`Cache-Control: no-store`), diambil dari **aqiqahon**
-  (Django, database `sahaba89_aqiqahon`, tabel `apps_package` +
-  `apps_category`): `promo = 1`, paket dan kategori aktif. Harga dari aqiqahon
-  (harga terendah jantan/betina; "Mulai dari" bila keduanya beda).
+- `api/get_promo.php` memberi 3 paket acak (dari 3 paket aplikasi berbeda),
+  diambil dari **aqiqahon** (Django, database `sahaba89_aqiqahon`, tabel
+  `apps_package` + `apps_category`): `promo = 1`, paket dan kategori aktif,
+  dan harga terendahnya ≥ batas promo terendah di `apps_promo`
+  (`promo_limit > 0`, saat ini Rp 2.000.000; seperti aturan hadiah aqiqahon).
+  Harga dari aqiqahon (harga terendah jantan/betina; "Mulai dari" bila
+  keduanya beda).
+- Acakannya per hari (zona Asia/Jakarta): seed dari tanggal, jadi semua
+  pengguna melihat 3 paket yang sama sepanjang hari, lalu berganti pukul
+  00.00 WIB. Bila `apps_promo` tidak punya batas, tidak ada promo yang tampil.
 - Dicocokkan ke katalog aplikasi lewat nama (`sb_promo_match_product()`):
   kategori aqiqahon = paket aplikasi, paket aqiqahon = produk ("Berkah" ~
   "Paket Berkah", "VIP Laki-Laki" ~ "Paket VIP", "Nasi Box A" ~ "Nasi Putih -
