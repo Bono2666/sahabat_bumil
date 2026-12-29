@@ -2,6 +2,9 @@
 // "Promo hari ini" on the app's Aqiqah page (api/get_promo.php): three random
 // packages marked as promo in aqiqahon, the ordering system on this server
 // (Django, database sahaba89_aqiqahon, tables apps_package and apps_category).
+// Only packages priced at or above aqiqahon's lowest promo limit (apps_promo,
+// e.g. "Transaksi di atas 2 juta") count, as aqiqahon gives no gift below it.
+// The pick changes once a day (Asia/Jakarta): everyone sees the same three.
 //
 // aqiqahon has no photos and its own ids, so each package is matched to the
 // app's catalog by name: the aqiqahon category to an app package ("Paket
@@ -14,6 +17,7 @@ declare(strict_types=1);
 
 const SB_AQIQAHON_DB = 'sahaba89_aqiqahon';
 const SB_PROMO_COUNT = 3;
+const SB_PROMO_TZ = 'Asia/Jakarta';
 const SB_PROMO_APP_URL = 'https://sahabataqiqah.co.id/sahabat_bumil/';
 const SB_PROMO_APP_DIR = '/home/sahaba89/public_html/sahabat_bumil/';
 // The app shows the promo photo with a fixed height and no width (as wide as
@@ -103,9 +107,10 @@ function sb_promo_price(array $aq): string
 /**
  * Every promo card that can be shown, one per app product (aqiqahon has a
  * copy of some packages per sales area). $aqRows: active promo packages of
- * active categories; $appPackages/$appProducts: what the app shows.
+ * active categories; $appPackages/$appProducts: what the app shows;
+ * $minPrice: the lowest promo limit (a package counts from its lowest price).
  */
-function sb_promo_candidates(array $aqRows, array $appPackages, array $appProducts): array
+function sb_promo_candidates(array $aqRows, array $appPackages, array $appProducts, int $minPrice = 1): array
 {
     $packages = [];
     foreach ($appPackages as $k) {
@@ -119,7 +124,7 @@ function sb_promo_candidates(array $aqRows, array $appPackages, array $appProduc
     $out = [];
     foreach ($aqRows as $aq) {
         $k = $packages[sb_promo_norm($aq['category_name'])] ?? null;
-        $p = $k && sb_promo_min_price($aq) > 0
+        $p = $k && sb_promo_min_price($aq) >= max(1, $minPrice)
             ? sb_promo_match_product($aq['package_name'], $aq['category_name'], $aq, $products[$k['id']] ?? [])
             : null;
         if ($p === null) {
@@ -137,13 +142,23 @@ function sb_promo_candidates(array $aqRows, array $appPackages, array $appProduc
             'product' => (string) $p['id'],
         ];
     }
+    ksort($out); // same order every time, so a day's pick stays the same
     return array_values($out);
 }
 
-/** $n random cards, from different app packages while there are enough of them. */
-function sb_promo_pick(array $candidates, int $n = SB_PROMO_COUNT): array
+function sb_promo_today(): string
 {
-    shuffle($candidates);
+    return (new DateTimeImmutable('now', new DateTimeZone(SB_PROMO_TZ)))->format('Y-m-d');
+}
+
+/**
+ * $n random cards, from different app packages while there are enough of
+ * them. The same $day and candidates always give the same cards.
+ */
+function sb_promo_pick(array $candidates, int $n = SB_PROMO_COUNT, ?string $day = null): array
+{
+    $random = new \Random\Randomizer(new \Random\Engine\Mt19937(crc32('sb-promo-' . ($day ?? sb_promo_today()))));
+    $candidates = $random->shuffleArray($candidates);
     $picked = [];
     $groups = [];
     foreach ($candidates as $i => $c) {
@@ -167,7 +182,7 @@ function sb_promo_pick(array $candidates, int $n = SB_PROMO_COUNT): array
     return $picked;
 }
 
-/** Today's promo cards from aqiqahon, or null when aqiqahon can't be read. */
+/** Today's promo cards from aqiqahon (none when it has no promo), or null when it can't be read. */
 function sb_promo_from_aqiqahon(mysqli $con): ?array
 {
     try {
@@ -175,8 +190,10 @@ function sb_promo_from_aqiqahon(mysqli $con): ?array
         $aq = $con->query(
             "SELECT p.package_name, p.male_price, p.female_price, p.box, c.category_name
                FROM `$db`.apps_package p JOIN `$db`.apps_category c ON c.category_id = p.category_id
-              WHERE p.promo = 1 AND p.active = 1 AND c.active = 1"
+              WHERE p.promo = 1 AND p.active = 1 AND c.active = 1
+              ORDER BY p.package_id"
         )->fetch_all(MYSQLI_ASSOC);
+        $min = $con->query("SELECT MIN(promo_limit) AS m FROM `$db`.apps_promo WHERE promo_limit > 0")->fetch_assoc()['m'];
         $packages = $con->query('SELECT id, name, product_image FROM packages WHERE active = 1')->fetch_all(MYSQLI_ASSOC);
         $products = $con->query('SELECT id, category, name, price, promo, image FROM products WHERE active = 1 AND on_site = 1')->fetch_all(MYSQLI_ASSOC);
     } catch (Throwable $t) {
@@ -187,6 +204,8 @@ function sb_promo_from_aqiqahon(mysqli $con): ?array
         $utf8 = fn (array $rows) => array_map(fn ($r) => array_map(fn ($v) => is_string($v) ? mb_convert_encoding($v, 'UTF-8', 'ISO-8859-1') : $v, $r), $rows);
         [$aq, $packages, $products] = [$utf8($aq), $utf8($packages), $utf8($products)];
     }
-    $cards = sb_promo_pick(sb_promo_candidates($aq, $packages, $products));
-    return $cards ?: null;
+    if ($min === null) {
+        return []; // no promo limits: aqiqahon gives no promo gifts at all
+    }
+    return sb_promo_pick(sb_promo_candidates($aq, $packages, $products, (int) $min));
 }
