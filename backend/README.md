@@ -11,6 +11,9 @@ susunan folder yang sama seperti di hosting (`~` = home akun hosting).
 | `public_html/sahabat_bumil/api/get_articles.php` | `~/public_html/sahabat_bumil/api/` | Endpoint publik untuk aplikasi |
 | `public_html/sahabat_bumil/admin/` | `~/public_html/sahabat_bumil/admin/` | Web admin artikel |
 | `tools/import_firestore_articles.php` | (sekali jalan) | Impor koleksi `article` dari Firestore |
+| `private/products.php` | `~/sahabat_bumil_private/products.php` | Paket/produk aqiqah dan sinkron dari website |
+| `public_html/sahabat_bumil/api/get_packages.php` dll. | `~/public_html/sahabat_bumil/api/` | Endpoint produk (hanya yang tampil) |
+| `tools/products_migrate.php` | (sekali jalan) | Kolom baru + pemetaan paket ke halaman website |
 
 `articles.php` memakai `auth.php` dan `config.php` yang sudah ada di
 `~/sahabat_bumil_private/`. Kedua berkas itu berisi kredensial, jadi **tidak**
@@ -48,6 +51,42 @@ disimpan di repo.
   sebagai WEBP (sekitar 10x lebih kecil, transparansi tetap). Gambar hasil unggahan
   admin (`article_YYYYMMDD_*.ext`) dihapus otomatis jika diganti atau artikelnya
   dihapus. Gambar artikel lama tidak pernah disentuh.
+
+## Produk aqiqah
+
+Paket dan produk di halaman Aqiqah aplikasi ada di tabel `packages` dan
+`products` (database yang sama). Logikanya di `private/products.php`, halamannya
+di tab **Produk** web admin (`produk.php`, `produk_edit.php`, `paket_edit.php`,
+`promo_edit.php`, `sinkron.php`).
+
+- **Acuan: website.** Setiap paket bisa terhubung ke satu halaman paket di
+  sahabataqiqah.co.id (`packages.source`, misalnya `laki-laki`). Kotak harga
+  Elementor ("Price Table") di halaman itu adalah sumbernya: judul → nama, harga
+  (`3,1.Juta` → 3.100.000), sub judul + daftar isi + catatan bonus → deskripsi, dan
+  alamat halaman → `link` (dikirim di pesan WhatsApp). Nama kembar di satu halaman
+  dibedakan otomatis ("Tipe A Betina", "Nasi Kuning - Paket A").
+- **Sinkronkan dari website** (`sinkron.php`) menampilkan dulu produk baru, yang
+  berubah, dan yang sudah tidak ada, lalu diterapkan dalam satu transaksi. Produk
+  dikenali dari id widget Elementor (`products.source = halaman#id`); jika widget
+  dibuat ulang, dicocokkan lewat nama. Promo yang teks harganya "Mulai dari Rp …"
+  ikut diperbarui.
+- Dari website: nama, harga, deskripsi, tautan, urutan. Dari admin: gambar, label
+  (pita oranye), tampil/sembunyi, ikon paket, gambar bawaan produk baru, urutan
+  paket, Rekomendasi, nomor WhatsApp pemesanan (`setup`).
+- Produk **tidak pernah dihapus** oleh sinkron: yang hilang dari website diberi
+  `on_site = 0`. `history` punya foreign key `ON DELETE CASCADE` ke `products`,
+  jadi menghapus produk akan menghapus riwayat pesanan. Hapus manual hanya untuk
+  produk buatan admin yang belum pernah dipesan.
+- Aplikasi hanya melihat produk `active = 1 AND on_site = 1` di paket
+  `active = 1`, urut `sort` (`get_packages`, `get_prods_package`,
+  `get_top_products`, `get_recomended*`, `get_products`). `get_prod_single` tetap
+  mengembalikan produk tersembunyi agar riwayat dan favorit lama tetap terbuka.
+- Migrasi awal: `tools/products_migrate.php` (`--dry-run` untuk melihat saja).
+  Dijalankan 29 Des 2026: backup `products_bak_20261229`, `packages_bak_20261229`,
+  `promo_bak_20261229`; 60 produk lama disembunyikan, 16 paket dipetakan ke
+  halaman website (6 paket baru), 97 produk dari website.
+- Paket Qurban (`qurban-*`) sengaja tidak dihubungkan; bisa ditambah dari
+  "+ Paket baru" dengan mengisi halaman websitenya.
 
 ## Endpoint aplikasi
 

@@ -198,7 +198,17 @@ function sb_article_sanitize(string $html): string
  */
 function sb_article_save_image(): array
 {
-    $f = $_FILES['image'] ?? null;
+    return sb_save_upload_image('image', SB_ARTICLE_IMG_DIR, SB_ARTICLE_IMG_URL, 'article', SB_ARTICLE_IMG_MAX_WIDTH);
+}
+
+/**
+ * Saves upload $field (JPEG/PNG/WEBP, max 5 MB) into $dir as
+ * "<prefix>_<date>_<random>.<ext>", scaled down to $maxWidth if wider.
+ * Returns [url, error] as sb_article_save_image().
+ */
+function sb_save_upload_image(string $field, string $dir, string $baseUrl, string $prefix, int $maxWidth): array
+{
+    $f = $_FILES[$field] ?? null;
     if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         return ['', ''];
     }
@@ -222,9 +232,9 @@ function sb_article_save_image(): array
     if ($ext === 'png') {
         $ext = 'webp';
     }
-    $name = 'article_' . date('Ymd') . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
-    $dest = SB_ARTICLE_IMG_DIR . '/' . $name;
-    if ($w > SB_ARTICLE_IMG_MAX_WIDTH || $in !== $ext) {
+    $name = $prefix . '_' . date('Ymd') . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
+    $dest = $dir . '/' . $name;
+    if ($w > $maxWidth || $in !== $ext) {
         $src = match ($in) {
             'jpg' => @imagecreatefromjpeg($f['tmp_name']),
             'png' => @imagecreatefrompng($f['tmp_name']),
@@ -233,7 +243,7 @@ function sb_article_save_image(): array
         if (!$src) {
             return ['', 'Gambar tidak bisa dibaca.'];
         }
-        $nw = min($w, SB_ARTICLE_IMG_MAX_WIDTH);
+        $nw = min($w, $maxWidth);
         $nh = (int) round($h * $nw / $w);
         $dst = imagecreatetruecolor($nw, $nh);
         if ($ext !== 'jpg') {
@@ -255,7 +265,7 @@ function sb_article_save_image(): array
         return ['', 'Gambar gagal disimpan di server.'];
     }
     @chmod($dest, 0644);
-    return [SB_ARTICLE_IMG_URL . '/' . $name, ''];
+    return [$baseUrl . '/' . $name, ''];
 }
 
 function sb_admin_name(string $phone): string
@@ -286,13 +296,14 @@ function sb_admin_page_start(string $title, ?string $phone = null): void
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow">'
         . '<meta name="theme-color" content="#FF8C42">'
-        . '<title>' . sb_h($title) . ' · Admin Artikel Sahabat Bumil</title>'
+        . '<title>' . sb_h($title) . ' · Admin Sahabat Bumil</title>'
         . '<link rel="icon" type="image/png" href="assets/icon.png">'
         . '<link rel="preload" href="assets/fonts/Ubuntu-R.woff" as="font" type="font/woff" crossorigin>'
-        . '<link rel="stylesheet" href="assets/admin.css?v=6"></head><body' . ($phone === null ? ' class="bare"' : '') . '>';
+        . '<link rel="stylesheet" href="assets/admin.css?v=7"></head><body' . ($phone === null ? ' class="bare"' : '') . '>';
     if ($phone !== null) {
         echo '<header class="top"><a class="brand" href="index.php"><img class="logo" src="assets/logo.png" alt="">'
-            . '<span>Sahabat Bumil <small>Admin Artikel</small></span></a>'
+            . '<span>Sahabat Bumil <small>Admin</small></span></a>'
+            . sb_admin_tabs()
             . '<div class="who"><span>' . sb_h(sb_admin_name($phone)) . '</span>'
             . '<form method="post" action="logout.php"><input type="hidden" name="csrf" value="' . sb_h(sb_csrf_token()) . '">'
             . '<button class="link" type="submit">Keluar</button></form></div></header>';
@@ -304,11 +315,20 @@ function sb_admin_page_start(string $title, ?string $phone = null): void
     }
 }
 
+/** Header tabs: Artikel / Produk. */
+function sb_admin_tabs(): string
+{
+    $page = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '.php');
+    $products = in_array($page, ['produk', 'produk_edit', 'paket_edit', 'sinkron', 'promo_edit'], true);
+    return '<nav class="tabs"><a href="index.php"' . ($products ? '' : ' class="on"') . '>Artikel</a>'
+        . '<a href="produk.php"' . ($products ? ' class="on"' : '') . '>Produk</a></nav>';
+}
+
 function sb_admin_page_end(string $script = ''): void
 {
     echo '</main>';
     if ($script !== '') {
-        echo '<script src="assets/' . sb_h($script) . '?v=6"></script>';
+        echo '<script src="assets/' . sb_h($script) . '?v=7"></script>';
     }
     echo '</body></html>';
 }

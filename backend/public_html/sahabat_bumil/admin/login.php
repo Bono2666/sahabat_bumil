@@ -46,7 +46,7 @@ sb_admin_page_start('Masuk');
 <section class="login card">
   <div class="app-icon"><img src="assets/logo.png" alt=""></div>
   <div class="brand big">Sahabat Bumil</div>
-  <h1>Admin Artikel</h1>
+  <h1>Admin Artikel &amp; Produk</h1>
   <p class="muted">Masuk dengan nomor WhatsApp akun bidan/admin Sahabat Bumil. Kode verifikasi dikirim lewat WhatsApp.</p>
   <?php if (isset($_GET['denied'])): ?>
     <div class="flash err">Akses admin untuk nomor ini sudah dicabut.</div>
