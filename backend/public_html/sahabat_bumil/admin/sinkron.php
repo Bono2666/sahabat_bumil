@@ -15,9 +15,9 @@ $c = sb_catalog_plan_counts($plan);
 
 if ($apply) {
     $done = sb_catalog_apply($plan, $phone);
-    sb_flash($done['add'] + $done['update'] + $done['hide'] === 0
+    sb_flash($done['add'] + $done['update'] + $done['hide'] + $done['photo'] === 0
         ? 'Produk di aplikasi sudah sama dengan website.'
-        : "Sinkron selesai: {$done['add']} produk baru, {$done['update']} diperbarui, {$done['hide']} disembunyikan.");
+        : "Sinkron selesai: {$done['add']} produk baru, {$done['update']} diperbarui, {$done['hide']} disembunyikan, {$done['photo']} foto diganti.");
     header('Location: produk.php');
     exit;
 }
@@ -33,13 +33,13 @@ sb_admin_page_start('Sinkronkan Produk', $phone);
   </div>
 </div>
 
-<?php $total = $c['add'] + $c['update'] + $c['hide']; ?>
+<?php $total = $c['add'] + $c['update'] + $c['hide'] + $c['photo']; ?>
 <div class="card note">
   <?php if ($total === 0): ?>
     Produk di aplikasi <b>sudah sama</b> dengan website.
   <?php else: ?>
-    Ada <b><?= $c['add'] ?></b> produk baru, <b><?= $c['update'] ?></b> produk berubah, dan <b><?= $c['hide'] ?></b> produk yang sudah tidak ada di website (akan disembunyikan, tidak dihapus).
-    Gambar dan label yang sudah Bunda atur tidak berubah.
+    Ada <b><?= $c['add'] ?></b> produk baru, <b><?= $c['update'] ?></b> produk berubah, <b><?= $c['hide'] ?></b> produk yang sudah tidak ada di website (akan disembunyikan, tidak dihapus), dan <b><?= $c['photo'] ?></b> foto produk yang mengikuti foto paket di website.
+    Gambar yang Bunda unggah sendiri dan label tidak berubah.
   <?php endif; ?>
   <?php if ($c['errors']): ?><br><b class="err-text"><?= $c['errors'] ?> halaman bermasalah</b>, lihat di bawah; paket itu tidak diubah.<?php endif; ?>
 </div>
@@ -53,13 +53,17 @@ sb_admin_page_start('Sinkronkan Produk', $phone);
 
 <?php foreach ($plan as $e):
     $k = $e['package'];
-    $n = count($e['add']) + count($e['update']) + count($e['hide']); ?>
+    $n = count($e['add']) + count($e['update']) + count($e['hide']) + ($e['photo'] ? 1 : 0); ?>
   <section class="card sync-pkg<?= $n || $e['error'] ? '' : ' same' ?>">
     <h2><?= sb_h($k['name']) ?> <a class="muted small" href="<?= sb_h($e['url'] ?: SB_SITE_URL . $k['source'] . '/') ?>" target="_blank" rel="noopener"><?= sb_h($k['source']) ?></a>
       <span class="muted small"><?= $n ? $n . ' perubahan' : ($e['error'] ? '' : 'sama') ?><?= $e['same'] ? ' · ' . $e['same'] . ' produk sama' : '' ?></span></h2>
     <?php if ($e['error']): ?><p class="err-text"><?= sb_h($e['error']) ?></p><?php endif; ?>
     <?php if ($n): ?>
       <table class="diff">
+        <?php if ($e['photo']): ?>
+          <tr class="upd"><td>Foto</td><td colspan="2"><img class="diff-photo" src="<?= sb_h((string) wp_get_attachment_image_url((int) $e['photo'][0], 'thumbnail')) ?>" alt=""></td>
+            <td class="muted">foto paket di website<?= $e['photo_ids'] ? ', dipakai ' . count($e['photo_ids']) . ' produk' : ' (untuk produk baru)' ?></td></tr>
+        <?php endif; ?>
         <?php foreach ($e['add'] as $it): ?>
           <tr class="add"><td>Baru</td><td><?= sb_h($it['name']) ?></td><td><?= sb_rupiah($it['price']) ?></td><td class="muted"><?= sb_h(sb_desc_to_text($it['description'])) ?></td></tr>
         <?php endforeach; ?>

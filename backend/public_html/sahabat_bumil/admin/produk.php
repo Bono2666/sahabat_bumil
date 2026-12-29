@@ -44,7 +44,7 @@ sb_admin_page_start('Produk Aqiqah', $phone);
 </div>
 
 <div class="card note sync-note">
-  Harga, nama, dan isi paket mengikuti halaman paket di <a href="<?= SB_SITE_URL ?>" target="_blank" rel="noopener">sahabataqiqah.co.id</a>.
+  Harga, nama, isi paket, dan foto mengikuti halaman paket di <a href="<?= SB_SITE_URL ?>" target="_blank" rel="noopener">sahabataqiqah.co.id</a>.
   Kalau harga di website berubah, tekan <b>Sinkronkan dari website</b>: perubahannya ditampilkan dulu sebelum diterapkan.
   <?php if ($last): ?>
     <br><span class="muted">Terakhir disinkronkan <?= sb_h(date('d/m/Y H:i', strtotime((string) $last['at']))) ?><?= ($last['by'] ?? '') !== '' && $last['by'] !== 'migrasi' ? ' oleh ' . sb_h(sb_admin_name((string) $last['by'])) : '' ?>.</span>

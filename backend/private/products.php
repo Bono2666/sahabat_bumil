@@ -258,18 +258,93 @@ function sb_site_slug(string $v): string
 }
 
 /**
+ * Package photos on the website: the cards on the home page ("Menu Masakan
+ * Lainnya") are containers with a background photo and one link to the
+ * package page. Returns [slug => attachment id].
+ */
+function sb_site_package_photos(): array
+{
+    $front = (int) get_option('page_on_front');
+    $data = $front ? json_decode((string) get_post_meta($front, '_elementor_data', true), true) : null;
+    if (!is_array($data)) {
+        return [];
+    }
+    $links = function (array $e, array &$out) use (&$links): void {
+        foreach (($e['settings'] ?? []) as $v) {
+            if (is_array($v) && is_string($v['url'] ?? null) && preg_match('~^https?://(www\.)?sahabataqiqah\.co\.id/(?!wp-)~i', $v['url'])) {
+                $out[sb_site_slug($v['url'])] = true;
+            }
+        }
+        foreach (($e['elements'] ?? []) as $c) {
+            $links($c, $out);
+        }
+    };
+    $map = [];
+    $walk = function (array $els) use (&$walk, &$map, $links): void {
+        foreach ($els as $e) {
+            $bg = $e['settings']['background_image']['id'] ?? null;
+            if (($e['elType'] ?? '') === 'container' && $bg) {
+                $out = [];
+                $links($e, $out);
+                if (count($out) === 1) {
+                    $map[(string) array_key_first($out)] ??= (int) $bg;
+                }
+            }
+            if (!empty($e['elements']) && is_array($e['elements'])) {
+                $walk($e['elements']);
+            }
+        }
+    };
+    $walk($data);
+    return $map;
+}
+
+/** App URL of the app's copy of a website photo (made by sb_site_photo_copy()). */
+function sb_site_photo_url(int $attachmentId): ?string
+{
+    $file = (string) get_attached_file($attachmentId);
+    $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+    if ($file === '' || !in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+        return null;
+    }
+    return SB_PRODUCT_IMG_URL . '/site_' . $attachmentId . '.' . $ext;
+}
+
+/** Copies a website photo into the app's product folder (once). */
+function sb_site_photo_copy(int $attachmentId): bool
+{
+    $url = sb_site_photo_url($attachmentId);
+    if ($url === null) {
+        return false;
+    }
+    $dest = SB_PRODUCT_IMG_DIR . '/' . basename($url);
+    if (!is_file($dest) && !@copy((string) get_attached_file($attachmentId), $dest)) {
+        return false;
+    }
+    @chmod($dest, 0644);
+    return true;
+}
+
+/** Product images set by an admin upload are kept; all others follow the website. */
+function sb_is_admin_image(string $url): bool
+{
+    return str_starts_with($url, SB_PRODUCT_IMG_URL . '/up_');
+}
+
+/**
  * Compares the website with the app. Returns a list of packages:
  * ['package' => row, 'error' => '', 'url' => permalink, 'add' => [item...],
  *  'update' => [[product, item, changed fields]...], 'hide' => [product...],
- *  'same' => n].
+ *  'same' => n, 'photo' => [attachment id, url] or null, 'photo_ids' => [product id...]}.
  */
 function sb_catalog_plan(): array
 {
     $db = sb_db();
     $plan = [];
+    $photos = sb_site_package_photos();
     foreach ($db->query("SELECT * FROM packages WHERE source IS NOT NULL AND source <> '' ORDER BY sort, id")->fetch_all(MYSQLI_ASSOC) as $pkg) {
         $site = sb_site_page_items((string) $pkg['source']);
-        $entry = ['package' => $pkg, 'error' => $site['error'], 'url' => $site['url'], 'add' => [], 'update' => [], 'hide' => [], 'same' => 0];
+        $entry = ['package' => $pkg, 'error' => $site['error'], 'url' => $site['url'], 'add' => [], 'update' => [], 'hide' => [], 'same' => 0, 'photo' => null, 'photo_ids' => []];
         if (!$site['ok']) {
             $plan[] = $entry; // nothing is hidden when the page cannot be read
             continue;
@@ -346,6 +421,20 @@ function sb_catalog_plan(): array
                 $entry['hide'][] = $p;
             }
         }
+        // Photos: the package's card photo on the website.
+        $att = $photos[(string) $pkg['source']] ?? null;
+        $photoUrl = $att ? sb_site_photo_url($att) : null;
+        if ($photoUrl !== null) {
+            $hidden = array_column($entry['hide'], 'id');
+            foreach ($existing as $p) {
+                if (isset($used[$p['id']]) && !in_array($p['id'], $hidden, true) && $p['image'] !== $photoUrl && !sb_is_admin_image((string) $p['image'])) {
+                    $entry['photo_ids'][] = (int) $p['id'];
+                }
+            }
+            if ($entry['photo_ids'] || $pkg['product_image'] !== $photoUrl) {
+                $entry['photo'] = [$att, $photoUrl];
+            }
+        }
         $plan[] = $entry;
     }
     return $plan;
@@ -353,8 +442,9 @@ function sb_catalog_plan(): array
 
 function sb_catalog_plan_counts(array $plan): array
 {
-    $c = ['add' => 0, 'update' => 0, 'hide' => 0, 'errors' => 0];
+    $c = ['add' => 0, 'update' => 0, 'hide' => 0, 'photo' => 0, 'errors' => 0];
     foreach ($plan as $e) {
+        $c['photo'] += count($e['photo_ids'] ?? []) + (($e['photo'] ?? null) && !($e['photo_ids'] ?? []) ? 1 : 0);
         $c['add'] += count($e['add']);
         $c['update'] += count($e['update']);
         $c['hide'] += count($e['hide']);
@@ -385,6 +475,17 @@ function sb_catalog_apply(array $plan, string $by): array
                 $link->execute();
             }
             $img = (string) $e['package']['product_image'];
+            if ($e['photo'] && sb_site_photo_copy((int) $e['photo'][0])) {
+                $img = $e['photo'][1];
+                $st = $db->prepare('UPDATE packages SET product_image = ? WHERE id = ?');
+                $st->bind_param('si', $img, $pid);
+                $st->execute();
+                $pic = $db->prepare('UPDATE products SET image = ? WHERE id = ?');
+                foreach ($e['photo_ids'] as $id) {
+                    $pic->bind_param('si', $img, $id);
+                    $pic->execute();
+                }
+            }
             foreach ($e['add'] as $it) {
                 $label = $it['ribbon'] !== '' ? $it['ribbon'] : (stripos($it['bonus'], 'hadiah') !== false ? 'Bonus Hadiah' : '');
                 $price = (float) $it['price'];
