@@ -14,6 +14,8 @@ susunan folder yang sama seperti di hosting (`~` = home akun hosting).
 | `private/products.php` | `~/sahabat_bumil_private/products.php` | Paket/produk aqiqah dan sinkron dari website |
 | `public_html/sahabat_bumil/api/get_packages.php` dll. | `~/public_html/sahabat_bumil/api/` | Endpoint produk (hanya yang tampil) |
 | `public_html/sahabat_bumil/api/get_hero.php` | `~/public_html/sahabat_bumil/api/` | Hero halaman Aqiqah (foto + judul dari beranda website) |
+| `private/testimoni.php` | `~/sahabat_bumil_private/testimoni.php` | Testimoni (tabel `testimoni`) untuk admin |
+| `public_html/sahabat_bumil/api/get_testimoni.php` | `~/public_html/sahabat_bumil/api/` | Testimoni yang tampil (`active = 1`) |
 | `tools/products_migrate.php` | (sekali jalan) | Kolom baru + pemetaan paket ke halaman website |
 
 `articles.php` memakai `auth.php` dan `config.php` yang sudah ada di
@@ -97,6 +99,20 @@ di tab **Produk** web admin (`produk.php`, `produk_edit.php`, `paket_edit.php`,
   halaman website (6 paket baru), 97 produk dari website.
 - Paket Qurban (`qurban-*`) sengaja tidak dihubungkan; bisa ditambah dari
   "+ Paket baru" dengan mengisi halaman websitenya.
+
+## Testimoni
+
+- Tabel `testimoni` (latin1). Admin: tab **Testimoni** (`testimoni.php`,
+  `testimoni_edit.php`): tambah, ubah, sembunyikan (`active = 0`), hapus, foto
+  (`up_testi_*` di `sahabat_bumil/testimoni/`, maks. lebar 1000 px).
+- Aplikasi menampilkan nama, keterangan, dan isi sebagai HTML, jadi disimpan
+  ter-escape, baris baru sebagai `<br>`, dan karakter di luar latin1 (emoji)
+  sebagai entitas angka (`&#x1F44D;`). Baris lama menulis emoji tanpa `;`;
+  `sb_testi_text()` menanganinya.
+- `tools/testimoni_migrate.php` (sudah dijalankan 29 Des 2026, cadangan
+  `testimoni_bak_20261229`): kolom `active`, `name` 60, `description` 80.
+- Aplikasi tidak lagi menampilkan tanggal testimoni; kolom `time` hanya untuk
+  urutan (terbaru di atas).
 
 ## Endpoint aplikasi
 
