@@ -209,7 +209,7 @@ h1 .badge { vertical-align: middle; margin-left: 8px; font-size: 12px; }
 .promo-row img { width: 120px; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--radius); background: var(--peach-soft); }
 .promo-row:hover b { color: var(--orange); }
 
-.pkg { margin: 0 0 40px; }
+.pkg { margin: 0 0 40px; scroll-margin-top: 100px; }
 .pkg.off { opacity: .6; }
 .pkg-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
 .pkg-head .grow { flex: 1 1 260px; }
