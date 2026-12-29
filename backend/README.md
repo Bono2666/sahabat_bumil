@@ -13,6 +13,7 @@ susunan folder yang sama seperti di hosting (`~` = home akun hosting).
 | `tools/import_firestore_articles.php` | (sekali jalan) | Impor koleksi `article` dari Firestore |
 | `private/products.php` | `~/sahabat_bumil_private/products.php` | Paket/produk aqiqah dan sinkron dari website |
 | `public_html/sahabat_bumil/api/get_packages.php` dll. | `~/public_html/sahabat_bumil/api/` | Endpoint produk (hanya yang tampil) |
+| `public_html/sahabat_bumil/api/get_hero.php` | `~/public_html/sahabat_bumil/api/` | Hero halaman Aqiqah (foto + judul dari beranda website) |
 | `tools/products_migrate.php` | (sekali jalan) | Kolom baru + pemetaan paket ke halaman website |
 
 `articles.php` memakai `auth.php` dan `config.php` yang sudah ada di
@@ -74,6 +75,11 @@ di tab **Produk** web admin (`produk.php`, `produk_edit.php`, `paket_edit.php`,
   container berlatar foto dengan satu tautan ke halaman paket). Foto disalin ke
   `sahabat_bumil/products/site_<id lampiran>.webp` dan dipakai semua produk paket
   itu serta produk baru, kecuali produk yang gambarnya diunggah dari admin (`up_*`).
+- **Hero halaman Aqiqah** di aplikasi mengikuti hero beranda website (bagian
+  pertama halaman depan: slideshow foto latar + judul). Sinkron menyalin fotonya ke
+  `sahabat_bumil/banner/hero_<id lampiran>.webp` dan menyimpan foto + judul di
+  `sb_settings` (`hero`); aplikasi membacanya dari `api/get_hero.php`. Selama hero
+  belum disinkronkan, aplikasi menampilkan foto banner lama (`get_banner.php`).
 - Dari website: nama, harga, deskripsi, tautan, urutan, foto. Dari admin: gambar
   unggahan sendiri, label (pita oranye), tampil/sembunyi, ikon paket, gambar bawaan produk baru, urutan
   paket, Rekomendasi, nomor WhatsApp pemesanan (`setup`).

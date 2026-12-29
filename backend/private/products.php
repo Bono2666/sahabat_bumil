@@ -539,6 +539,107 @@ function sb_catalog_last_sync(): ?array
     return $row ? json_decode((string) $row['value'], true) : null;
 }
 
+const SB_HERO_IMG_DIR = '/home/sahaba89/public_html/sahabat_bumil/banner';
+const SB_HERO_IMG_URL = 'https://sahabataqiqah.co.id/sahabat_bumil/banner';
+
+/**
+ * The website's home-page hero: the first section of the front page, a
+ * background slideshow (or one background photo) under a heading. Returns
+ * ['ids' => [attachment id...], 'title' => "line 1\nline 2"] or null.
+ */
+function sb_site_hero(): ?array
+{
+    $front = (int) get_option('page_on_front');
+    $data = $front ? json_decode((string) get_post_meta($front, '_elementor_data', true), true) : null;
+    if (!is_array($data)) {
+        return null;
+    }
+    foreach ($data as $sec) {
+        $s = $sec['settings'] ?? [];
+        $ids = array_values(array_filter(array_map(fn ($g) => (int) ($g['id'] ?? 0), $s['background_slideshow_gallery'] ?? [])));
+        if (!$ids && !empty($s['background_image']['id'])) {
+            $ids = [(int) $s['background_image']['id']];
+        }
+        if (!$ids) {
+            continue;
+        }
+        $title = '';
+        $find = function (array $els) use (&$find, &$title): void {
+            foreach ($els as $e) {
+                if ($title === '' && ($e['widgetType'] ?? '') === 'heading') {
+                    $t = preg_replace('~<br\s*/?>~i', "\n", (string) ($e['settings']['title'] ?? ''));
+                    $t = html_entity_decode(strip_tags((string) $t), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    $title = implode("\n", array_filter(array_map('trim', explode("\n", $t)), 'strlen'));
+                }
+                if (!empty($e['elements']) && is_array($e['elements'])) {
+                    $find($e['elements']);
+                }
+            }
+        };
+        $find($sec['elements'] ?? []);
+        return ['ids' => $ids, 'title' => $title];
+    }
+    return null;
+}
+
+/** The hero the app shows now (table sb_settings, name "hero"), or null. */
+function sb_hero_saved(): ?array
+{
+    try {
+        $r = sb_db()->query("SELECT value FROM sb_settings WHERE name = 'hero'");
+    } catch (mysqli_sql_exception) {
+        return null;
+    }
+    $row = $r ? $r->fetch_assoc() : null;
+    return $row ? json_decode((string) $row['value'], true) : null;
+}
+
+/**
+ * Website hero compared with the app's: ['site' => hero or null, 'images' =>
+ * [app url...], 'changed' => bool].
+ */
+function sb_hero_plan(): array
+{
+    $site = sb_site_hero();
+    $images = [];
+    foreach ($site['ids'] ?? [] as $id) {
+        $file = (string) get_attached_file($id);
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if ($file !== '' && in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            $images[] = SB_HERO_IMG_URL . '/hero_' . $id . '.' . $ext;
+        }
+    }
+    $saved = sb_hero_saved();
+    $changed = $site !== null && $images
+        && (($saved['images'] ?? null) !== $images || ($saved['title'] ?? null) !== $site['title']);
+    return ['site' => $site, 'images' => $images, 'changed' => $changed];
+}
+
+/** Copies the website's hero photos for the app and saves the hero. */
+function sb_hero_apply(array $plan): bool
+{
+    if (!$plan['changed']) {
+        return false;
+    }
+    foreach ($plan['site']['ids'] as $id) {
+        $file = (string) get_attached_file($id);
+        $dest = SB_HERO_IMG_DIR . '/hero_' . $id . '.' . strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if (!is_file($dest)) {
+            if (!@copy($file, $dest)) {
+                throw new RuntimeException('Foto hero tidak bisa disalin: ' . basename($file));
+            }
+            @chmod($dest, 0644);
+        }
+    }
+    $db = sb_db();
+    $db->query("CREATE TABLE IF NOT EXISTS sb_settings (name VARCHAR(40) NOT NULL PRIMARY KEY, value TEXT NOT NULL) DEFAULT CHARSET=utf8mb4");
+    $v = json_encode(['images' => $plan['images'], 'title' => $plan['site']['title']], JSON_UNESCAPED_SLASHES);
+    $st = $db->prepare("REPLACE INTO sb_settings (name, value) VALUES ('hero', ?)");
+    $st->bind_param('s', $v);
+    $st->execute();
+    return true;
+}
+
 /** WhatsApp number the app sends orders to (table `setup`). */
 function sb_order_wa(): string
 {
